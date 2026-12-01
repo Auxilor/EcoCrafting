@@ -198,7 +198,8 @@ class RecipeLoader(
             price = parsePrice(source("price")),
             maxUses = config.getIntOrNull("max-uses") ?: 0,
             playerCraftLimit = if (supportsCraftLimits) parseCraftLimit(craftLimits, "player") else UNLIMITED,
-            globalCraftLimit = if (supportsCraftLimits) parseCraftLimit(craftLimits, "global") else UNLIMITED
+            globalCraftLimit = if (supportsCraftLimits) parseCraftLimit(craftLimits, "global") else UNLIMITED,
+            discoverRecipe = config.getBoolOrNull("discover-recipe")
         )
     }
 

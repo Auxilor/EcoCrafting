@@ -25,7 +25,8 @@ data class EcoCraftingMeta(
     val maxUses: Int = 0,
     val playerCraftLimit: Int = UNLIMITED,
     val globalCraftLimit: Int = UNLIMITED,
-    val groupKey: NamespacedKey? = null
+    val groupKey: NamespacedKey? = null,
+    val discoverRecipe: Boolean? = null
 ) {
     val hasCraftLimit: Boolean
         get() = playerCraftLimit >= 0 || globalCraftLimit >= 0

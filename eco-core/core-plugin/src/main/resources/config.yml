@@ -20,6 +20,10 @@ deduplicate-symmetrical: false
 # When true, items with no recipe are still shown in categories
 show-items-without-recipes: false
 
+# When true, crafting table, furnace, blast furnace and smoker recipes are added to every player's vanilla recipe book.
+# A recipe's own discover-recipe key overrides this.
+discover-recipes: false
+
 # When true, recipe lookup matches full item (name/lore/meta), not just base material
 # Useful when renamed items should not show vanilla recipes
 strict-item-matching: true
