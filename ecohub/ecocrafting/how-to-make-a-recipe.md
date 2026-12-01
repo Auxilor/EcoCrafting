@@ -171,6 +171,23 @@ A player failing the active node never sees the recipe in the GUI and can't craf
 
 ---
 
+## Recipe book
+
+Crafting table, furnace, blast furnace and smoker recipes can be added to the player's vanilla recipe book, so players see them in the workstation without opening an EcoCrafting menu.
+
+- **`discover-recipes`** in `config.yml` (default `false`) turns this on for every recipe.
+- **`discover-recipe`** on one recipe overrides it, for example `discover-recipe: false` keeps one recipe out of the book while the rest are in.
+
+```yaml
+discover-recipe: true # Optional. Omitted means discover-recipes in config.yml.
+```
+
+Recipes are added when a player joins and for online players after `/ecocrafting reload`. Rotated and mirrored copies from `symmetry: true` are not added as extra entries. The recipe book only shows a recipe, it does not change who can craft it: permissions, locks and conditions still apply.
+
+:::tip Troubleshooting
+Recipes stay in a player's recipe book once they are added. Turning `discover-recipes` off later does not remove them.
+:::
+
 ## Workstation Config
 
 Each section below shows only the fields unique to that workstation. All common fields above apply too.
