@@ -13,7 +13,6 @@ import com.exanthiax.ecocrafting.commands.editCommand
 import com.exanthiax.ecocrafting.commands.openCommand
 import com.exanthiax.ecocrafting.commands.openTradeCommand
 import com.exanthiax.ecocrafting.commands.recipeAccessCommand
-import com.exanthiax.ecocrafting.commands.reloadCommand
 import com.exanthiax.ecocrafting.commands.resetLimitsCommand
 import com.exanthiax.ecocrafting.core.persistence.PlayerDataKeys
 import com.exanthiax.ecocrafting.crafting.integration.BrewingListener
@@ -56,6 +55,7 @@ import wiki.ecohub.config.ViolationContext
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.config.config
 import wiki.ecohub.core.command.EcoCommand
+import wiki.ecohub.core.command.reloadSubcommand
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.provider.metrics.EcoMetricsChart
 import wiki.ecohub.rules.condition.Conditions
@@ -165,7 +165,10 @@ class EcoCraftingPlugin : EcoPlugin() {
     override fun loadPluginCommands(): List<EcoCommand> {
         return listOf(
             ecoCraftingCommand(categoryLoader, categoryService, guiServices) {
-                reloadCommand(recipeService)
+                reloadSubcommand(
+                    "ecocrafting.command.reload",
+                    "count" to { recipeService.allKeys().size }
+                )
                 openCommand(categoryLoader, categoryService, guiServices)
                 openTradeCommand(recipeService, tradeMerchantFactory)
                 createCommand(recipeCreatorGUI)
