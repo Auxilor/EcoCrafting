@@ -1,11 +1,11 @@
 package com.exanthiax.ecocrafting.commands
 
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
-import com.exanthiax.ecocrafting.runOwned
 import com.exanthiax.ecocrafting.trade.service.TradeMerchantFactory
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.modules.recipe.workstation.VillagerRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 

@@ -1,7 +1,6 @@
 package com.exanthiax.ecocrafting.crafting.service
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.isOwnedHere
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
@@ -18,6 +17,7 @@ import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.persistence.PersistentDataType
+import wiki.ecohub.game.entity.isReachable
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -65,19 +65,20 @@ class BlockOwnerService(private val plugin: EcoCraftingPlugin) : Listener {
     }
 
     fun getOwner(location: Location): Player? {
-        return when (plugin.configYml.getString("owner-mode")) {
-            "nearest" -> {
-                val radius = plugin.configYml.getInt("owner-nearest-radius")
-                    .takeIf { it > 0 } ?: 32
-                location.world?.players
-                    ?.filter { it.isOwnedHere() && it.location.distanceSquared(location) <= (radius * radius).toDouble() }
-                    ?.minByOrNull { it.location.distanceSquared(location) }
-            }
-            else -> {
-                val uuid = getStoredUUID(location.block) ?: return null
-                location.world?.players?.firstOrNull { it.uniqueId == uuid }?.takeIf { it.isOwnedHere() }
-            }
+        val players = location.world?.players.orEmpty()
+
+        if (plugin.configYml.getString("owner-mode") == "nearest") {
+            val radius = plugin.configYml.getInt("owner-nearest-radius")
+                .takeIf { it > 0 } ?: 32
+            val maxDistance = (radius * radius).toDouble()
+
+            return players
+                .filter { it.isReachable() && it.location.distanceSquared(location) <= maxDistance }
+                .minByOrNull { it.location.distanceSquared(location) }
         }
+
+        val uuid = getStoredUUID(location.block)
+        return players.firstOrNull { uuid != null && it.uniqueId == uuid && it.isReachable() }
     }
 
     // Actual user of a furnace/campfire (whoever fed it) if known, otherwise the block owner.
@@ -85,7 +86,11 @@ class BlockOwnerService(private val plugin: EcoCraftingPlugin) : Listener {
         val loc = location.block.location
         val feederUuid = lastFeeder[loc]
         if (feederUuid != null) {
-            loc.world?.players?.firstOrNull { it.uniqueId == feederUuid }?.takeIf { it.isOwnedHere() }?.let { return it }
+            val feeder = loc.world?.players.orEmpty()
+                .firstOrNull { it.uniqueId == feederUuid && it.isReachable() }
+            if (feeder != null) {
+                return feeder
+            }
         }
         return getOwner(location)
     }

@@ -7,11 +7,12 @@ import com.exanthiax.ecocrafting.recipegui.service.RecipeGuiServices
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openConfirmPreview
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openIngredientSetup
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openTypeSelect
-import com.exanthiax.ecocrafting.runOnGlobalRegion
+import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.Registry
 import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.entity.Player
+import wiki.ecohub.core.platform.runGlobal
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.modules.menus.menu.MenuBuilder
@@ -145,7 +146,7 @@ class RecipeCreatorGUI(
             player.sendMessage("&cNo pending recipe to confirm.".formatEco())
             return
         }
-        plugin.runOnGlobalRegion {
+        Bukkit.getServer().runGlobal(plugin) {
             configWriter.saveRecipeYaml(pending)
             plugin.reload()
             player.sendMessage("&aRecipe '${pending.id}' saved and loaded.".formatEco())

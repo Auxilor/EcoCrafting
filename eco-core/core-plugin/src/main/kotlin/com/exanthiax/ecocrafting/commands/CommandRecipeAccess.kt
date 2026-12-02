@@ -1,12 +1,12 @@
 package com.exanthiax.ecocrafting.commands
 
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
-import com.exanthiax.ecocrafting.runOwned
 import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
 /**

@@ -5,12 +5,12 @@ import com.exanthiax.ecocrafting.category.service.CategoryService
 import com.exanthiax.ecocrafting.category.ui.CategoryCategoryGUI
 import com.exanthiax.ecocrafting.category.ui.ItemCategoryGUI
 import com.exanthiax.ecocrafting.recipegui.service.RecipeGuiServices
-import com.exanthiax.ecocrafting.runOwned
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
+import wiki.ecohub.game.entity.runOwned
 
 internal fun CommandBuilder<CommandSender>.openCommand(
     categoryLoader: CategoryLoader,
