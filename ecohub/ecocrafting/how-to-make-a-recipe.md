@@ -64,7 +64,7 @@ give-result-item: true # Defaults to true when omitted. false = no item is given
 # price: # optional - requires the player to pay a price to craft this recipe
 #   value: "100" # expression, supports placeholders
 #   type: "coins" # price factory name (coins, xpl, etc.), or an item name to charge an item price instead
-#   display: "&a%value% coins" # optional - falls back to lang.yml's price-display section for this type if omitted
+#   display: "&a%value% coins" # optional - falls back to the language file's price-display section for this type if omitted
 
 # craft-limits: # Optional. Caps how many times this recipe can be crafted.
 #   player: 5 # Crafts each player can make. -1 is unlimited.
@@ -144,7 +144,7 @@ On a network that shares one database, each server keeps its own global count.
 | `%ecocrafting_limit_<id>_global_remaining%` | Crafts the server has left |
 | `%ecocrafting_limit_<id>_global_max%` | Global limit |
 
-Unlimited values show `limit-unlimited` from `lang.yml`.
+Unlimited values show `limit-unlimited` from your language file.
 
 On a stonecutter recipe, each output has its own placeholders, named by its output ID (see [Stonecutter recipe IDs](commands-and-permissions#stonecutter-recipe-ids)). In `stone_cuts.yml`, with a first output that has no `id` and a second with `id: stairs`:
 
