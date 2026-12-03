@@ -1,5 +1,6 @@
 package com.exanthiax.ecocrafting.category.ui
 
+import wiki.ecohub.modules.menus.page.MaskPages
 import com.exanthiax.ecocrafting.category.model.RecipeCategory
 import com.exanthiax.ecocrafting.category.service.CategoryService
 import com.exanthiax.ecocrafting.recipe.model.RecipeSource
@@ -37,8 +38,8 @@ class ItemCategoryGUI(
 
     private fun open(player: Player, page: Int, prevMenu: Menu?, items: List<ItemStack>) {
         val pattern = config.getStrings("mask.pattern")
-        val perPage = getPerPage()
-        val maxPages = getMaxPages(items.size, perPage).coerceAtLeast(1)
+        val pages = MaskPages(pattern, 'i', items)
+        val maxPages = pages.count
 
         val builtMenu = menu(pattern.size) {
             setTitle(config.getFormattedString("title"))
@@ -80,41 +81,13 @@ class ItemCategoryGUI(
 
                     addCustomSlots(config, "")
 
-                    var itemIndex = (pageNum - 1) * perPage
-                    pattern.forEachIndexed { rowIndex, line ->
-                        line.toCharArray().forEachIndexed { colIndex, character ->
-                            if (character.equals('i', ignoreCase = true)) {
-                                if (itemIndex < items.size) {
-                                    setSlot(
-                                        row = rowIndex + 1,
-                                        column = colIndex + 1,
-                                        slot = slot(
-                                            player,
-                                            items[itemIndex],
-                                            configSound(guiServices.plugin, "slot-click")
-                                        )
-                                    )
-                                }
-                                itemIndex++
-                            }
-                        }
+                    pages.fill(this, pageNum) { item ->
+                        slot(player, item, configSound(guiServices.plugin, "slot-click"))
                     }
                 }
             }
         }
         builtMenu.open(player)
-    }
-
-    private fun getPerPage(): Int {
-        return config.getStrings("mask.pattern")
-            .sumOf { line ->
-                line.count { it.equals('i', ignoreCase = true) }
-            }
-    }
-
-    private fun getMaxPages(itemCount: Int, perPage: Int): Int {
-        if (perPage <= 0) return 0
-        return itemCount / perPage + if (itemCount % perPage > 0) 1 else 0
     }
 
     private fun slot(player: Player, item: ItemStack, sound: AbstractPlayableSound<*>?): Slot {
