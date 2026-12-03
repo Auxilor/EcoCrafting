@@ -1,0 +1,411 @@
+# Polish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lEcoCrafting&r &8» &r"
+  no-permission: "&cNie masz uprawnień, aby to zrobić!"
+  not-player: "&cTę komendę może wykonać tylko gracz"
+  invalid-command: "&cNieznana podkomenda!"
+  no-recipe: "&cNie znaleziono przepisu dla podanego przedmiotu!"
+  reloaded: "Przeładowano w %time%ms! Załadowano przepisów: %count%."
+  craft-success: "&aWytworzono &f%item%&a!"
+  craft-purchased: "&aKupiono brakujące materiały i wytworzono &f%item%&a!"
+  must-specify-category: "&cMusisz podać kategorię!"
+  invalid-category: "&cNieprawidłowa kategoria!"
+  must-specify-trade: "&cMusisz podać co najmniej jeden przepis wymiany!"
+  invalid-trade: "&cNieznany przepis wymiany z osadnikiem: &f%recipe%"
+  no-trades-available: "&cDla tego gracza nie ma dostępnych wymian."
+  invalid-target: "&cNieprawidłowy gracz docelowy!"
+  recipe-locked: "&cTen przepis jest zablokowany."
+  craft-conditions-not-met: "&cNie spełniasz wymagań, aby to wytworzyć."
+  limits-usage: "&cUżycie: /ecocrafting resetlimits <player|global|all> [recipe]"
+  limits-unknown-recipe: "&cNieznany przepis: &f%recipe%"
+  limits-reset-player: "&aZresetowano limity wytwarzania gracza &f%player%&a (%recipe%)."
+  limits-reset-global: "&aZresetowano globalne limity wytwarzania (%recipe%)."
+  limits-reset-all: "&aZresetowano limity wytwarzania wszystkich graczy (%recipe%)."
+  limits-all-recipes: "wszystkie przepisy"
+  material-sufficient: "&a  %has%/%needs% &7%item%"
+  material-missing: "&c  %has%/%needs% &7%item%"
+  shop-price-affordable: " &e(%price%)"
+  shop-price-unaffordable: " &c(%price%)"
+  price-affordable: "&7Cena: &a%price%"
+  price-unaffordable: "&7Cena: &c%price%"
+  player-limit: "&7Pozostałe wytworzenia: &f%remaining%&7/&f%limit%"
+  global-limit: "&7Zapas serwera: &f%remaining%&7/&f%limit%"
+  limit-unlimited: "&7Bez limitu"
+  failed-reason:
+    no-permission: "&cNie masz uprawnień do wytworzenia tego przepisu!"
+    missing-materials: "&cNie masz wystarczająco materiałów, aby wytworzyć ten przedmiot!"
+    no-space: "&cNie masz wystarczająco miejsca w ekwipunku, aby wytworzyć ten przedmiot!"
+    cannot-afford: "&cNie stać cię na cenę tego przepisu: %price%"
+    player-limit-reached: "&cOsiągnięto twój limit wytwarzania dla tego przepisu."
+    global-limit-reached: "&cTen przepis osiągnął serwerowy limit wytwarzania."
+    limit-single-trade: "&cTa wymiana ma limit wytwarzania, więc wykonuj ją pojedynczo."
+    shop-auto-buy-disabled: "&cAutomatyczny zakup jest wyłączony."
+    shop-unavailable: "&cSklep nie sprzedaje: %items%"
+    shop-cannot-afford: "&cNie stać cię na: %items%"
+    shop-purchase-failed: "&cNie udało się kupić: %items%"
+    shop-purchase-partial: "&eKupiono tylko %purchased%; nie udało się kupić %failed%"
+
+workstation-names:
+  crafting_table: "Stół rzemieślniczy"
+  furnace: "Piec"
+  blast_furnace: "Piec hutniczy"
+  smoker: "Wędzarnia"
+  campfire: "Ognisko"
+  smithing_table: "Stół kowalski"
+  stonecutter: "Przecinarka"
+  brewing_stand: "Statyw alchemiczny"
+  grindstone: "Kamień szlifierski"
+  anvil: "Kowadło"
+  villager: "Osadnik"
+
+configs:
+  config:
+    fuel-slot:
+      item: "charcoal name:\"&7Paliwo\""
+    workstation-markers:
+      crafting_table:
+        active: "crafting_table name:\"&aStół rzemieślniczy\" glint"
+        inactive: "crafting_table name:\"&7Stół rzemieślniczy\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      furnace:
+        active: "furnace name:\"&aPiec\" glint"
+        inactive: "furnace name:\"&7Piec\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      blast_furnace:
+        active: "blast_furnace name:\"&aPiec hutniczy\" glint"
+        inactive: "blast_furnace name:\"&7Piec hutniczy\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      smoker:
+        active: "smoker name:\"&aWędzarnia\" glint"
+        inactive: "smoker name:\"&7Wędzarnia\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      campfire:
+        active: "campfire name:\"&aOgnisko\" glint"
+        inactive: "campfire name:\"&7Ognisko\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      smithing_table:
+        active: "smithing_table name:\"&aStół kowalski\" glint"
+        inactive: "smithing_table name:\"&7Stół kowalski\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      stonecutter:
+        active: "stonecutter name:\"&aPrzecinarka\" glint"
+        inactive: "stonecutter name:\"&7Przecinarka\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      brewing_stand:
+        active: "brewing_stand name:\"&aStatyw alchemiczny\" glint"
+        inactive: "brewing_stand name:\"&7Statyw alchemiczny\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      grindstone:
+        active: "grindstone name:\"&aKamień szlifierski\" glint"
+        inactive: "grindstone name:\"&7Kamień szlifierski\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      anvil:
+        active: "anvil name:\"&aKowadło\" glint"
+        inactive: "anvil name:\"&7Kowadło\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+      villager:
+        active: "villager_spawn_egg name:\"&aOsadnik\" glint"
+        inactive: "villager_spawn_egg name:\"&7Osadnik\""
+        lore:
+          inactive:
+            - "&bKliknij, aby zobaczyć przepis (%workstation%)"
+          not-applicable:
+            - "&7Brak dostępnego przepisu (%workstation%)"
+    trade-gui:
+      title: "&8Wymiany"
+    category-browser-gui:
+      title: "&8EcoCrafting | Strona &6%page%&8/&6%max_page%"
+      buttons:
+        next-page:
+          item:
+            active: "orange_stained_glass_pane name:\"&aNastępna strona\""
+        prev-page:
+          item:
+            active: "orange_stained_glass_pane name:\"&aPoprzednia strona\""
+        close:
+          item: "barrier name:\"&cZamknij\""
+    craft-gui:
+      title: "&8Przepis rzemieślniczy"
+      buttons:
+        recipe-parts-lore:
+          - ""
+          - "&bLPM&f, aby zobaczyć przepis"
+          - ""
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+        crafter-indicator:
+          item:
+            active: "crafter name:\"&aDostępne w konstruktorze\""
+            inactive: "gray_dye name:\"&7Niedostępne w konstruktorze\""
+        shapeless-indicator:
+          item:
+            active: "slime_ball name:\"&aPrzepis bezkształtny\""
+            inactive: "gray_dye name:\"&7Przepis kształtny\""
+    furnace-gui:
+      title: "&8Przepis przetapiania &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+    blast-furnace-gui:
+      title: "&8Przepis pieca hutniczego &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+    smoker-gui:
+      title: "&8Przepis wędzarni &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+    campfire-gui:
+      title: "&8Przepis ogniska &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+    smithing-gui:
+      title: "&8Przepis kowalski"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+    stonecutter-gui:
+      title: "&8Przepis przecinarki"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+    brewing-gui:
+      title: "&8Przepis alchemiczny &7[%brew_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+    grindstone-gui:
+      title: "&8Przepis kamienia szlifierskiego"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+    anvil-gui:
+      title: "&8Przepis kowadła"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""
+    villager-gui:
+      title: "&8Wymiana z osadnikiem &7[&6%xp% XP&7]"
+      buttons:
+        back:
+          item: "barrier name:\"&cWstecz\""
+        quick-craft:
+          item: "crafting_table name:\"&aSzybkie wytwarzanie\""
+          lore:
+            - ""
+            - "&7Materiały:"
+            - "%materials%"
+            - ""
+            - "&bLPM&f, aby wytworzyć"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aPoprzednia metoda\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aNastępna metoda\""

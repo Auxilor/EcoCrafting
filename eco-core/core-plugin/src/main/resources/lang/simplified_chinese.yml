@@ -1,0 +1,411 @@
+# Simplified Chinese text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lEcoCrafting&r &8» &r"
+  no-permission: "&c你没有权限执行此操作！"
+  not-player: "&c此命令只能由玩家执行"
+  invalid-command: "&c未知的子命令！"
+  no-recipe: "&c未找到该物品的配方！"
+  reloaded: "已在 %time%ms 内重载！已加载 %count% 个配方。"
+  craft-success: "&a成功合成 &f%item%&a！"
+  craft-purchased: "&a已购买缺少的材料并合成 &f%item%&a！"
+  must-specify-category: "&c你必须指定一个分类！"
+  invalid-category: "&c无效的分类！"
+  must-specify-trade: "&c你必须至少指定一个交易配方！"
+  invalid-trade: "&c未知的村民交易配方：&f%recipe%"
+  no-trades-available: "&c该玩家没有可用的交易。"
+  invalid-target: "&c无效的目标玩家！"
+  recipe-locked: "&c此配方尚未解锁。"
+  craft-conditions-not-met: "&c你不满足合成此物品的条件。"
+  limits-usage: "&c用法：/ecocrafting resetlimits <player|global|all> [recipe]"
+  limits-unknown-recipe: "&c未知的配方：&f%recipe%"
+  limits-reset-player: "&a已重置 &f%player%&a 的合成次数限制（%recipe%）。"
+  limits-reset-global: "&a已重置全局合成次数限制（%recipe%）。"
+  limits-reset-all: "&a已重置所有玩家的合成次数限制（%recipe%）。"
+  limits-all-recipes: "所有配方"
+  material-sufficient: "&a  %has%/%needs% &7%item%"
+  material-missing: "&c  %has%/%needs% &7%item%"
+  shop-price-affordable: " &e(%price%)"
+  shop-price-unaffordable: " &c(%price%)"
+  price-affordable: "&7价格：&a%price%"
+  price-unaffordable: "&7价格：&c%price%"
+  player-limit: "&7你的剩余合成次数：&f%remaining%&7/&f%limit%"
+  global-limit: "&7服务器库存：&f%remaining%&7/&f%limit%"
+  limit-unlimited: "&7无限制"
+  failed-reason:
+    no-permission: "&c你没有权限合成此配方！"
+    missing-materials: "&c你没有足够的材料来合成此物品！"
+    no-space: "&c你的背包空间不足，无法合成此物品！"
+    cannot-afford: "&c你负担不起此配方的价格：%price%"
+    player-limit-reached: "&c你已达到此配方的合成次数上限。"
+    global-limit-reached: "&c此配方已达到服务器合成次数上限。"
+    limit-single-trade: "&c此交易有合成次数限制，请逐个进行。"
+    shop-auto-buy-disabled: "&c自动购买已禁用。"
+    shop-unavailable: "&c商店不出售：%items%"
+    shop-cannot-afford: "&c你负担不起：%items%"
+    shop-purchase-failed: "&c购买失败：%items%"
+    shop-purchase-partial: "&e仅购买了 %purchased%；%failed% 购买失败"
+
+workstation-names:
+  crafting_table: "工作台"
+  furnace: "熔炉"
+  blast_furnace: "高炉"
+  smoker: "烟熏炉"
+  campfire: "营火"
+  smithing_table: "锻造台"
+  stonecutter: "切石机"
+  brewing_stand: "酿造台"
+  grindstone: "砂轮"
+  anvil: "铁砧"
+  villager: "村民"
+
+configs:
+  config:
+    fuel-slot:
+      item: "charcoal name:\"&7燃料\""
+    workstation-markers:
+      crafting_table:
+        active: "crafting_table name:\"&a工作台\" glint"
+        inactive: "crafting_table name:\"&7工作台\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      furnace:
+        active: "furnace name:\"&a熔炉\" glint"
+        inactive: "furnace name:\"&7熔炉\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      blast_furnace:
+        active: "blast_furnace name:\"&a高炉\" glint"
+        inactive: "blast_furnace name:\"&7高炉\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      smoker:
+        active: "smoker name:\"&a烟熏炉\" glint"
+        inactive: "smoker name:\"&7烟熏炉\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      campfire:
+        active: "campfire name:\"&a营火\" glint"
+        inactive: "campfire name:\"&7营火\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      smithing_table:
+        active: "smithing_table name:\"&a锻造台\" glint"
+        inactive: "smithing_table name:\"&7锻造台\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      stonecutter:
+        active: "stonecutter name:\"&a切石机\" glint"
+        inactive: "stonecutter name:\"&7切石机\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      brewing_stand:
+        active: "brewing_stand name:\"&a酿造台\" glint"
+        inactive: "brewing_stand name:\"&7酿造台\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      grindstone:
+        active: "grindstone name:\"&a砂轮\" glint"
+        inactive: "grindstone name:\"&7砂轮\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      anvil:
+        active: "anvil name:\"&a铁砧\" glint"
+        inactive: "anvil name:\"&7铁砧\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+      villager:
+        active: "villager_spawn_egg name:\"&a村民\" glint"
+        inactive: "villager_spawn_egg name:\"&7村民\""
+        lore:
+          inactive:
+            - "&b点击查看%workstation%配方"
+          not-applicable:
+            - "&7没有可用的%workstation%配方"
+    trade-gui:
+      title: "&8交易"
+    category-browser-gui:
+      title: "&8EcoCrafting | 页码 &6%page%&8/&6%max_page%"
+      buttons:
+        next-page:
+          item:
+            active: "orange_stained_glass_pane name:\"&a下一页\""
+        prev-page:
+          item:
+            active: "orange_stained_glass_pane name:\"&a上一页\""
+        close:
+          item: "barrier name:\"&c关闭\""
+    craft-gui:
+      title: "&8合成配方"
+      buttons:
+        recipe-parts-lore:
+          - ""
+          - "&b左键点击&f查看配方"
+          - ""
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+        crafter-indicator:
+          item:
+            active: "crafter name:\"&a可在合成器中使用\""
+            inactive: "gray_dye name:\"&7不可在合成器中使用\""
+        shapeless-indicator:
+          item:
+            active: "slime_ball name:\"&a无序配方\""
+            inactive: "gray_dye name:\"&7有序配方\""
+    furnace-gui:
+      title: "&8熔炼配方 &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+    blast-furnace-gui:
+      title: "&8高炉配方 &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+    smoker-gui:
+      title: "&8烟熏炉配方 &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+    campfire-gui:
+      title: "&8营火配方 &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+    smithing-gui:
+      title: "&8锻造配方"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+    stonecutter-gui:
+      title: "&8切石机配方"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+    brewing-gui:
+      title: "&8酿造配方 &7[%brew_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+    grindstone-gui:
+      title: "&8砂轮配方"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+    anvil-gui:
+      title: "&8铁砧配方"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""
+    villager-gui:
+      title: "&8村民交易 &7[&6%xp% XP&7]"
+      buttons:
+        back:
+          item: "barrier name:\"&c返回\""
+        quick-craft:
+          item: "crafting_table name:\"&a快速合成\""
+          lore:
+            - ""
+            - "&7材料："
+            - "%materials%"
+            - ""
+            - "&b左键点击&f进行合成"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&a上一种方式\""
+        next-variant:
+          item:
+            active: "arrow name:\"&a下一种方式\""

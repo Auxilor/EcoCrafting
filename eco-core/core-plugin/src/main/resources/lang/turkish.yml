@@ -1,0 +1,411 @@
+# Turkish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lEcoCrafting&r &8» &r"
+  no-permission: "&cBunu yapmak için iznin yok!"
+  not-player: "&cBu komut yalnızca bir oyuncu tarafından kullanılabilir"
+  invalid-command: "&cBilinmeyen alt komut!"
+  no-recipe: "&cBelirtilen eşya için tarif bulunamadı!"
+  reloaded: "%time%ms içinde yeniden yüklendi! %count% tarif yüklendi."
+  craft-success: "&aÜretildi: &f%item%&a!"
+  craft-purchased: "&aEksik malzemeler satın alındı ve üretildi: &f%item%&a!"
+  must-specify-category: "&cBir kategori belirtmelisin!"
+  invalid-category: "&cGeçersiz kategori!"
+  must-specify-trade: "&cEn az bir takas tarifi belirtmelisin!"
+  invalid-trade: "&cBilinmeyen köylü takas tarifi: &f%recipe%"
+  no-trades-available: "&cBu oyuncu için kullanılabilir takas yok."
+  invalid-target: "&cGeçersiz hedef oyuncu!"
+  recipe-locked: "&cBu tarif kilitli."
+  craft-conditions-not-met: "&cBunu üretmek için gereksinimleri karşılamıyorsun."
+  limits-usage: "&cKullanım: /ecocrafting resetlimits <player|global|all> [recipe]"
+  limits-unknown-recipe: "&cBilinmeyen tarif: &f%recipe%"
+  limits-reset-player: "&a&f%player%&a için üretim sınırları sıfırlandı (%recipe%)."
+  limits-reset-global: "&aGenel üretim sınırları sıfırlandı (%recipe%)."
+  limits-reset-all: "&aTüm oyuncular için üretim sınırları sıfırlandı (%recipe%)."
+  limits-all-recipes: "tüm tarifler"
+  material-sufficient: "&a  %has%/%needs% &7%item%"
+  material-missing: "&c  %has%/%needs% &7%item%"
+  shop-price-affordable: " &e(%price%)"
+  shop-price-unaffordable: " &c(%price%)"
+  price-affordable: "&7Fiyat: &a%price%"
+  price-unaffordable: "&7Fiyat: &c%price%"
+  player-limit: "&7Kalan üretim hakkın: &f%remaining%&7/&f%limit%"
+  global-limit: "&7Sunucu stoğu: &f%remaining%&7/&f%limit%"
+  limit-unlimited: "&7Sınırsız"
+  failed-reason:
+    no-permission: "&cBu tarifi üretmek için iznin yok!"
+    missing-materials: "&cBu eşyayı üretmek için yeterli malzemen yok!"
+    no-space: "&cBu eşyayı üretmek için envanterinde yeterli yer yok!"
+    cannot-afford: "&cBu tarifin fiyatına gücün yetmiyor: %price%"
+    player-limit-reached: "&cBu tarif için üretim sınırına ulaştın."
+    global-limit-reached: "&cBu tarif sunucu üretim sınırına ulaştı."
+    limit-single-trade: "&cBu takasın bir üretim sınırı var, bu yüzden tek tek yap."
+    shop-auto-buy-disabled: "&cOtomatik satın alma devre dışı."
+    shop-unavailable: "&cMağaza şunları satmıyor: %items%"
+    shop-cannot-afford: "&cŞunlara gücün yetmiyor: %items%"
+    shop-purchase-failed: "&cSatın alınamadı: %items%"
+    shop-purchase-partial: "&eYalnızca %purchased% satın alındı; %failed% satın alınamadı"
+
+workstation-names:
+  crafting_table: "Çalışma Masası"
+  furnace: "Ocak"
+  blast_furnace: "Yüksek Fırın"
+  smoker: "Tütsüleyici"
+  campfire: "Kamp Ateşi"
+  smithing_table: "Demirci Masası"
+  stonecutter: "Taş Kesici"
+  brewing_stand: "Simya Standı"
+  grindstone: "Bileği Taşı"
+  anvil: "Örs"
+  villager: "Köylü"
+
+configs:
+  config:
+    fuel-slot:
+      item: "charcoal name:\"&7Yakıt\""
+    workstation-markers:
+      crafting_table:
+        active: "crafting_table name:\"&aÇalışma Masası\" glint"
+        inactive: "crafting_table name:\"&7Çalışma Masası\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      furnace:
+        active: "furnace name:\"&aOcak\" glint"
+        inactive: "furnace name:\"&7Ocak\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      blast_furnace:
+        active: "blast_furnace name:\"&aYüksek Fırın\" glint"
+        inactive: "blast_furnace name:\"&7Yüksek Fırın\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      smoker:
+        active: "smoker name:\"&aTütsüleyici\" glint"
+        inactive: "smoker name:\"&7Tütsüleyici\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      campfire:
+        active: "campfire name:\"&aKamp Ateşi\" glint"
+        inactive: "campfire name:\"&7Kamp Ateşi\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      smithing_table:
+        active: "smithing_table name:\"&aDemirci Masası\" glint"
+        inactive: "smithing_table name:\"&7Demirci Masası\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      stonecutter:
+        active: "stonecutter name:\"&aTaş Kesici\" glint"
+        inactive: "stonecutter name:\"&7Taş Kesici\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      brewing_stand:
+        active: "brewing_stand name:\"&aSimya Standı\" glint"
+        inactive: "brewing_stand name:\"&7Simya Standı\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      grindstone:
+        active: "grindstone name:\"&aBileği Taşı\" glint"
+        inactive: "grindstone name:\"&7Bileği Taşı\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      anvil:
+        active: "anvil name:\"&aÖrs\" glint"
+        inactive: "anvil name:\"&7Örs\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+      villager:
+        active: "villager_spawn_egg name:\"&aKöylü\" glint"
+        inactive: "villager_spawn_egg name:\"&7Köylü\""
+        lore:
+          inactive:
+            - "&bTarifi görmek için tıkla (%workstation%)"
+          not-applicable:
+            - "&7Kullanılabilir tarif yok (%workstation%)"
+    trade-gui:
+      title: "&8Takaslar"
+    category-browser-gui:
+      title: "&8EcoCrafting | Sayfa &6%page%&8/&6%max_page%"
+      buttons:
+        next-page:
+          item:
+            active: "orange_stained_glass_pane name:\"&aSonraki sayfa\""
+        prev-page:
+          item:
+            active: "orange_stained_glass_pane name:\"&aÖnceki sayfa\""
+        close:
+          item: "barrier name:\"&cKapat\""
+    craft-gui:
+      title: "&8Üretim Tarifi"
+      buttons:
+        recipe-parts-lore:
+          - ""
+          - "&bSol tıkla&f ve tarifi gör"
+          - ""
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+        crafter-indicator:
+          item:
+            active: "crafter name:\"&aÜreticide kullanılabilir\""
+            inactive: "gray_dye name:\"&7Üreticide kullanılamaz\""
+        shapeless-indicator:
+          item:
+            active: "slime_ball name:\"&aŞekilsiz Tarif\""
+            inactive: "gray_dye name:\"&7Şekilli Tarif\""
+    furnace-gui:
+      title: "&8Eritme Tarifi &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+    blast-furnace-gui:
+      title: "&8Yüksek Fırın Tarifi &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+    smoker-gui:
+      title: "&8Tütsüleyici Tarifi &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+    campfire-gui:
+      title: "&8Kamp Ateşi Tarifi &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+    smithing-gui:
+      title: "&8Demirci Tarifi"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+    stonecutter-gui:
+      title: "&8Taş Kesici Tarifi"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+    brewing-gui:
+      title: "&8Simya Tarifi &7[%brew_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+    grindstone-gui:
+      title: "&8Bileği Taşı Tarifi"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+    anvil-gui:
+      title: "&8Örs Tarifi"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""
+    villager-gui:
+      title: "&8Köylü Takası &7[&6%xp% XP&7]"
+      buttons:
+        back:
+          item: "barrier name:\"&cGeri\""
+        quick-craft:
+          item: "crafting_table name:\"&aHızlı Üretim\""
+          lore:
+            - ""
+            - "&7Malzemeler:"
+            - "%materials%"
+            - ""
+            - "&bSol tıkla&f ve üret"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aÖnceki Yöntem\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aSonraki Yöntem\""

@@ -1,0 +1,411 @@
+# Russian text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lEcoCrafting&r &8» &r"
+  no-permission: "&cУ тебя нет прав на это!"
+  not-player: "&cЭту команду может выполнить только игрок"
+  invalid-command: "&cНеизвестная подкоманда!"
+  no-recipe: "&cРецепт для указанного предмета не найден!"
+  reloaded: "Перезагружено за %time%мс! Загружено рецептов: %count%."
+  craft-success: "&aСоздано: &f%item%&a!"
+  craft-purchased: "&aНедостающие материалы куплены, создано: &f%item%&a!"
+  must-specify-category: "&cУкажи категорию!"
+  invalid-category: "&cНеверная категория!"
+  must-specify-trade: "&cУкажи хотя бы один рецепт торговли!"
+  invalid-trade: "&cНеизвестный рецепт торговли с жителем: &f%recipe%"
+  no-trades-available: "&cДля этого игрока нет доступных сделок."
+  invalid-target: "&cНеверный целевой игрок!"
+  recipe-locked: "&cЭтот рецепт заблокирован."
+  craft-conditions-not-met: "&cТы не выполняешь требования, чтобы это создать."
+  limits-usage: "&cИспользование: /ecocrafting resetlimits <player|global|all> [recipe]"
+  limits-unknown-recipe: "&cНеизвестный рецепт: &f%recipe%"
+  limits-reset-player: "&aЛимиты крафта игрока &f%player%&a сброшены (%recipe%)."
+  limits-reset-global: "&aГлобальные лимиты крафта сброшены (%recipe%)."
+  limits-reset-all: "&aЛимиты крафта всех игроков сброшены (%recipe%)."
+  limits-all-recipes: "все рецепты"
+  material-sufficient: "&a  %has%/%needs% &7%item%"
+  material-missing: "&c  %has%/%needs% &7%item%"
+  shop-price-affordable: " &e(%price%)"
+  shop-price-unaffordable: " &c(%price%)"
+  price-affordable: "&7Цена: &a%price%"
+  price-unaffordable: "&7Цена: &c%price%"
+  player-limit: "&7Осталось крафтов: &f%remaining%&7/&f%limit%"
+  global-limit: "&7Запас сервера: &f%remaining%&7/&f%limit%"
+  limit-unlimited: "&7Без ограничений"
+  failed-reason:
+    no-permission: "&cУ тебя нет прав на создание по этому рецепту!"
+    missing-materials: "&cНе хватает материалов, чтобы создать этот предмет!"
+    no-space: "&cНе хватает места в инвентаре, чтобы создать этот предмет!"
+    cannot-afford: "&cТебе не по карману цена этого рецепта: %price%"
+    player-limit-reached: "&cТы достиг лимита крафта для этого рецепта."
+    global-limit-reached: "&cЭтот рецепт достиг лимита крафта на сервере."
+    limit-single-trade: "&cУ этой сделки есть лимит крафта, совершай её по одной."
+    shop-auto-buy-disabled: "&cАвтоматическая покупка отключена."
+    shop-unavailable: "&cМагазин не продаёт: %items%"
+    shop-cannot-afford: "&cТебе не по карману: %items%"
+    shop-purchase-failed: "&cНе удалось купить: %items%"
+    shop-purchase-partial: "&eКуплено только %purchased%; не удалось купить %failed%"
+
+workstation-names:
+  crafting_table: "Верстак"
+  furnace: "Печь"
+  blast_furnace: "Плавильная печь"
+  smoker: "Коптильня"
+  campfire: "Костёр"
+  smithing_table: "Кузнечный стол"
+  stonecutter: "Камнерез"
+  brewing_stand: "Варочная стойка"
+  grindstone: "Точило"
+  anvil: "Наковальня"
+  villager: "Житель"
+
+configs:
+  config:
+    fuel-slot:
+      item: "charcoal name:\"&7Топливо\""
+    workstation-markers:
+      crafting_table:
+        active: "crafting_table name:\"&aВерстак\" glint"
+        inactive: "crafting_table name:\"&7Верстак\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      furnace:
+        active: "furnace name:\"&aПечь\" glint"
+        inactive: "furnace name:\"&7Печь\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      blast_furnace:
+        active: "blast_furnace name:\"&aПлавильная печь\" glint"
+        inactive: "blast_furnace name:\"&7Плавильная печь\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      smoker:
+        active: "smoker name:\"&aКоптильня\" glint"
+        inactive: "smoker name:\"&7Коптильня\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      campfire:
+        active: "campfire name:\"&aКостёр\" glint"
+        inactive: "campfire name:\"&7Костёр\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      smithing_table:
+        active: "smithing_table name:\"&aКузнечный стол\" glint"
+        inactive: "smithing_table name:\"&7Кузнечный стол\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      stonecutter:
+        active: "stonecutter name:\"&aКамнерез\" glint"
+        inactive: "stonecutter name:\"&7Камнерез\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      brewing_stand:
+        active: "brewing_stand name:\"&aВарочная стойка\" glint"
+        inactive: "brewing_stand name:\"&7Варочная стойка\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      grindstone:
+        active: "grindstone name:\"&aТочило\" glint"
+        inactive: "grindstone name:\"&7Точило\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      anvil:
+        active: "anvil name:\"&aНаковальня\" glint"
+        inactive: "anvil name:\"&7Наковальня\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+      villager:
+        active: "villager_spawn_egg name:\"&aЖитель\" glint"
+        inactive: "villager_spawn_egg name:\"&7Житель\""
+        lore:
+          inactive:
+            - "&bНажми, чтобы увидеть рецепт (%workstation%)"
+          not-applicable:
+            - "&7Нет доступного рецепта (%workstation%)"
+    trade-gui:
+      title: "&8Сделки"
+    category-browser-gui:
+      title: "&8EcoCrafting | Страница &6%page%&8/&6%max_page%"
+      buttons:
+        next-page:
+          item:
+            active: "orange_stained_glass_pane name:\"&aСледующая страница\""
+        prev-page:
+          item:
+            active: "orange_stained_glass_pane name:\"&aПредыдущая страница\""
+        close:
+          item: "barrier name:\"&cЗакрыть\""
+    craft-gui:
+      title: "&8Рецепт крафта"
+      buttons:
+        recipe-parts-lore:
+          - ""
+          - "&bЛКМ&f, чтобы увидеть рецепт"
+          - ""
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+        crafter-indicator:
+          item:
+            active: "crafter name:\"&aДоступно в сборщике\""
+            inactive: "gray_dye name:\"&7Недоступно в сборщике\""
+        shapeless-indicator:
+          item:
+            active: "slime_ball name:\"&aБесформенный рецепт\""
+            inactive: "gray_dye name:\"&7Фигурный рецепт\""
+    furnace-gui:
+      title: "&8Рецепт плавки &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+    blast-furnace-gui:
+      title: "&8Рецепт плавильной печи &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+    smoker-gui:
+      title: "&8Рецепт коптильни &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+    campfire-gui:
+      title: "&8Рецепт костра &7[%cook_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+    smithing-gui:
+      title: "&8Кузнечный рецепт"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+    stonecutter-gui:
+      title: "&8Рецепт камнереза"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+    brewing-gui:
+      title: "&8Рецепт зельеварения &7[%brew_time%]"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+    grindstone-gui:
+      title: "&8Рецепт точила"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+    anvil-gui:
+      title: "&8Рецепт наковальни"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
+    villager-gui:
+      title: "&8Торговля с жителем &7[&6%xp% XP&7]"
+      buttons:
+        back:
+          item: "barrier name:\"&cНазад\""
+        quick-craft:
+          item: "crafting_table name:\"&aБыстрый крафт\""
+          lore:
+            - ""
+            - "&7Материалы:"
+            - "%materials%"
+            - ""
+            - "&bЛКМ&f, чтобы создать"
+            - ""
+        prev-variant:
+          item:
+            active: "arrow name:\"&aПредыдущий способ\""
+        next-variant:
+          item:
+            active: "arrow name:\"&aСледующий способ\""
