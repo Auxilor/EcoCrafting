@@ -1,9 +1,7 @@
 package com.exanthiax.ecocrafting.crafting.integration
 
-import com.willfp.eco.core.recipe.workstation.SmithingRecipe
-import com.willfp.eco.core.recipe.workstation.WorkstationRecipes
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.crafting.event.CustomSmithEvent
+import com.exanthiax.ecocrafting.api.event.CustomSmithEvent
 import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
@@ -17,6 +15,8 @@ import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
+import wiki.ecohub.modules.recipe.workstation.SmithingRecipe
+import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
 class SmithingListener(
     private val plugin: EcoCraftingPlugin,
@@ -48,7 +48,7 @@ class SmithingListener(
         if (!checkCraftingConditions(plugin, unlockService, limitService, player, recipe, meta)) { return }
 
         val item = recipe.output?.clone() ?: return
-        val customEvent = CustomSmithEvent(player, recipe, item)
+        val customEvent = CustomSmithEvent(player, recipe.key, item)
         Bukkit.getPluginManager().callEvent(customEvent)
         if (customEvent.isCancelled) {
             plugin.scheduler.on(player).run { player.updateInventory() }

@@ -1,9 +1,7 @@
 package com.exanthiax.ecocrafting.crafting.integration
 
-import com.willfp.eco.core.recipe.workstation.StonecuttingRecipe
-import com.willfp.eco.core.recipe.workstation.WorkstationRecipes
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.crafting.event.CustomCraftEvent
+import com.exanthiax.ecocrafting.api.event.CustomCraftEvent
 import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.crafting.service.priceAffordableAmount
@@ -20,6 +18,8 @@ import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
+import wiki.ecohub.modules.recipe.workstation.StonecuttingRecipe
+import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
 class StonecutterListener(
     private val plugin: EcoCraftingPlugin,
@@ -74,7 +74,7 @@ class StonecutterListener(
         } else priceAffordableAmount(player, meta.price, 1)
 
         val craftItem = item.clone().apply { this.amount = item.amount * amount }
-        val customEvent = CustomCraftEvent(player, recipe, craftItem, amount)
+        val customEvent = CustomCraftEvent(player, recipe.key, craftItem, amount)
         Bukkit.getPluginManager().callEvent(customEvent)
         if (customEvent.isCancelled) {
             plugin.scheduler.on(player).run { player.updateInventory() }

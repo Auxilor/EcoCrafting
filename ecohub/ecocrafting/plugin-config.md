@@ -33,7 +33,8 @@ strict-item-matching: true
 item-flags: []
 
 fuel-slot: # Item shown in the fuel slot of furnace/smoker/blast furnace GUIs (display only)
-  item: charcoal name:"&7Fuel"
+  item: charcoal
+  name: "&7Fuel"
   lore: []
 
 # Workstation markers shown on the right side of the recipe GUI.
@@ -45,9 +46,14 @@ fuel-slot: # Item shown in the fuel slot of furnace/smoker/blast furnace GUIs (d
 #   A = anvil             V = villager
 workstation-markers:
   crafting_table:
-    active: crafting_table name:"&aCrafting Table" glint
-    inactive: crafting_table name:"&7Crafting Table"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: crafting_table glint
+      inactive: crafting_table
+      not-applicable: gray_dye
+    name:
+      active: "&aCrafting Table"
+      inactive: "&7Crafting Table"
+      not-applicable: "&8%workstation%"
     lore:
       active: []
       inactive:
@@ -84,27 +90,39 @@ category-browser-gui:
       - "111111111"
       - "100000001"
       - "100000001"
-      - "100000001"
       - "111111111"
   buttons:
     next-page:
       item:
-        active: orange_stained_glass_pane name:"&aNext page"
-        inactive: black_stained_glass_pane name:""
-      row: 5
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext page"
+        inactive: ""
+      lore:
+        active: []
+        inactive: []
+      row: 4
       column: 6
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
     prev-page:
       item:
-        active: orange_stained_glass_pane name:"&aPrevious page"
-        inactive: black_stained_glass_pane name:""
-      row: 5
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious page"
+        inactive: ""
+      lore:
+        active: []
+        inactive: []
+      row: 4
       column: 4
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
     close:
-      item: barrier name:"&cClose"
+      item: barrier
+      name: "&cClose"
       lore: []
-      row: 5
+      row: 4
       column: 5
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
@@ -138,13 +156,15 @@ craft-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: []
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -157,16 +177,22 @@ craft-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: []
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: []
     crafter-indicator: # Shows whether recipe is available in the Crafter block
       enabled: false
@@ -174,16 +200,28 @@ craft-gui:
       column: 7
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
       item:
-        active: crafter name:"&aAvailable in Crafter"
-        inactive: gray_dye name:"&7Not available in Crafter"
+        active: crafter
+        inactive: gray_dye
+      name:
+        active: "&aAvailable in Crafter"
+        inactive: "&7Not available in Crafter"
+      lore:
+        active: []
+        inactive: []
     shapeless-indicator: # Shows whether recipe is shaped or shapeless
       enabled: false
       row: 5
       column: 7
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
       item:
-        active: slime_ball name:"&aShapeless Recipe"
-        inactive: gray_dye name:"&7Shaped Recipe"
+        active: slime_ball
+        inactive: gray_dye
+      name:
+        active: "&aShapeless Recipe"
+        inactive: "&7Shaped Recipe"
+      lore:
+        active: []
+        inactive: []
   custom-slots: []
 
 # furnace-gui, blast-furnace-gui, smoker-gui, campfire-gui,

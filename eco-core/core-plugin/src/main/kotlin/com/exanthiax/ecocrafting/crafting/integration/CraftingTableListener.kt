@@ -1,27 +1,29 @@
 package com.exanthiax.ecocrafting.crafting.integration
 
-import com.willfp.eco.core.recipe.workstation.CrafterRecipe
-import com.willfp.eco.core.recipe.workstation.WorkstationRecipes
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.crafting.event.CustomCraftEvent
+import com.exanthiax.ecocrafting.api.event.CustomCraftEvent
 import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.crafting.service.priceAffordableAmount
-import com.exanthiax.ecocrafting.libreforge.TriggerCraft
+import com.exanthiax.ecocrafting.libreforge.triggers.TriggerCraft
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
 import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.Bukkit
+import org.bukkit.Keyed
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.CraftItemEvent
 import org.bukkit.event.inventory.PrepareItemCraftEvent
+import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.SmithingInventory
 import org.bukkit.inventory.StonecutterInventory
-import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.entity.player.giveOrDrop
+import wiki.ecohub.modules.recipe.workstation.CrafterRecipe
+import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
 // Eco registers a crafting recipe's Bukkit twin with material-only ingredients, so recipes
 // that differ only by which custom item a part tests for (several player_head-backed
@@ -68,7 +70,7 @@ class CraftingTableListener(
         if (event.view.topInventory is StonecutterInventory || event.view.topInventory is SmithingInventory) return
 
         val player = event.whoClicked as? Player ?: return
-        val recipeKey = (event.recipe as? org.bukkit.Keyed)?.key ?: return
+        val recipeKey = (event.recipe as? Keyed)?.key ?: return
 
         val matrixMatch = findCraftingTableRecipe(event.inventory.matrix)
         val directMatch = trustedEventRecipe(
@@ -111,7 +113,7 @@ class CraftingTableListener(
         ).coerceAtLeast(1)
         val item = recipe.output?.clone()?.apply { this.amount = craftedItemAmount(this.amount, amount) } ?: return
 
-        val customEvent = CustomCraftEvent(player, recipe, item, amount)
+        val customEvent = CustomCraftEvent(player, recipe.key, item, amount)
         Bukkit.getPluginManager().callEvent(customEvent)
         if (customEvent.isCancelled) { event.isCancelled = true; return }
 
@@ -142,8 +144,7 @@ class CraftingTableListener(
 
     private fun giveCraftedItem(event: CraftItemEvent, player: Player, item: ItemStack) {
         if (event.isShiftClick) {
-            val overflow = player.inventory.addItem(item)
-            overflow.values.forEach { player.world.dropItemNaturally(player.location, it) }
+            player.giveOrDrop(item)
             return
         }
         val cursor = event.cursor
@@ -153,10 +154,7 @@ class CraftingTableListener(
                 cursor.amount += item.amount
                 player.setItemOnCursor(cursor)
             }
-            else -> {
-                val overflow = player.inventory.addItem(item)
-                overflow.values.forEach { player.world.dropItemNaturally(player.location, it) }
-            }
+            else -> player.giveOrDrop(item)
         }
     }
 

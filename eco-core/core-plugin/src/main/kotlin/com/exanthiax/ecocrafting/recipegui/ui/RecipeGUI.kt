@@ -1,30 +1,30 @@
 package com.exanthiax.ecocrafting.recipegui.ui
 
-import com.willfp.eco.core.gui.addCustomSlots
-import com.willfp.eco.core.gui.component.ConfigButton
-import com.willfp.eco.core.gui.component.addComponent
-import com.willfp.eco.core.gui.getSlotLocations
-import com.willfp.eco.core.gui.menu
-import com.willfp.eco.core.gui.setMask
-import com.willfp.eco.core.gui.menu.Menu
-import com.willfp.eco.core.items.builder.ItemStackBuilder
-import com.willfp.eco.core.price.ConfiguredPrice
-import com.willfp.eco.core.scheduling.EcoTask
 import com.exanthiax.ecocrafting.limit.model.remainingUnder
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipe.model.RecipeSource
 import com.exanthiax.ecocrafting.recipe.model.ResolvedRecipe
 import com.exanthiax.ecocrafting.recipe.service.withLockState
 import com.exanthiax.ecocrafting.recipegui.service.RecipeGuiServices
-import com.exanthiax.ecocrafting.recipegui.ui.utils.RecipeGUIContext
-import com.exanthiax.ecocrafting.recipegui.ui.utils.buildFuelSlot
-import com.exanthiax.ecocrafting.recipegui.ui.utils.buildIndicatorSlot
-import com.exanthiax.ecocrafting.recipegui.ui.utils.buildIngredientSlot
-import com.exanthiax.ecocrafting.recipegui.ui.utils.buildQuickCraftSlot
-import com.exanthiax.ecocrafting.recipegui.ui.utils.buildVariantSlot
-import com.exanthiax.ecocrafting.recipegui.ui.utils.buildWorkstationSlot
+import com.exanthiax.ecocrafting.recipegui.ui.component.RecipeGUIContext
+import com.exanthiax.ecocrafting.recipegui.ui.component.buildFuelSlot
+import com.exanthiax.ecocrafting.recipegui.ui.component.buildIndicatorSlot
+import com.exanthiax.ecocrafting.recipegui.ui.component.buildIngredientSlot
+import com.exanthiax.ecocrafting.recipegui.ui.component.buildQuickCraftSlot
+import com.exanthiax.ecocrafting.recipegui.ui.component.buildVariantSlot
+import com.exanthiax.ecocrafting.recipegui.ui.component.buildWorkstationSlot
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.core.price.ConfiguredPrice
+import wiki.ecohub.core.scheduler.EcoTask
+import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.modules.menus.addCustomSlots
+import wiki.ecohub.modules.menus.component.ConfigButton
+import wiki.ecohub.modules.menus.component.addComponent
+import wiki.ecohub.modules.menus.getSlotLocations
+import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.menu.Menu
+import wiki.ecohub.modules.menus.setMask
 
 private fun RecipeDisplayType.guiSection() = when (this) {
     RecipeDisplayType.CRAFTING      -> "craft-gui"
@@ -70,12 +70,12 @@ class RecipeGUI(
             listOfNotNull(
                 meta.playerCraftLimit.takeIf { it >= 0 }?.let { limit ->
                     plugin.langYml.getFormattedString("messages.player-limit")
-                        .replace("%remaining%", remainingUnder(limit, services.limitService.playerCrafts(player, recipe.key)).toString())
+                        .replace("%remaining%", remainingUnder(limit, services.limitService.getPlayerCrafts(player, recipe.key)).toString())
                         .replace("%limit%", limit.toString())
                 },
                 meta.globalCraftLimit.takeIf { it >= 0 }?.let { limit ->
                     plugin.langYml.getFormattedString("messages.global-limit")
-                        .replace("%remaining%", remainingUnder(limit, services.limitService.globalCrafts(recipe.key)).toString())
+                        .replace("%remaining%", remainingUnder(limit, services.limitService.getGlobalCrafts(recipe.key)).toString())
                         .replace("%limit%", limit.toString())
                 }
             )
@@ -103,7 +103,7 @@ class RecipeGUI(
         var refreshTask: EcoTask? = null
 
         val builtMenu = menu(pattern.size) {
-            title = formattedTitle
+            setTitle(formattedTitle)
 
             var ingredientIndex = 0
             pattern.forEachIndexed { rowIndex, line ->
@@ -119,9 +119,9 @@ class RecipeGUI(
                         }
                         marker.equals('o', ignoreCase = true) ->
                             setSlot(
-                                row,
-                                col,
-                                context.buildIngredientSlot(
+                                row = row,
+                                column = col,
+                                slot = context.buildIngredientSlot(
                                     listOf(recipe.output),
                                     isIngredient = false,
                                     lockedLore = outputLockedLore + priceLore + limitLore
@@ -130,7 +130,11 @@ class RecipeGUI(
                         marker.equals('u', ignoreCase = true) ->
                             context.buildFuelSlot()?.let { setSlot(row, col, it) }
                         WORKSTATION_MARKERS.containsKey(marker) ->
-                            setSlot(row, col, context.buildWorkstationSlot(marker, currentType, currentTypes))
+                            setSlot(
+                                row = row,
+                                column = col,
+                                slot = context.buildWorkstationSlot(marker, currentType, currentTypes)
+                            )
                     }
                 }
             }
@@ -152,7 +156,11 @@ class RecipeGUI(
                 context.config.getBool("quick-craft-enabled")
             if (context.config.getSubsectionOrNull("buttons.quick-craft") != null && quickCraftEnabled) {
                 for (location in context.config.getSlotLocations("buttons.quick-craft")) {
-                    addComponent(location.row, location.column, context.buildQuickCraftSlot(player, recipe))
+                    addComponent(
+                        row = location.row,
+                        column = location.column,
+                        component = context.buildQuickCraftSlot(player, recipe)
+                    )
                 }
             }
 
@@ -161,7 +169,11 @@ class RecipeGUI(
                 ?.let { indicatorConfig ->
                     val state = if (effectiveAlternatives.any { it.displayType == RecipeDisplayType.CRAFTER }) "active" else "inactive"
                     for (location in indicatorConfig.getSlotLocations()) {
-                        setSlot(location.row, location.column, context.buildIndicatorSlot(indicatorConfig, state))
+                        setSlot(
+                            row = location.row,
+                            column = location.column,
+                            slot = context.buildIndicatorSlot(indicatorConfig, state)
+                        )
                     }
                 }
 
@@ -170,19 +182,23 @@ class RecipeGUI(
                 ?.let { indicatorConfig ->
                     val state = if (recipe.shapeless) "active" else "inactive"
                     for (location in indicatorConfig.getSlotLocations()) {
-                        setSlot(location.row, location.column, context.buildIndicatorSlot(indicatorConfig, state))
+                        setSlot(
+                            row = location.row,
+                            column = location.column,
+                            slot = context.buildIndicatorSlot(indicatorConfig, state)
+                        )
                     }
                 }
 
             if (effectiveAlternatives.size > 1) {
                 if (context.config.getSubsectionOrNull("buttons.prev-variant") != null) {
                     for (location in context.config.getSlotLocations("buttons.prev-variant")) {
-                        setSlot(location.row, location.column, context.buildVariantSlot(-1))
+                        setSlot(row = location.row, column = location.column, slot = context.buildVariantSlot(-1))
                     }
                 }
                 if (context.config.getSubsectionOrNull("buttons.next-variant") != null) {
                     for (location in context.config.getSlotLocations("buttons.next-variant")) {
-                        setSlot(location.row, location.column, context.buildVariantSlot(+1))
+                        setSlot(row = location.row, column = location.column, slot = context.buildVariantSlot(+1))
                     }
                 }
             }

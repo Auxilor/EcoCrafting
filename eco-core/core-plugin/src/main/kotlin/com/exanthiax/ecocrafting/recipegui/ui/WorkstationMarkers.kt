@@ -1,6 +1,6 @@
 package com.exanthiax.ecocrafting.recipegui.ui
 
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 
 enum class WorkstationMarkerState { ACTIVE, INACTIVE, NOT_APPLICABLE }
 

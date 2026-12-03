@@ -1,13 +1,7 @@
 package com.exanthiax.ecocrafting.crafting.integration
 
-import com.willfp.eco.core.recipe.workstation.AnvilRecipe
-import com.willfp.eco.core.recipe.workstation.GrindstoneRecipe
-import com.willfp.eco.core.recipe.workstation.VillagerRecipe
-import com.willfp.eco.core.recipe.workstation.WorkstationRecipe
-import com.willfp.eco.core.recipe.workstation.WorkstationRecipes
-import com.willfp.eco.util.formatEco
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.crafting.event.CustomWorkbenchCraftEvent
+import com.exanthiax.ecocrafting.api.event.CustomWorkbenchCraftEvent
 import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.crafting.service.priceAffordableAmount
@@ -27,6 +21,13 @@ import org.bukkit.event.inventory.PrepareAnvilEvent
 import org.bukkit.event.inventory.PrepareGrindstoneEvent
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.MerchantInventory
+import org.bukkit.inventory.MerchantRecipe
+import wiki.ecohub.modules.recipe.workstation.AnvilRecipe
+import wiki.ecohub.modules.recipe.workstation.GrindstoneRecipe
+import wiki.ecohub.modules.recipe.workstation.VillagerRecipe
+import wiki.ecohub.modules.recipe.workstation.WorkstationRecipe
+import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
+import wiki.ecohub.ui.text.formatEco
 
 internal enum class MerchantClick { IGNORE, BLOCK_SHIFT, PROCEED }
 
@@ -164,7 +165,7 @@ class WorkbenchListener(
 
         val item = output.clone().apply { this.amount = output.amount * amount }
         val stationType = meta.displayType
-        val customEvent = CustomWorkbenchCraftEvent(player, workstationRecipe, item, stationType)
+        val customEvent = CustomWorkbenchCraftEvent(player, workstationRecipe.key, item, stationType)
 
         Bukkit.getPluginManager().callEvent(customEvent)
         if (customEvent.isCancelled) { event.isCancelled = true; return }
@@ -212,7 +213,7 @@ class WorkbenchListener(
         }
     }
 
-    private fun VillagerRecipe.matchesMerchantRecipe(merchantRecipe: org.bukkit.inventory.MerchantRecipe): Boolean {
+    private fun VillagerRecipe.matchesMerchantRecipe(merchantRecipe: MerchantRecipe): Boolean {
         val ingredients = merchantRecipe.ingredients
         if (ingredients.isEmpty() || !input1.matches(ingredients[0])) return false
         val secondInput = input2

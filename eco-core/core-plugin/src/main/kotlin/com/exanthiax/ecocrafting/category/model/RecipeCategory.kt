@@ -1,33 +1,32 @@
 package com.exanthiax.ecocrafting.category.model
 
-import com.willfp.eco.core.config.interfaces.Config
-import com.willfp.eco.core.items.Items
-import com.willfp.eco.core.items.TestableItem
-import com.willfp.eco.core.items.builder.ItemStackBuilder
-import com.willfp.eco.core.recipe.parts.GroupedTestableItems
-import com.willfp.eco.core.registry.KRegistrable
 import com.exanthiax.ecocrafting.api.category.Category
+import com.exanthiax.ecocrafting.api.category.CategoryPosition
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.Tag
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.config.Config
+import wiki.ecohub.core.registry.KRegistrable
+import wiki.ecohub.game.item.Items
+import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.game.item.lookup.GroupedTestableItems
+import wiki.ecohub.game.item.lookup.TestableItem
 import java.util.concurrent.CopyOnWriteArrayList
-
-data class CategoryPosition(val column: Int, val row: Int, val page: Int)
 
 class RecipeCategory(
     override val id: String,
     val config: Config
 ) : KRegistrable, Category {
-    val type = config.getString("type").lowercase()
+    override val type = config.getString("type").lowercase()
     val icon = config.getSubsectionOrNull("icon")?.let { CategoryIcon(it) }
     val items = config.getSubsections("items").flatMap { CategoryStack.fromAll(this, it) }
-    val categories = config.getStrings("categories")
-    val guiPosition: CategoryPosition? = config.getSubsectionOrNull("position")?.let {
+    override val subcategories: List<String> = config.getStrings("categories")
+    override val position: CategoryPosition? = config.getSubsectionOrNull("position")?.let {
         CategoryPosition(it.getInt("column"), it.getInt("row"), it.getInt("page"))
     }
-    val pullVanillaRecipes = config.getBool("pull-vanilla-recipes")
+    override val pullVanillaRecipes = config.getBool("pull-vanilla-recipes")
 
     private val runtimeItems = CopyOnWriteArrayList<ItemStack>()
 
@@ -46,9 +45,9 @@ class RecipeCategory(
         runtimeItems += item
     }
 
-    fun allItemStacks(): List<ItemStack> {
-        return items.map { it.item.item } + vanillaItems + runtimeItems
-    }
+    override fun iconItem(): ItemStack? = icon?.getItemStack()
+
+    override fun allItemStacks(): List<ItemStack> = items.map { it.item.getItem() } + vanillaItems + runtimeItems
 
     fun extraItemStacks(): List<ItemStack> = vanillaItems + runtimeItems
 
@@ -100,7 +99,7 @@ class CategoryStack private constructor(
 
             // Eco custom tag fallback - enumerate via matches()
             val lookup = Items.lookup(itemString)
-            if (lookup is GroupedTestableItems) return lookup.children.toList()
+            if (lookup is GroupedTestableItems) return lookup.getChildren().toList()
             return Material.entries
                 .filter { !it.isAir && it.isItem && lookup.matches(ItemStack(it)) }
                 .map { Items.lookup(it.name.lowercase()) }
@@ -111,7 +110,9 @@ class CategoryStack private constructor(
 class CategoryIcon(private val config: Config) {
     fun getItemStack(): ItemStack? {
         val itemString = config.getString("item").replace("\\\"", "\"")
-        return ItemStackBuilder(Items.lookup(itemString))
+        val builder = ItemStackBuilder(Items.lookup(itemString))
+        config.getStringOrNull("name")?.let { builder.setDisplayName(it) }
+        return builder
             .addLoreLines(config.getFormattedStrings("lore"))
             .build()
     }

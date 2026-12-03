@@ -1,10 +1,15 @@
 package com.exanthiax.ecocrafting.limit.integration
 
-import com.willfp.eco.core.placeholder.PlayerDynamicPlaceholder
-import com.exanthiax.ecocrafting.EcoCraftingPlugin
+import com.exanthiax.ecocrafting.core.placeholders.PlaceholderSource
 import com.exanthiax.ecocrafting.limit.model.remainingUnder
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
+import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
+import org.bukkit.NamespacedKey
+import org.bukkit.entity.Player
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.ui.placeholder.Placeholder
+import wiki.ecohub.ui.placeholder.type.PlayerDynamicPlaceholder
 import java.util.regex.Pattern
 
 enum class LimitStat(val suffix: String) {
@@ -25,27 +30,46 @@ fun parseLimitPlaceholder(args: String, recipeExists: (String) -> Boolean = { tr
     return candidates.firstOrNull { recipeExists(it.first) } ?: candidates.firstOrNull()
 }
 
-fun registerCraftLimitPlaceholders(
-    plugin: EcoCraftingPlugin,
-    recipeService: RecipeService,
-    limitService: CraftLimitService
-) {
-    PlayerDynamicPlaceholder(plugin, Pattern.compile("limit_.+")) { args, player ->
+/** `%ecocrafting_limit_<recipe>_<stat>%` for every recipe with craft limits. */
+class CraftLimitPlaceholders(
+    private val recipeService: RecipeService,
+    private val limitService: CraftLimitService
+) : PlaceholderSource {
+    override fun externalPlaceholders(plugin: EcoPlugin): List<Placeholder> = listOf(
+        PlayerDynamicPlaceholder(plugin, LIMIT_PATTERN) { args, player -> resolve(plugin, args, player) }
+    )
+
+    private fun resolve(plugin: EcoPlugin, args: String, player: Player): String? {
         val (recipeId, stat) = parseLimitPlaceholder(args) { candidate ->
             recipeService.keyOrWarn(candidate)?.let { recipeService.getMeta(it) } != null
-        } ?: return@PlayerDynamicPlaceholder null
-        val key = recipeService.keyOrWarn(recipeId) ?: return@PlayerDynamicPlaceholder ""
-        val meta = recipeService.getMeta(key) ?: return@PlayerDynamicPlaceholder ""
-        val unlimited = plugin.langYml.getFormattedString("messages.limit-unlimited")
-        when (stat) {
-            LimitStat.USED -> limitService.playerCrafts(player, key).toString()
-            LimitStat.GLOBAL_USED -> limitService.globalCrafts(key).toString()
-            LimitStat.MAX -> meta.playerCraftLimit.takeIf { it >= 0 }?.toString() ?: unlimited
-            LimitStat.GLOBAL_MAX -> meta.globalCraftLimit.takeIf { it >= 0 }?.toString() ?: unlimited
-            LimitStat.REMAINING -> meta.playerCraftLimit.takeIf { it >= 0 }
-                ?.let { remainingUnder(it, limitService.playerCrafts(player, key)).toString() } ?: unlimited
-            LimitStat.GLOBAL_REMAINING -> meta.globalCraftLimit.takeIf { it >= 0 }
-                ?.let { remainingUnder(it, limitService.globalCrafts(key)).toString() } ?: unlimited
+        } ?: return null
+        val key = recipeService.keyOrWarn(recipeId)
+        val meta = key?.let { recipeService.getMeta(it) }
+        return if (key == null || meta == null) {
+            ""
+        } else {
+            value(stat, player, key, meta, plugin.langYml.getFormattedString("messages.limit-unlimited"))
         }
-    }.register()
+    }
+
+    private fun value(stat: LimitStat, player: Player, key: NamespacedKey, meta: EcoCraftingMeta, unlimited: String) =
+        when (stat) {
+            LimitStat.USED -> limitService.getPlayerCrafts(player, key).toString()
+            LimitStat.GLOBAL_USED -> limitService.getGlobalCrafts(key).toString()
+            LimitStat.MAX -> shown(meta.playerCraftLimit, unlimited) { it }
+            LimitStat.GLOBAL_MAX -> shown(meta.globalCraftLimit, unlimited) { it }
+            LimitStat.REMAINING -> shown(meta.playerCraftLimit, unlimited) {
+                remainingUnder(limit = it, used = limitService.getPlayerCrafts(player, key))
+            }
+            LimitStat.GLOBAL_REMAINING -> shown(meta.globalCraftLimit, unlimited) {
+                remainingUnder(limit = it, used = limitService.getGlobalCrafts(key))
+            }
+        }
+
+    private fun shown(limit: Int, unlimited: String, value: (Int) -> Int): String =
+        if (limit >= 0) value(limit).toString() else unlimited
+
+    private companion object {
+        val LIMIT_PATTERN: Pattern = Pattern.compile("limit_.+")
+    }
 }

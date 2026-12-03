@@ -1,44 +1,42 @@
 package com.exanthiax.ecocrafting.category.ui
 
-import com.willfp.eco.core.config.interfaces.Config
-import com.willfp.eco.core.gui.addCustomSlots
-import com.willfp.eco.core.gui.addPage
-import com.willfp.eco.core.gui.addPageChanger
-import com.willfp.eco.core.gui.component.ConfigButton
-import com.willfp.eco.core.gui.component.addComponent
-import com.willfp.eco.core.gui.component.closeButton
-import com.willfp.eco.core.gui.menu
-import com.willfp.eco.core.gui.menu.Menu
-import com.willfp.eco.core.gui.page.PageChanger
-import com.willfp.eco.core.gui.player
-import com.willfp.eco.core.gui.setMask
-import com.willfp.eco.core.gui.slot.Slot
-import com.willfp.eco.core.items.builder.ItemStackBuilder
-import com.willfp.eco.core.sound.AbstractPlayableSound
-import com.exanthiax.ecocrafting.category.integration.CategoryLoader
 import com.exanthiax.ecocrafting.category.model.RecipeCategory
 import com.exanthiax.ecocrafting.category.service.CategoryService
 import com.exanthiax.ecocrafting.recipegui.service.RecipeGuiServices
-import com.exanthiax.ecocrafting.recipegui.ui.utils.configSound
+import com.exanthiax.ecocrafting.recipegui.ui.component.configSound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.config.Config
+import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.game.sound.AbstractPlayableSound
+import wiki.ecohub.modules.menus.addCustomSlots
+import wiki.ecohub.modules.menus.addPage
+import wiki.ecohub.modules.menus.addPageChanger
+import wiki.ecohub.modules.menus.component.ConfigButton
+import wiki.ecohub.modules.menus.component.addComponent
+import wiki.ecohub.modules.menus.component.closeButton
+import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.menu.Menu
+import wiki.ecohub.modules.menus.page.PageChanger
+import wiki.ecohub.modules.menus.player
+import wiki.ecohub.modules.menus.setMask
+import wiki.ecohub.modules.menus.slot.Slot
 
 class CategoryCategoryGUI(
     val config: Config,
-    private val categoryLoader: CategoryLoader,
     private val categoryService: CategoryService,
     private val guiServices: RecipeGuiServices,
     private val childIds: List<String>? = null
 ) : CategoryGUI {
     private fun visibleCategories(): List<RecipeCategory> =
         childIds?.takeIf { it.isNotEmpty() }
-            ?.mapNotNull { categoryLoader.getByID(it) }
-            ?: categoryLoader.values().toList()
+            ?.mapNotNull { categoryService.getCategory(it) }
+            ?: categoryService.getCategories()
 
     override fun open(player: Player, page: Int, prevMenu: Menu?) {
         guiServices.unlockService.checkAutoUnlocks(player)
         val maxPage = visibleCategories()
-            .mapNotNull { it.guiPosition?.page }
+            .mapNotNull { it.position?.page }
             .maxOrNull()
             ?.coerceAtLeast(1)
             ?: 1
@@ -46,7 +44,7 @@ class CategoryCategoryGUI(
         val pattern = config.getStrings("mask.pattern")
 
         val builtMenu = menu(pattern.size) {
-            title = config.getFormattedString("title")
+            setTitle(config.getFormattedString("title"))
 
             maxPages(maxPage)
             // eco's defaultPage(Int) delegates to maxPages(...) instead of setting the
@@ -89,13 +87,17 @@ class CategoryCategoryGUI(
 
                     addCustomSlots(config, "")
 
-                    val positionedCategories = visibleCategories()
-                        .filter { it.guiPosition?.page == pageNum }
+                    val positionedCategories = visibleCategories().mapNotNull { category ->
+                        category.position?.takeIf { it.page == pageNum }?.let { category to it }
+                    }
 
-                    for (category in positionedCategories) {
-                        val position = category.guiPosition!!
+                    for ((category, position) in positionedCategories) {
                         val icon = category.icon?.getItemStack() ?: continue
-                        setSlot(position.row, position.column, slot(icon, category, configSound(guiServices.plugin, "slot-click")))
+                        setSlot(
+                            row = position.row,
+                            column = position.column,
+                            slot = slot(icon, category, configSound(guiServices.plugin, "slot-click"))
+                        )
                     }
                 }
             }
@@ -109,10 +111,9 @@ class CategoryCategoryGUI(
         } else {
             CategoryCategoryGUI(
                 category.config.getSubsection("gui"),
-                categoryLoader,
                 categoryService,
                 guiServices,
-                category.categories
+                category.subcategories
             )
         }
     }

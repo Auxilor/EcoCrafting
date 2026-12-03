@@ -1,24 +1,25 @@
 package com.exanthiax.ecocrafting.recipegui.ui
 
-import com.willfp.eco.core.gui.menu.MenuBuilder
-import com.willfp.eco.core.gui.slot.Slot
-import com.willfp.eco.core.items.Items
-import com.willfp.eco.core.items.builder.ItemStackBuilder
-import com.willfp.eco.util.formatEco
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.recipegui.integration.RecipeCreatorConfigWriter
 import com.exanthiax.ecocrafting.recipegui.service.PendingRecipe
 import com.exanthiax.ecocrafting.recipegui.service.RecipeGuiServices
+import com.exanthiax.ecocrafting.recipegui.ui.component.getWorkstationMarkerItem
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openConfirmPreview
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openIngredientSetup
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openTypeSelect
-import com.exanthiax.ecocrafting.runOnGlobalRegion
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
+import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.Registry
 import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.entity.Player
+import wiki.ecohub.core.platform.runGlobal
+import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.modules.menus.menu.MenuBuilder
+import wiki.ecohub.modules.menus.slot.Slot
+import wiki.ecohub.ui.text.formatEco
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 // Entry point + shared session state for the in-game recipe-creation wizard. Each screen
 // (type-select, ingredient-setup, output-setup, options, prompts) lives in its own file
@@ -32,7 +33,7 @@ class RecipeCreatorGUI(
     private val configWriter = RecipeCreatorConfigWriter(plugin)
 
     // Same column/row layout and item/lore config as RecipeGUI's workstation-marker
-    // column (workstation-markers.<key>.active/inactive + lang.yml workstation-names),
+    // column (workstation-markers.<key>.item/name/lore.<state> + language file workstation-names),
     // just laid out for the wizard's fixed 6-row menus instead of driven by mask.pattern.
     internal val workstationIconPositions = listOf(
         Triple(1, 8, "crafting_table"), Triple(1, 9, "furnace"),
@@ -72,11 +73,11 @@ class RecipeCreatorGUI(
         workstationIconPositions.forEach { (row, col, key) ->
             val workstationName = plugin.langYml.getString("workstation-names.$key")
             val state = if (key == currentTypeKey) "active" else "inactive"
-            val rawItem = plugin.configYml.getString("workstation-markers.$key.$state")
-            val lore = plugin.configYml.getFormattedStrings("workstation-markers.$key.lore.$state")
-                .map { it.replace("%workstation%", workstationName) }
-            val item = ItemStackBuilder(Items.lookup(rawItem.replace("%workstation%", workstationName)))
-                .addLoreLines(lore).build()
+            val item = plugin.configYml.getWorkstationMarkerItem(
+                configKey = key,
+                stateKey = state,
+                workstationName = workstationName
+            )
             val slotBuilder = Slot.builder(item)
             if (state == "inactive") {
                 slotBuilder.onLeftClick { event, _ ->
@@ -145,7 +146,7 @@ class RecipeCreatorGUI(
             player.sendMessage("&cNo pending recipe to confirm.".formatEco())
             return
         }
-        plugin.runOnGlobalRegion {
+        Bukkit.getServer().runGlobal(plugin) {
             configWriter.saveRecipeYaml(pending)
             plugin.reload()
             player.sendMessage("&aRecipe '${pending.id}' saved and loaded.".formatEco())

@@ -1,22 +1,22 @@
 package com.exanthiax.ecocrafting.unlock.service
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.core.persistence.PlayerDataKeys
-import com.exanthiax.ecocrafting.libreforge.TriggerRecipeUnlocked
+import com.exanthiax.ecocrafting.libreforge.triggers.TriggerRecipeUnlocked
 import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
-import com.willfp.libreforge.LibreforgeSpigotPlugin
-import com.willfp.libreforge.conditions.ConditionBlock
-import com.willfp.libreforge.conditions.ConditionList
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.spyk
 import io.mockk.unmockkObject
+import io.mockk.unmockkStatic
 import io.mockk.verify
+import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.AfterEach
@@ -26,18 +26,18 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import wiki.ecohub.rules.condition.ConditionBlock
+import wiki.ecohub.rules.condition.ConditionList
 import java.util.logging.Logger
+import wiki.ecohub.core.plugin as ecoPlugin
 
 class RecipeUnlockServiceTest {
 
     companion object {
         @JvmStatic
         @BeforeAll
-        fun seedLibreforgePlugin() {
-            Class.forName("com.willfp.libreforge.LibreforgeSpigotPluginKt").getDeclaredField("plugin").apply {
-                isAccessible = true
-                set(null, mockk<LibreforgeSpigotPlugin>(relaxed = true))
-            }
+        fun seedEcoPlugin() {
+            ecoPlugin = mockk(relaxed = true)
         }
     }
 
@@ -46,8 +46,10 @@ class RecipeUnlockServiceTest {
 
     private lateinit var recipeService: RecipeService
     private lateinit var unlockService: RecipeUnlockService
+    private lateinit var store: RecipeUnlockStore
     private val unlocked = mutableSetOf<NamespacedKey>()
     private val manuallyLocked = mutableSetOf<NamespacedKey>()
+    private var allowEvents = true
 
     private fun conditions(vararg met: Boolean) = ConditionList(
         met.map { result ->
@@ -67,14 +69,18 @@ class RecipeUnlockServiceTest {
     )
 
     @BeforeEach
+    @Suppress("F010")
     fun setUp() {
         val plugin = mockk<EcoCraftingPlugin>(relaxed = true)
         every { plugin.logger } returns Logger.getLogger("RecipeUnlockServiceTest")
         recipeService = RecipeService(plugin)
-        unlockService = spyk(RecipeUnlockService(mockk<PlayerDataKeys>(relaxed = true), recipeService))
+        mockkStatic(Bukkit::class)
+        every { Bukkit.isPrimaryThread() } returns true
+        store = spyk(RecipeUnlockStore(mockk<PlayerDataKeys>(relaxed = true)))
+        unlockService = spyk(RecipeUnlockService(store, recipeService) { allowEvents })
         every { unlockService.isLocked(player, any(), any()) } answers { secondArg<NamespacedKey>() !in unlocked }
         every { unlockService.isManuallyLocked(player, any()) } answers { secondArg<NamespacedKey>() in manuallyLocked }
-        every { unlockService.unlock(player, any(), any()) } answers { unlocked += secondArg<NamespacedKey>() }
+        every { store.unlock(player, any()) } answers { unlocked += secondArg<NamespacedKey>() }
         mockkObject(TriggerRecipeUnlocked)
         every { TriggerRecipeUnlocked.dispatch(any(), any(), any(), any()) } just runs
     }
@@ -82,6 +88,7 @@ class RecipeUnlockServiceTest {
     @AfterEach
     fun tearDown() {
         unmockkObject(TriggerRecipeUnlocked)
+        unmockkStatic(Bukkit::class)
     }
 
     @Test
@@ -107,13 +114,23 @@ class RecipeUnlockServiceTest {
     }
 
     @Test
+    fun `cancelled event blocks unlock`() {
+        allowEvents = false
+        val recipeMeta = meta(unlockConditions = conditions(true))
+        recipeService.register(key, recipeMeta)
+
+        assertFalse(unlockService.checkAutoUnlock(player, key, recipeMeta))
+        assertTrue(unlocked.isEmpty())
+    }
+
+    @Test
     fun `already unlocked recipe does not fire again`() {
         unlocked += key
         val recipeMeta = meta(unlockConditions = conditions(true))
         recipeService.register(key, recipeMeta)
 
         assertFalse(unlockService.checkAutoUnlock(player, key, recipeMeta))
-        verify(exactly = 0) { unlockService.unlock(player, any(), any()) }
+        verify(exactly = 0) { store.unlock(player, any()) }
         verify(exactly = 0) { TriggerRecipeUnlocked.dispatch(any(), any(), any(), any()) }
     }
 
