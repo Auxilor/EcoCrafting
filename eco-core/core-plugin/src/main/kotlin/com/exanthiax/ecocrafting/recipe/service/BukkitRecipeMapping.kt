@@ -12,6 +12,7 @@ import org.bukkit.inventory.CampfireRecipe
 import org.bukkit.inventory.CookingRecipe
 import org.bukkit.inventory.FurnaceRecipe
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.Recipe
 import org.bukkit.inventory.RecipeChoice
 import org.bukkit.inventory.ShapedRecipe
 import org.bukkit.inventory.ShapelessRecipe
@@ -36,7 +37,7 @@ internal fun findAllBukkitRecipes(stack: ItemStack, air: ItemStack, strict: Bool
     }
 }
 
-private fun org.bukkit.inventory.Recipe.toResolvedRecipeOrNull(air: ItemStack): ResolvedRecipe? = when (this) {
+private fun Recipe.toResolvedRecipeOrNull(air: ItemStack): ResolvedRecipe? = when (this) {
     is ShapedRecipe             -> toResolvedRecipe(air)
     is ShapelessRecipe          -> toResolvedRecipe(air)
     is CookingRecipe<*>         -> toResolvedRecipe(air)

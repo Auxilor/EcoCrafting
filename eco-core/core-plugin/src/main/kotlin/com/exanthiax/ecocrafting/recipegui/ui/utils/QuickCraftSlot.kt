@@ -1,5 +1,6 @@
 package com.exanthiax.ecocrafting.recipegui.ui.utils
 
+import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.quickcraft.service.CraftAttempt
 import com.exanthiax.ecocrafting.quickcraft.service.CraftFailure
 import com.exanthiax.ecocrafting.recipe.model.RecipeSource
@@ -89,7 +90,7 @@ fun RecipeGUIContext.buildQuickCraftSlot(player: Player, recipe: ResolvedRecipe)
      .build()
 }
 
-fun resolveFailureMessage(plugin: com.exanthiax.ecocrafting.EcoCraftingPlugin, failure: CraftFailure): String? = when (failure) {
+fun resolveFailureMessage(plugin: EcoCraftingPlugin, failure: CraftFailure): String? = when (failure) {
     is CraftFailure.None -> null
     is CraftFailure.NoPermission -> plugin.langYml.getFormattedString("messages.failed-reason.no-permission")
     is CraftFailure.MissingMaterials -> plugin.langYml.getFormattedString("messages.failed-reason.missing-materials")

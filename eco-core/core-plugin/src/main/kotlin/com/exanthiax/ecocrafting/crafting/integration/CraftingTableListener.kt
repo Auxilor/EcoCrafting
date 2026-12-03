@@ -11,6 +11,7 @@ import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
 import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.Bukkit
+import org.bukkit.Keyed
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -69,7 +70,7 @@ class CraftingTableListener(
         if (event.view.topInventory is StonecutterInventory || event.view.topInventory is SmithingInventory) return
 
         val player = event.whoClicked as? Player ?: return
-        val recipeKey = (event.recipe as? org.bukkit.Keyed)?.key ?: return
+        val recipeKey = (event.recipe as? Keyed)?.key ?: return
 
         val matrixMatch = findCraftingTableRecipe(event.inventory.matrix)
         val directMatch = trustedEventRecipe(

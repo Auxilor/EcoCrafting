@@ -21,6 +21,7 @@ import org.bukkit.event.inventory.PrepareAnvilEvent
 import org.bukkit.event.inventory.PrepareGrindstoneEvent
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.MerchantInventory
+import org.bukkit.inventory.MerchantRecipe
 import wiki.ecohub.modules.recipe.workstation.AnvilRecipe
 import wiki.ecohub.modules.recipe.workstation.GrindstoneRecipe
 import wiki.ecohub.modules.recipe.workstation.VillagerRecipe
@@ -212,7 +213,7 @@ class WorkbenchListener(
         }
     }
 
-    private fun VillagerRecipe.matchesMerchantRecipe(merchantRecipe: org.bukkit.inventory.MerchantRecipe): Boolean {
+    private fun VillagerRecipe.matchesMerchantRecipe(merchantRecipe: MerchantRecipe): Boolean {
         val ingredients = merchantRecipe.ingredients
         if (ingredients.isEmpty() || !input1.matches(ingredients[0])) return false
         val secondInput = input2

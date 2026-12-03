@@ -7,6 +7,7 @@ import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
 import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService
+import org.bukkit.Keyed
 import org.bukkit.block.Crafter
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -25,7 +26,7 @@ class CrafterBlockListener(
 
     @EventHandler(priority = EventPriority.HIGHEST)
     fun onCrafterCraft(event: CrafterCraftEvent) {
-        val recipeKey = (event.recipe as? org.bukkit.Keyed)?.key ?: return
+        val recipeKey = (event.recipe as? Keyed)?.key ?: return
         // Normalize the fired key (`_crafter` suffix and/or a symmetry-variant `<id>_rot90`)
         // to the base recipe, so a rotated placement in a crafter block still resolves and
         // gets its lock/price/condition checks.
