@@ -1,4 +1,4 @@
-package com.exanthiax.ecocrafting.libreforge
+package com.exanthiax.ecocrafting.libreforge.effects
 
 import com.exanthiax.ecocrafting.unlock.integration.RecipeUnlockHolder
 import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService
@@ -11,9 +11,9 @@ import wiki.ecohub.rules.holder.Dispatcher
 import wiki.ecohub.rules.holder.ProvidedHolder
 import wiki.ecohub.rules.holder.get
 
-object EffectRecipeUnlockCheck : Effect<NoCompileData>("recipe_unlock_check") {
-    lateinit var unlockService: RecipeUnlockService
-
+class EffectRecipeUnlockCheck(
+    private val unlockService: RecipeUnlockService
+) : Effect<NoCompileData>("recipe_unlock_check") {
     override val description = "Internal to EcoCrafting. Unlocks a recipe when its unlock-conditions are met. Not for use in configs."
 
     override val categories = setOf("crafting")

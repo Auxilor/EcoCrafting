@@ -1,10 +1,9 @@
 package com.exanthiax.ecocrafting.category.ui
 
-import com.exanthiax.ecocrafting.category.integration.CategoryLoader
 import com.exanthiax.ecocrafting.category.model.RecipeCategory
 import com.exanthiax.ecocrafting.category.service.CategoryService
 import com.exanthiax.ecocrafting.recipegui.service.RecipeGuiServices
-import com.exanthiax.ecocrafting.recipegui.ui.utils.configSound
+import com.exanthiax.ecocrafting.recipegui.ui.component.configSound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
@@ -25,15 +24,14 @@ import wiki.ecohub.modules.menus.slot.Slot
 
 class CategoryCategoryGUI(
     val config: Config,
-    private val categoryLoader: CategoryLoader,
     private val categoryService: CategoryService,
     private val guiServices: RecipeGuiServices,
     private val childIds: List<String>? = null
 ) : CategoryGUI {
     private fun visibleCategories(): List<RecipeCategory> =
         childIds?.takeIf { it.isNotEmpty() }
-            ?.mapNotNull { categoryLoader.getByID(it) }
-            ?: categoryLoader.values().toList()
+            ?.mapNotNull { categoryService.getByID(it) }
+            ?: categoryService.allCategories()
 
     override fun open(player: Player, page: Int, prevMenu: Menu?) {
         guiServices.unlockService.checkAutoUnlocks(player)
@@ -113,7 +111,6 @@ class CategoryCategoryGUI(
         } else {
             CategoryCategoryGUI(
                 category.config.getSubsection("gui"),
-                categoryLoader,
                 categoryService,
                 guiServices,
                 category.categories

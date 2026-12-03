@@ -1,7 +1,7 @@
 package com.exanthiax.ecocrafting.crafting.service
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.libreforge.TriggerCraft
+import com.exanthiax.ecocrafting.libreforge.triggers.TriggerCraft
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
 import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService

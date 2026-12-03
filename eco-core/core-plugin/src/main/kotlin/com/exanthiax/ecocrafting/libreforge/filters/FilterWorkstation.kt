@@ -1,4 +1,4 @@
-package com.exanthiax.ecocrafting.libreforge
+package com.exanthiax.ecocrafting.libreforge.filters
 
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config

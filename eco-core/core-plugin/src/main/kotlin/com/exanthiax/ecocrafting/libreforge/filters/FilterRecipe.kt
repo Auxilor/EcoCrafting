@@ -1,4 +1,4 @@
-package com.exanthiax.ecocrafting.libreforge
+package com.exanthiax.ecocrafting.libreforge.filters
 
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
 import org.bukkit.NamespacedKey
@@ -8,7 +8,9 @@ import wiki.ecohub.core.registry.NoCompileData
 import wiki.ecohub.rules.filter.Filter
 import wiki.ecohub.rules.trigger.TriggerData
 
-object FilterRecipe : Filter<NoCompileData, Collection<String>>("recipe") {
+class FilterRecipe(
+    private val recipeService: RecipeService
+) : Filter<NoCompileData, Collection<String>>("recipe") {
     override val description = "Matches when the crafted EcoCrafting recipe ID matches one of the given values."
     override val categories = setOf("crafting")
     override val valueType = ArgType.STRING_LIST
@@ -17,8 +19,6 @@ object FilterRecipe : Filter<NoCompileData, Collection<String>>("recipe") {
         "Recipes from other plugins need the full key.",
         "Passes automatically when no recipe ID is present in the trigger data."
     )
-
-    lateinit var recipeService: RecipeService
 
     override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
         return config.getStrings(key)

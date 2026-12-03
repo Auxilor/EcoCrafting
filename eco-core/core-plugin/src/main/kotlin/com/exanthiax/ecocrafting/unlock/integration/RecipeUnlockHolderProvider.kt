@@ -24,6 +24,16 @@ class RecipeUnlockHolderProvider(
     val isLive: Boolean
         get() = plugin.configYml.getBoolOrNull("unlock-conditions.live") ?: true
 
+    fun warnIfHeavy() {
+        val liveUnlockRecipes = recipeService.autoUnlockKeys().size
+        if (isLive && liveUnlockRecipes > HEAVY_LIVE_RECIPES) {
+            plugin.logger.warning(
+                "$liveUnlockRecipes recipes use live unlock checks. " +
+                    "If you see lag, set unlock-conditions.live: false in config.yml."
+            )
+        }
+    }
+
     override fun provide(dispatcher: Dispatcher<*>): Collection<ProvidedHolder> {
         if (!isLive) return emptyList()
         val player = dispatcher.get<Player>() ?: return emptyList()
@@ -34,5 +44,9 @@ class RecipeUnlockHolderProvider(
                 ?: RecipeUnlockHolder(key, meta, unlockEffects()).also { holders[key] = it }
             SimpleProvidedHolder(holder)
         }
+    }
+
+    private companion object {
+        const val HEAVY_LIVE_RECIPES = 50
     }
 }

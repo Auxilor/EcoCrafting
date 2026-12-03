@@ -4,7 +4,7 @@ import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.recipegui.integration.RecipeCreatorConfigWriter
 import com.exanthiax.ecocrafting.recipegui.service.PendingRecipe
 import com.exanthiax.ecocrafting.recipegui.service.RecipeGuiServices
-import com.exanthiax.ecocrafting.recipegui.ui.utils.getWorkstationMarkerItem
+import com.exanthiax.ecocrafting.recipegui.ui.component.getWorkstationMarkerItem
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openConfirmPreview
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openIngredientSetup
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openTypeSelect
@@ -73,7 +73,11 @@ class RecipeCreatorGUI(
         workstationIconPositions.forEach { (row, col, key) ->
             val workstationName = plugin.langYml.getString("workstation-names.$key")
             val state = if (key == currentTypeKey) "active" else "inactive"
-            val item = plugin.configYml.getWorkstationMarkerItem(key, state, workstationName)
+            val item = plugin.configYml.getWorkstationMarkerItem(
+                configKey = key,
+                stateKey = state,
+                workstationName = workstationName
+            )
             val slotBuilder = Slot.builder(item)
             if (state == "inactive") {
                 slotBuilder.onLeftClick { event, _ ->

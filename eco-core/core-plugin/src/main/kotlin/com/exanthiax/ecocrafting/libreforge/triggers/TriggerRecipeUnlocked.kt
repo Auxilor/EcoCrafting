@@ -1,4 +1,4 @@
-package com.exanthiax.ecocrafting.libreforge
+package com.exanthiax.ecocrafting.libreforge.triggers
 
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerParameter

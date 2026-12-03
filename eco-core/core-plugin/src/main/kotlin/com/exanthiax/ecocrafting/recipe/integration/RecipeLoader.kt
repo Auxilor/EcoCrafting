@@ -2,7 +2,8 @@ package com.exanthiax.ecocrafting.recipe.integration
 
 import com.exanthiax.ecocrafting.BuildConfig
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.category.integration.CategoryLoader
+import com.exanthiax.ecocrafting.category.service.CategoryService
+import com.exanthiax.ecocrafting.core.error.LoadReport
 import com.exanthiax.ecocrafting.limit.model.UNLIMITED
 import com.exanthiax.ecocrafting.limit.model.normaliseLimit
 import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
@@ -34,14 +35,17 @@ import wiki.ecohub.modules.recipe.workstation.WorkstationRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
+import java.util.concurrent.atomic.AtomicInteger
 import wiki.ecohub.modules.recipe.workstation.SmeltingType as WSmeltingType
 
 class RecipeLoader(
     internal val plugin: EcoCraftingPlugin,
     internal val recipeService: RecipeService,
     private val capEnforcer: RecipeCapEnforcer,
-    private val categoryLoader: CategoryLoader
+    private val categoryService: CategoryService,
+    private val report: LoadReport
 ) : NativeConfigCategory("recipes", "recipe") {
+    private val loadedCount = AtomicInteger(0)
 
     override fun clear(plugin: EcoPlugin) {
         // Only ours: the workstation registry is shared with every other plugin that
@@ -50,6 +54,7 @@ class RecipeLoader(
         WorkstationRecipes.clear("ecocrafting")
         recipeService.clear()
         capEnforcer.clear()
+        loadedCount.set(0)
     }
 
     override fun acceptConfig(plugin: EcoPlugin, id: String, config: Config) {
@@ -60,6 +65,7 @@ class RecipeLoader(
             val cap = capEnforcer.capFor(type)
             plugin.logger.warning("The free version of EcoCrafting only supports $cap recipes for type '$type'.")
             plugin.logger.warning("Purchase the full version of EcoCrafting to remove this restriction!")
+            report.recordSkip()
             return
         }
 
@@ -78,6 +84,7 @@ class RecipeLoader(
                 "villager"        -> loadVillager(id, config)
                 else -> error("Unknown recipe type: $type")
             }
+            loadedCount.incrementAndGet()
         } catch (e: Exception) {
             capEnforcer.release(type, id)
             plugin.logger.warning("Failed to load recipe $id: ${e.message}")
@@ -85,11 +92,12 @@ class RecipeLoader(
     }
 
     override fun afterReload(plugin: EcoPlugin) {
+        report.recordLoaded("recipes", loadedCount.get())
         if (plugin.configYml.getBool("villager-scan-on-reload")) scanVillagers()
         recipeService.allKeys().forEach { key ->
             val categoryId = recipeService.getMeta(key)?.categoryId ?: return@forEach
             val output = WorkstationRecipes.getAll().firstOrNull { it.key == key }?.output ?: return@forEach
-            val category = categoryLoader.getByID(categoryId)
+            val category = categoryService.getByID(categoryId)
             if (category != null) {
                 category.registerCustomRecipe(output.clone())
             } else {

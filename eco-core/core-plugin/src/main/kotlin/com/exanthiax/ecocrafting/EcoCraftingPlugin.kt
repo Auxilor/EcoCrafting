@@ -1,9 +1,8 @@
 package com.exanthiax.ecocrafting
 
 import com.exanthiax.ecocrafting.api.EcoCraftingApi
-import com.exanthiax.ecocrafting.api.EcoCraftingApiImpl
-import com.exanthiax.ecocrafting.category.integration.CategoriesManagerImpl
 import com.exanthiax.ecocrafting.category.integration.CategoryLoader
+import com.exanthiax.ecocrafting.category.integration.CategoryRefresh
 import com.exanthiax.ecocrafting.category.service.CategoryService
 import com.exanthiax.ecocrafting.commands.cancelCommand
 import com.exanthiax.ecocrafting.commands.confirmCommand
@@ -14,7 +13,11 @@ import com.exanthiax.ecocrafting.commands.openCommand
 import com.exanthiax.ecocrafting.commands.openTradeCommand
 import com.exanthiax.ecocrafting.commands.recipeAccessCommand
 import com.exanthiax.ecocrafting.commands.resetLimitsCommand
+import com.exanthiax.ecocrafting.core.api.EcoCraftingServices
+import com.exanthiax.ecocrafting.core.error.LoadReport
 import com.exanthiax.ecocrafting.core.persistence.PlayerDataKeys
+import com.exanthiax.ecocrafting.core.placeholders.PlaceholderRegistrar
+import com.exanthiax.ecocrafting.core.registry.ConfigDrivenRegistry
 import com.exanthiax.ecocrafting.crafting.integration.BrewingListener
 import com.exanthiax.ecocrafting.crafting.integration.CrafterBlockListener
 import com.exanthiax.ecocrafting.crafting.integration.CraftingTableListener
@@ -23,17 +26,8 @@ import com.exanthiax.ecocrafting.crafting.integration.SmithingListener
 import com.exanthiax.ecocrafting.crafting.integration.StonecutterListener
 import com.exanthiax.ecocrafting.crafting.integration.WorkbenchListener
 import com.exanthiax.ecocrafting.crafting.service.BlockOwnerService
-import com.exanthiax.ecocrafting.libreforge.ConditionHasCraftsRemaining
-import com.exanthiax.ecocrafting.libreforge.ConditionHasUnlockedRecipe
-import com.exanthiax.ecocrafting.libreforge.EffectLockRecipe
-import com.exanthiax.ecocrafting.libreforge.EffectRecipeUnlockCheck
-import com.exanthiax.ecocrafting.libreforge.EffectUnlockRecipe
-import com.exanthiax.ecocrafting.libreforge.FilterRecipe
-import com.exanthiax.ecocrafting.libreforge.FilterWorkstation
-import com.exanthiax.ecocrafting.libreforge.TriggerCraft
-import com.exanthiax.ecocrafting.libreforge.TriggerRecipeLocked
-import com.exanthiax.ecocrafting.libreforge.TriggerRecipeUnlocked
-import com.exanthiax.ecocrafting.limit.integration.registerCraftLimitPlaceholders
+import com.exanthiax.ecocrafting.libreforge.LibreforgeRegistrations
+import com.exanthiax.ecocrafting.limit.integration.CraftLimitPlaceholders
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.recipe.integration.RecipeCapEnforcer
 import com.exanthiax.ecocrafting.recipe.integration.RecipeLoader
@@ -58,13 +52,12 @@ import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.command.reloadSubcommand
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.provider.metrics.EcoMetricsChart
-import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
-import wiki.ecohub.rules.filter.Filters
 import wiki.ecohub.rules.holder.registerHolderProvider
-import wiki.ecohub.rules.trigger.Triggers
 
 class EcoCraftingPlugin : EcoPlugin() {
+    private val report = LoadReport().apply { quiet = true }
+    private val placeholderRegistrar = PlaceholderRegistrar(this)
     private val dataKeys = PlayerDataKeys(this)
 
     private val recipeService = RecipeService(this)
@@ -72,16 +65,33 @@ class EcoCraftingPlugin : EcoPlugin() {
     private val recipeCapEnforcer = RecipeCapEnforcer()
     private val vanillaRecipeScanner = VanillaRecipeScanner()
 
-    private val categoryLoader = CategoryLoader(resolverService, vanillaRecipeScanner)
-    private val categoryService = CategoryService(this, categoryLoader, resolverService)
-    private val categoriesManager = CategoriesManagerImpl(categoryLoader)
+    private val categoryLoader = CategoryLoader()
+    private val categoryRegistry = ConfigDrivenRegistry(
+        id = "category",
+        directory = "categories",
+        displayName = "categories",
+        loader = categoryLoader,
+        report = report,
+        onBeforeReload = {
+            categoryLoader.reset()
+            resolverService.clearCache()
+        }
+    )
+    private val categoryService = CategoryService(this, categoryRegistry, resolverService)
+    private val categoryRefresh = CategoryRefresh(this, resolverService, vanillaRecipeScanner)
 
-    private val recipeLoader = RecipeLoader(this, recipeService, recipeCapEnforcer, categoryLoader)
+    private val recipeLoader = RecipeLoader(this, recipeService, recipeCapEnforcer, categoryService, report)
 
     private val unlockService = RecipeUnlockService(dataKeys, recipeService)
     private val craftLimitService = CraftLimitService(dataKeys, recipeService)
     private val unlockListener = RecipeUnlockListener(unlockService)
-    private lateinit var unlockHolderProvider: RecipeUnlockHolderProvider
+    private val libreforge = LibreforgeRegistrations(recipeService, unlockService, craftLimitService)
+    private val unlockHolderProvider = RecipeUnlockHolderProvider(this, recipeService, unlockService) {
+        Effects.compile(
+            listOf(config { "id" to libreforge.unlockCheck.id }),
+            ViolationContext(this, "unlock-conditions")
+        )
+    }
 
     // crafting slice - one listener per workstation type instead of one god-listener
     private val blockOwnerService = BlockOwnerService(this)
@@ -101,75 +111,43 @@ class EcoCraftingPlugin : EcoPlugin() {
     private val recipeCreatorGUI = RecipeCreatorGUI(this, guiServices)
     private val recipeCreatorChatListener = RecipeCreatorChatListener(this, recipeCreatorGUI)
 
-    private val apiImpl = EcoCraftingApiImpl(categoriesManager, recipeService, unlockService, craftLimitService)
+    private val api = EcoCraftingServices(categoryService, recipeService, unlockService, craftLimitService)
 
     override fun handleEnable() {
-        EffectLockRecipe.recipeService = recipeService
-        EffectLockRecipe.unlockService = unlockService
-        EffectUnlockRecipe.recipeService = recipeService
-        EffectUnlockRecipe.unlockService = unlockService
-        EffectRecipeUnlockCheck.unlockService = unlockService
-        ConditionHasUnlockedRecipe.recipeService = recipeService
-        ConditionHasUnlockedRecipe.unlockService = unlockService
-        ConditionHasCraftsRemaining.recipeService = recipeService
-        FilterRecipe.recipeService = recipeService
-        ConditionHasCraftsRemaining.limitService = craftLimitService
-
-        Triggers.register(TriggerCraft)
-        Triggers.register(TriggerRecipeUnlocked)
-        Triggers.register(TriggerRecipeLocked)
-
-        Effects.register(EffectUnlockRecipe)
-        Effects.register(EffectLockRecipe)
-        Effects.register(EffectRecipeUnlockCheck)
-        Conditions.register(ConditionHasUnlockedRecipe)
-        Conditions.register(ConditionHasCraftsRemaining)
-
-        Filters.register(FilterWorkstation)
-        Filters.register(FilterRecipe)
-
+        libreforge.register()
         brewingListener.registerBrewHook()
         shopIntegrationService.init()
-        registerCraftLimitPlaceholders(this, recipeService, craftLimitService)
-        unlockHolderProvider = RecipeUnlockHolderProvider(this, recipeService, unlockService) {
-            Effects.compile(listOf(config { "id" to EffectRecipeUnlockCheck.id }), ViolationContext(this, "unlock-conditions"))
-        }
         registerHolderProvider(unlockHolderProvider)
 
-        server.servicesManager.register(
-            EcoCraftingApi::class.java,
-            apiImpl,
-            this,
-            ServicePriority.Normal
-        )
+        server.servicesManager.register(EcoCraftingApi::class.java, api, this, ServicePriority.Normal)
     }
 
     override fun handleReload() {
+        categoryRefresh.refresh(categoryService.allCategories())
         shopIntegrationService.init()
-        val liveUnlockRecipes = recipeService.autoUnlockKeys().size
-        if (unlockHolderProvider.isLive && liveUnlockRecipes > 50) {
-            logger.warning("$liveUnlockRecipes recipes use live unlock checks. If you see lag, set unlock-conditions.live: false in config.yml.")
+        placeholderRegistrar.registerAll(listOf(CraftLimitPlaceholders(recipeService, craftLimitService)))
+        unlockHolderProvider.warnIfHeavy()
+
+        if (!report.quiet) {
+            logger.info(report.summary())
         }
+        report.reset()
     }
 
-    override fun handleDisable() {
+    override fun handleAfterLoad() {
+        report.quiet = false
     }
 
-    override fun loadConfigCategories(): List<NativeConfigCategory> {
-        return listOf(
-            categoryLoader,
-            recipeLoader
-        )
-    }
+    override fun loadConfigCategories(): List<NativeConfigCategory> = listOf(categoryRegistry, recipeLoader)
 
     override fun loadPluginCommands(): List<EcoCommand> {
         return listOf(
-            ecoCraftingCommand(categoryLoader, categoryService, guiServices) {
+            ecoCraftingCommand(categoryService, guiServices) {
                 reloadSubcommand(
                     "ecocrafting.command.reload",
                     "count" to { recipeService.allKeys().size }
                 )
-                openCommand(categoryLoader, categoryService, guiServices)
+                openCommand(categoryService, guiServices)
                 openTradeCommand(recipeService, tradeMerchantFactory)
                 createCommand(recipeCreatorGUI)
                 editCommand(recipeCreatorGUI)

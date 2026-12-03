@@ -1,4 +1,4 @@
-package com.exanthiax.ecocrafting.recipegui.ui.utils
+package com.exanthiax.ecocrafting.recipegui.ui.component
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.quickcraft.service.CraftAttempt

@@ -1,3 +1,7 @@
+import wiki.ecohub.gradle.modules.EcoModulesExtension
+
+apply(plugin = "wiki.ecohub.eco-modules")
+
 group = "com.exanthiax"
 version = rootProject.version
 
@@ -29,8 +33,10 @@ val generateBuildConfig by tasks.registering {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
     api(project(":eco-core:core-api"))
+
+    compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
+    compileOnly("com.willfp:EcoShop:2026.46")
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -48,6 +54,10 @@ dependencies {
         // metadata's transitive deps point at bad coordinates that don't resolve.
         isTransitive = false
     }
+}
+
+configure<EcoModulesExtension> {
+    use("menus", "recipe", "effects-system")
 }
 
 tasks {

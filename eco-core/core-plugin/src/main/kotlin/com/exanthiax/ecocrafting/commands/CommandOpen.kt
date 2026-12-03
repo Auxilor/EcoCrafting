@@ -1,6 +1,5 @@
 package com.exanthiax.ecocrafting.commands
 
-import com.exanthiax.ecocrafting.category.integration.CategoryLoader
 import com.exanthiax.ecocrafting.category.service.CategoryService
 import com.exanthiax.ecocrafting.category.ui.CategoryCategoryGUI
 import com.exanthiax.ecocrafting.category.ui.ItemCategoryGUI
@@ -13,7 +12,6 @@ import wiki.ecohub.core.command.CommandContext
 import wiki.ecohub.game.entity.runOwned
 
 internal fun CommandBuilder<CommandSender>.openCommand(
-    categoryLoader: CategoryLoader,
     categoryService: CategoryService,
     guiServices: RecipeGuiServices
 ) = subcommand(
@@ -24,7 +22,7 @@ internal fun CommandBuilder<CommandSender>.openCommand(
         checkOpenTarget()
 
         val menuString = argument(0, "must-specify-category")
-        val category = categoryLoader.getByID(menuString) ?: fail("invalid-category")
+        val category = categoryService.getByID(menuString) ?: fail("invalid-category")
         val target = Bukkit.getPlayer(args.getOrElse(1) { sender.name }) ?: fail("invalid-target")
 
         val gui = if (category.type == "items") {
@@ -32,7 +30,6 @@ internal fun CommandBuilder<CommandSender>.openCommand(
         } else {
             CategoryCategoryGUI(
                 category.config.getSubsection("gui"),
-                categoryLoader,
                 categoryService,
                 guiServices,
                 category.categories
@@ -43,7 +40,7 @@ internal fun CommandBuilder<CommandSender>.openCommand(
 
     completes {
         when (args.size) {
-            1 -> categoryLoader.values().map { it.id }
+            1 -> categoryService.allCategories().map { it.id }
             2 -> playerNames()
             else -> emptyList()
         }

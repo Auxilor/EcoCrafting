@@ -21,7 +21,8 @@ class TradeMerchantFactory(
     private val sessionService: TradeSessionService
 ) {
     // Returns false when nothing the player is allowed to see survived the filter, in which
-    // case no GUI is opened.
+    // case no GUI is opened. The merchant is titled as well as the view: before 1.21.4 the
+    // merchant's own title is shown.
     fun open(player: Player, recipes: List<VillagerRecipe>): Boolean {
         val eligible = recipes.mapNotNull { recipe ->
             val meta = recipeService.getMeta(recipe.key) ?: return@mapNotNull null
@@ -34,7 +35,6 @@ class TradeMerchantFactory(
 
         val title = plugin.configYml.getString("trade-gui.title").formatEco()
 
-        // Titled here as well as on the view: before 1.21.4 the merchant's own title is shown.
         val merchant = Bukkit.createMerchant(title)
         merchant.recipes = eligible.map { it.second }
 

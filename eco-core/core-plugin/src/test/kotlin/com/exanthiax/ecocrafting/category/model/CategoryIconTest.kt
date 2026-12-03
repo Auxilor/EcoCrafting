@@ -52,8 +52,8 @@ class CategoryIconTest {
     )
 
     @Test
-    fun `standard icon reads the name key`() {
-        icon("bricks", "&7Blocks").getItemStack()
+    fun `icon reads the name key`() {
+        icon(item = "bricks", name = "&7Blocks").getItemStack()
 
         verify { Items.lookup("bricks") }
         verify { anyConstructed<ItemStackBuilder>().setDisplayName("&7Blocks") }
@@ -61,7 +61,7 @@ class CategoryIconTest {
     }
 
     @Test
-    fun `old icon keeps the inline name in the lookup string`() {
+    fun `old icon keeps inline name`() {
         icon("bricks name:\"&7Blocks\"", null).getItemStack()
 
         verify { Items.lookup("bricks name:\"&7Blocks\"") }
@@ -70,8 +70,8 @@ class CategoryIconTest {
     }
 
     @Test
-    fun `name key wins over an inline name`() {
-        icon("bricks name:\"&7Old\"", "&7Blocks").getItemStack()
+    fun `name key beats inline name`() {
+        icon(item = "bricks name:\"&7Old\"", name = "&7Blocks").getItemStack()
 
         verify { anyConstructed<ItemStackBuilder>().setDisplayName("&7Blocks") }
     }

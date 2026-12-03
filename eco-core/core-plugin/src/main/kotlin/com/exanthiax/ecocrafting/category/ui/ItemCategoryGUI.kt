@@ -7,7 +7,7 @@ import com.exanthiax.ecocrafting.recipe.model.RecipeSource
 import com.exanthiax.ecocrafting.recipe.service.withLockState
 import com.exanthiax.ecocrafting.recipegui.service.RecipeGuiServices
 import com.exanthiax.ecocrafting.recipegui.ui.RecipeGUI
-import com.exanthiax.ecocrafting.recipegui.ui.utils.configSound
+import com.exanthiax.ecocrafting.recipegui.ui.component.configSound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config

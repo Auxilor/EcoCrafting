@@ -1,4 +1,4 @@
-package com.exanthiax.ecocrafting.recipegui.ui.utils
+package com.exanthiax.ecocrafting.recipegui.ui.component
 
 import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipegui.ui.MARKER_CONFIG_KEY
@@ -24,7 +24,13 @@ fun RecipeGUIContext.buildWorkstationSlot(
     val state = workstationMarkerState(markerTypes, currentType, currentTypes)
     val stateKey = state.name.lowercase().replace("_", "-")
 
-    val item = ItemStackBuilder(services.plugin.configYml.getWorkstationMarkerItem(configKey, stateKey, workstationName))
+    val item = ItemStackBuilder(
+        services.plugin.configYml.getWorkstationMarkerItem(
+            configKey = configKey,
+            stateKey = stateKey,
+            workstationName = workstationName
+        )
+    )
         .withGlobalFlags()
         .build()
 

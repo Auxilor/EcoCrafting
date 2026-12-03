@@ -1,23 +1,22 @@
-package com.exanthiax.ecocrafting.libreforge
+package com.exanthiax.ecocrafting.libreforge.conditions
 
+import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
-import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.entity.Player
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.core.registry.NoCompileData
-import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 import wiki.ecohub.rules.condition.Condition
 import wiki.ecohub.rules.holder.Dispatcher
 import wiki.ecohub.rules.holder.ProvidedHolder
 import wiki.ecohub.rules.holder.get
 
-object ConditionHasUnlockedRecipe : Condition<NoCompileData>("has_unlocked_recipe") {
-    lateinit var recipeService: RecipeService
-    lateinit var unlockService: RecipeUnlockService
-
-    override val description = "Passes when the player has unlocked the given custom recipe."
+class ConditionHasCraftsRemaining(
+    private val recipeService: RecipeService,
+    private val limitService: CraftLimitService
+) : Condition<NoCompileData>("has_crafts_remaining") {
+    override val description = "Passes when the player can still craft the given custom recipe under its craft limits."
 
     override val categories = setOf("crafting")
 
@@ -29,6 +28,13 @@ object ConditionHasUnlockedRecipe : Condition<NoCompileData>("has_unlocked_recip
             type = ArgType.STRING,
             example = "epic_sword"
         )
+        optional(
+            "amount",
+            description = "The minimum number of crafts that must remain.",
+            type = ArgType.INT,
+            default = "1",
+            example = 1
+        )
     }
 
     override fun isMet(
@@ -38,11 +44,8 @@ object ConditionHasUnlockedRecipe : Condition<NoCompileData>("has_unlocked_recip
         compileData: NoCompileData
     ): Boolean {
         val player = dispatcher.get<Player>() ?: return false
-        val recipeId = config.getString("recipe")
-        val key = recipeService.keyOrWarn(recipeId) ?: return false
-        if (recipeService.groupOutputs(key) != null) return unlockService.isUnlocked(player, key)
-        WorkstationRecipes.getByKey(key) ?: return false
+        val key = recipeService.keyOrWarn(config.getString("recipe")) ?: return false
         val meta = recipeService.getMeta(key) ?: return false
-        return unlockService.isUnlocked(player, key, meta)
+        return limitService.craftsAllowed(player, key, meta) >= (config.getIntOrNull("amount") ?: 1)
     }
 }

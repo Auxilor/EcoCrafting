@@ -1,9 +1,10 @@
 package com.exanthiax.ecocrafting.category.service
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.category.integration.CategoryLoader
+import com.exanthiax.ecocrafting.api.category.CategoriesManager
 import com.exanthiax.ecocrafting.category.model.CategoryStack
 import com.exanthiax.ecocrafting.category.model.RecipeCategory
+import com.exanthiax.ecocrafting.core.registry.ConfigDrivenRegistry
 import com.exanthiax.ecocrafting.recipe.service.RecipeResolverService
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -12,16 +13,20 @@ import org.bukkit.inventory.ItemStack
 // The category itself (category/model/RecipeCategory) is data-only; this is the behaviour.
 class CategoryService(
     private val plugin: EcoCraftingPlugin,
-    private val categoryLoader: CategoryLoader,
+    private val categories: ConfigDrivenRegistry<RecipeCategory>,
     private val resolverService: RecipeResolverService
-) {
+) : CategoriesManager {
+    override fun getByID(id: String): RecipeCategory? = categories.find(id)
+
+    override fun allCategories(): List<RecipeCategory> = categories.all().toList()
+
     fun canCraft(player: Player, itemStack: ItemStack): Boolean = resolverService.canCraft(player, itemStack)
 
     fun getMemberItems(category: RecipeCategory): List<ItemStack> {
         return if (category.type == "items") {
             emptyList()
         } else {
-            category.categories.mapNotNull { categoryLoader.getByID(it) }
+            category.categories.mapNotNull { categories.find(it) }
                 .mapNotNull { it.icon?.getItemStack() }
         }
     }

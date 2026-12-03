@@ -2,7 +2,7 @@ package com.exanthiax.ecocrafting.unlock.service
 
 import com.exanthiax.ecocrafting.api.unlock.UnlockManager
 import com.exanthiax.ecocrafting.core.persistence.PlayerDataKeys
-import com.exanthiax.ecocrafting.libreforge.TriggerRecipeUnlocked
+import com.exanthiax.ecocrafting.libreforge.triggers.TriggerRecipeUnlocked
 import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
 import org.bukkit.NamespacedKey

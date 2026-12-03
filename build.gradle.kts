@@ -25,8 +25,8 @@ dependencies {
     }
 }
 
-java {
-    withJavadocJar()
+configure<EcoModulesExtension> {
+    use("menus", "recipe", "effects-system")
 }
 
 publishing {
@@ -35,10 +35,9 @@ publishing {
         create<MavenPublication>("private") {
             artifactId = if (project.hasProperty("free")) "${rootProject.name}-Free" else rootProject.name
         }
-        // maven-releases + GitHub: full set (none, all, sources, javadoc)
+        // maven-releases (served publicly via the maven-public group): the API jar
         create<MavenPublication>("release") {
             artifactId = if (project.hasProperty("free")) "${rootProject.name}-Free" else rootProject.name
-            from(components["java"])
         }
     }
     repositories {
@@ -65,6 +64,17 @@ afterEvaluate {
     publishing.publications.named<MavenPublication>("private") {
         artifact(tasks.named("shadowJar"))
     }
+    // The public artifact is what other plugins compile against, so it must be the
+    // plain jar, not shadowJar: shadowJar drops META-INF (taking the .kotlin_module
+    // with it, which hides every top-level declaration from the Kotlin compiler) and
+    // relocates kotlin.* into wiki.ecohub.libs.kotlin, which rewrites @kotlin.Metadata
+    // and makes the whole API read as Java. Only core-api is published: it has no
+    // eco-priv or implementation types on its classpath.
+    publishing.publications.named<MavenPublication>("release") {
+        artifact(project(":eco-core:core-api").tasks.named<Jar>("jar")) {
+            classifier = ""
+        }
+    }
 }
 
 tasks.matching { it.name.startsWith("generatePomFileFor") }.configureEach {
@@ -82,11 +92,6 @@ allprojects {
     apply(plugin = "kotlin")
     apply(plugin = "maven-publish")
     apply(plugin = "com.gradleup.shadow")
-    apply(plugin = "wiki.ecohub.eco-modules")
-
-    configure<EcoModulesExtension> {
-        use("menus", "recipe", "effects-system")
-    }
 
     repositories {
         mavenCentral()
@@ -104,7 +109,6 @@ allprojects {
         compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
         compileOnly("org.jetbrains:annotations:26.1.0")
         compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.4.21")
-        compileOnly("com.willfp:EcoShop:2026.46")
     }
 
     tasks {

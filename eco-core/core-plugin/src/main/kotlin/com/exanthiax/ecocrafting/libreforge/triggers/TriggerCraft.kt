@@ -1,4 +1,4 @@
-package com.exanthiax.ecocrafting.libreforge
+package com.exanthiax.ecocrafting.libreforge.triggers
 
 import org.bukkit.Keyed
 import org.bukkit.Material
@@ -108,7 +108,7 @@ object TriggerCraft : Trigger("craft") {
                 player = player,
                 item = item,
                 value = totalItemsCrafted.toDouble(),
-                text = (event.recipe as? Keyed)?.key?.toString(),
+                text = (event.recipe as? Keyed)?.run { key.toString() },
                 block = event.view.topInventory.location?.block
             )
         )

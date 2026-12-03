@@ -1,4 +1,4 @@
-package com.exanthiax.ecocrafting.recipegui.ui.utils
+package com.exanthiax.ecocrafting.recipegui.ui.component
 
 import io.mockk.every
 import io.mockk.mockk
