@@ -2,7 +2,7 @@ package com.exanthiax.ecocrafting.unlock.integration
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
 import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService
 import io.mockk.every

@@ -1,6 +1,6 @@
 package com.exanthiax.ecocrafting.recipegui.ui.component
 
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipegui.ui.MARKER_CONFIG_KEY
 import com.exanthiax.ecocrafting.recipegui.ui.RecipeGUI
 import com.exanthiax.ecocrafting.recipegui.ui.WORKSTATION_MARKERS

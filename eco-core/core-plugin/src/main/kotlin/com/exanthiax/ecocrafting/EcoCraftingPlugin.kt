@@ -15,6 +15,7 @@ import com.exanthiax.ecocrafting.commands.recipeAccessCommand
 import com.exanthiax.ecocrafting.commands.resetLimitsCommand
 import com.exanthiax.ecocrafting.core.api.EcoCraftingServices
 import com.exanthiax.ecocrafting.core.error.LoadReport
+import com.exanthiax.ecocrafting.core.event.BukkitEventDispatcher
 import com.exanthiax.ecocrafting.core.persistence.PlayerDataKeys
 import com.exanthiax.ecocrafting.core.placeholders.PlaceholderRegistrar
 import com.exanthiax.ecocrafting.core.registry.ConfigDrivenRegistry
@@ -28,6 +29,7 @@ import com.exanthiax.ecocrafting.crafting.integration.WorkbenchListener
 import com.exanthiax.ecocrafting.crafting.service.BlockOwnerService
 import com.exanthiax.ecocrafting.libreforge.LibreforgeRegistrations
 import com.exanthiax.ecocrafting.limit.integration.CraftLimitPlaceholders
+import com.exanthiax.ecocrafting.limit.service.CraftCountStore
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.recipe.integration.RecipeCapEnforcer
 import com.exanthiax.ecocrafting.recipe.integration.RecipeLoader
@@ -43,6 +45,7 @@ import com.exanthiax.ecocrafting.trade.service.TradeSessionService
 import com.exanthiax.ecocrafting.unlock.integration.RecipeUnlockHolderProvider
 import com.exanthiax.ecocrafting.unlock.integration.RecipeUnlockListener
 import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService
+import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockStore
 import org.bukkit.event.Listener
 import org.bukkit.plugin.ServicePriority
 import wiki.ecohub.config.ViolationContext
@@ -82,8 +85,8 @@ class EcoCraftingPlugin : EcoPlugin() {
 
     private val recipeLoader = RecipeLoader(this, recipeService, recipeCapEnforcer, categoryService, report)
 
-    private val unlockService = RecipeUnlockService(dataKeys, recipeService)
-    private val craftLimitService = CraftLimitService(dataKeys, recipeService)
+    private val unlockService = RecipeUnlockService(RecipeUnlockStore(dataKeys), recipeService, BukkitEventDispatcher)
+    private val craftLimitService = CraftLimitService(CraftCountStore(dataKeys), recipeService)
     private val unlockListener = RecipeUnlockListener(unlockService)
     private val libreforge = LibreforgeRegistrations(recipeService, unlockService, craftLimitService)
     private val unlockHolderProvider = RecipeUnlockHolderProvider(this, recipeService, unlockService) {
@@ -123,7 +126,7 @@ class EcoCraftingPlugin : EcoPlugin() {
     }
 
     override fun handleReload() {
-        categoryRefresh.refresh(categoryService.allCategories())
+        categoryRefresh.refresh(categoryService.getCategories())
         shopIntegrationService.init()
         placeholderRegistrar.registerAll(listOf(CraftLimitPlaceholders(recipeService, craftLimitService)))
         unlockHolderProvider.warnIfHeavy()

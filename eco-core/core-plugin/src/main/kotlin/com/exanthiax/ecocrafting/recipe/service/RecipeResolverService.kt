@@ -1,7 +1,7 @@
 package com.exanthiax.ecocrafting.recipe.service
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipe.model.RecipeIngredient
 import com.exanthiax.ecocrafting.recipe.model.RecipeSource
 import com.exanthiax.ecocrafting.recipe.model.RecipeSymmetry

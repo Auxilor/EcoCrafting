@@ -1,5 +1,6 @@
 package com.exanthiax.ecocrafting.recipe.model
 
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

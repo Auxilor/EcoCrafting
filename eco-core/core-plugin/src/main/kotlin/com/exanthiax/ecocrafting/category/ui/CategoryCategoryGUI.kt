@@ -30,13 +30,13 @@ class CategoryCategoryGUI(
 ) : CategoryGUI {
     private fun visibleCategories(): List<RecipeCategory> =
         childIds?.takeIf { it.isNotEmpty() }
-            ?.mapNotNull { categoryService.getByID(it) }
-            ?: categoryService.allCategories()
+            ?.mapNotNull { categoryService.getCategory(it) }
+            ?: categoryService.getCategories()
 
     override fun open(player: Player, page: Int, prevMenu: Menu?) {
         guiServices.unlockService.checkAutoUnlocks(player)
         val maxPage = visibleCategories()
-            .mapNotNull { it.guiPosition?.page }
+            .mapNotNull { it.position?.page }
             .maxOrNull()
             ?.coerceAtLeast(1)
             ?: 1
@@ -87,11 +87,11 @@ class CategoryCategoryGUI(
 
                     addCustomSlots(config, "")
 
-                    val positionedCategories = visibleCategories()
-                        .filter { it.guiPosition?.page == pageNum }
+                    val positionedCategories = visibleCategories().mapNotNull { category ->
+                        category.position?.takeIf { it.page == pageNum }?.let { category to it }
+                    }
 
-                    for (category in positionedCategories) {
-                        val position = category.guiPosition!!
+                    for ((category, position) in positionedCategories) {
                         val icon = category.icon?.getItemStack() ?: continue
                         setSlot(
                             row = position.row,
@@ -113,7 +113,7 @@ class CategoryCategoryGUI(
                 category.config.getSubsection("gui"),
                 categoryService,
                 guiServices,
-                category.categories
+                category.subcategories
             )
         }
     }

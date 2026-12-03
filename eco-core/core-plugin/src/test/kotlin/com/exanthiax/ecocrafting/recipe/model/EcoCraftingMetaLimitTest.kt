@@ -1,5 +1,6 @@
 package com.exanthiax.ecocrafting.recipe.model
 
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.limit.model.UNLIMITED
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

@@ -1,8 +1,10 @@
 package com.exanthiax.ecocrafting.recipe.service
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
+import com.exanthiax.ecocrafting.api.recipe.CustomRecipe
 import com.exanthiax.ecocrafting.api.recipe.RecipesManager
 import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
+import com.exanthiax.ecocrafting.recipe.model.RecipeEntry
 import org.bukkit.NamespacedKey
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
@@ -30,7 +32,9 @@ class RecipeService(private val plugin: EcoCraftingPlugin) : RecipesManager {
 
     fun autoUnlockKeys(): Set<NamespacedKey> = synchronized(autoUnlockKeys) { autoUnlockKeys.toSet() }
 
-    override fun allRecipeKeys(): Set<NamespacedKey> = allKeys()
+    override fun getRecipes(): List<CustomRecipe> = synchronized(meta) { meta.map { RecipeEntry(it.key, it.value) } }
+
+    override fun getRecipe(key: NamespacedKey): CustomRecipe? = getMeta(key)?.let { RecipeEntry(key, it) }
 
     override fun isCustomRecipe(key: NamespacedKey): Boolean = getMeta(key) != null
 
@@ -38,15 +42,15 @@ class RecipeService(private val plugin: EcoCraftingPlugin) : RecipesManager {
         groups[groupKey] = outputKeys
     }
 
-    fun groupOutputs(groupKey: NamespacedKey): List<NamespacedKey>? = groups[groupKey]
+    override fun groupOutputs(groupKey: NamespacedKey): List<NamespacedKey>? = groups[groupKey]
 
-    fun groupKeys(): Set<NamespacedKey> = groups.keys.toSet()
+    override fun groupKeys(): Set<NamespacedKey> = groups.keys.toSet()
 
     fun registerVariant(variantKey: NamespacedKey, baseKey: NamespacedKey) {
         variantToBase[variantKey] = baseKey
     }
 
-    override fun baseKeyForVariant(key: NamespacedKey): NamespacedKey = variantToBase[key] ?: key
+    fun baseKeyForVariant(key: NamespacedKey): NamespacedKey = variantToBase[key] ?: key
 
     // Normalizes ANY eco-generated crafting-recipe key to its base recipe key: strips the
     // `_displayed`/`_crafter` Bukkit suffixes eco appends when registering, then maps a
@@ -54,7 +58,7 @@ class RecipeService(private val plugin: EcoCraftingPlugin) : RecipesManager {
     // recipe it was generated from. This is the single point every craft/resolve path uses
     // so rotated placements inherit the base recipe's lock/price/conditions and collapse to
     // one entry in the recipe book.
-    fun resolveBaseKey(key: NamespacedKey): NamespacedKey {
+    override fun resolveBaseKey(key: NamespacedKey): NamespacedKey {
         val stripped = ecoKeySuffixes.firstOrNull { key.key.endsWith(it) }
             ?.let { NamespacedKey(key.namespace, key.key.removeSuffix(it)) }
             ?: key

@@ -54,15 +54,15 @@ class CraftLimitPlaceholders(
 
     private fun value(stat: LimitStat, player: Player, key: NamespacedKey, meta: EcoCraftingMeta, unlimited: String) =
         when (stat) {
-            LimitStat.USED -> limitService.playerCrafts(player, key).toString()
-            LimitStat.GLOBAL_USED -> limitService.globalCrafts(key).toString()
+            LimitStat.USED -> limitService.getPlayerCrafts(player, key).toString()
+            LimitStat.GLOBAL_USED -> limitService.getGlobalCrafts(key).toString()
             LimitStat.MAX -> shown(meta.playerCraftLimit, unlimited) { it }
             LimitStat.GLOBAL_MAX -> shown(meta.globalCraftLimit, unlimited) { it }
             LimitStat.REMAINING -> shown(meta.playerCraftLimit, unlimited) {
-                remainingUnder(limit = it, used = limitService.playerCrafts(player, key))
+                remainingUnder(limit = it, used = limitService.getPlayerCrafts(player, key))
             }
             LimitStat.GLOBAL_REMAINING -> shown(meta.globalCraftLimit, unlimited) {
-                remainingUnder(limit = it, used = limitService.globalCrafts(key))
+                remainingUnder(limit = it, used = limitService.getGlobalCrafts(key))
             }
         }
 

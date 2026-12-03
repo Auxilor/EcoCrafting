@@ -8,7 +8,7 @@ import com.exanthiax.ecocrafting.limit.model.UNLIMITED
 import com.exanthiax.ecocrafting.limit.model.normaliseLimit
 import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
 import com.exanthiax.ecocrafting.recipe.model.IngredientMatcher
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipe.model.RecipeIngredient
 import com.exanthiax.ecocrafting.recipe.model.RecipeSymmetry
 import com.exanthiax.ecocrafting.recipe.model.asDisplayAlternatives
@@ -97,7 +97,7 @@ class RecipeLoader(
         recipeService.allKeys().forEach { key ->
             val categoryId = recipeService.getMeta(key)?.categoryId ?: return@forEach
             val output = WorkstationRecipes.getAll().firstOrNull { it.key == key }?.output ?: return@forEach
-            val category = categoryService.getByID(categoryId)
+            val category = categoryService.getCategory(categoryId)
             if (category != null) {
                 category.registerCustomRecipe(output.clone())
             } else {

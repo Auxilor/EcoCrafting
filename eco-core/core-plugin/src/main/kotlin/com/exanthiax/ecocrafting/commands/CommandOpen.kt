@@ -22,7 +22,7 @@ internal fun CommandBuilder<CommandSender>.openCommand(
         checkOpenTarget()
 
         val menuString = argument(0, "must-specify-category")
-        val category = categoryService.getByID(menuString) ?: fail("invalid-category")
+        val category = categoryService.getCategory(menuString) ?: fail("invalid-category")
         val target = Bukkit.getPlayer(args.getOrElse(1) { sender.name }) ?: fail("invalid-target")
 
         val gui = if (category.type == "items") {
@@ -32,7 +32,7 @@ internal fun CommandBuilder<CommandSender>.openCommand(
                 category.config.getSubsection("gui"),
                 categoryService,
                 guiServices,
-                category.categories
+                category.subcategories
             )
         }
         target.runOwned(plugin) { gui.open(target, 1, null) }
@@ -40,7 +40,7 @@ internal fun CommandBuilder<CommandSender>.openCommand(
 
     completes {
         when (args.size) {
-            1 -> categoryService.allCategories().map { it.id }
+            1 -> categoryService.getCategories().map { it.id }
             2 -> playerNames()
             else -> emptyList()
         }

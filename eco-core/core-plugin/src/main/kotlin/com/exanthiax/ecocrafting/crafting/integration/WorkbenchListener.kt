@@ -1,7 +1,7 @@
 package com.exanthiax.ecocrafting.crafting.integration
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.crafting.event.CustomWorkbenchCraftEvent
+import com.exanthiax.ecocrafting.api.event.CustomWorkbenchCraftEvent
 import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.crafting.service.priceAffordableAmount
@@ -165,7 +165,7 @@ class WorkbenchListener(
 
         val item = output.clone().apply { this.amount = output.amount * amount }
         val stationType = meta.displayType
-        val customEvent = CustomWorkbenchCraftEvent(player, workstationRecipe, item, stationType)
+        val customEvent = CustomWorkbenchCraftEvent(player, workstationRecipe.key, item, stationType)
 
         Bukkit.getPluginManager().callEvent(customEvent)
         if (customEvent.isCancelled) { event.isCancelled = true; return }

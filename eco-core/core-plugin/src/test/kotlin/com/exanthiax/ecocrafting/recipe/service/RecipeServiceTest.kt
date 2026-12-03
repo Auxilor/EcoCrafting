@@ -2,7 +2,7 @@ package com.exanthiax.ecocrafting.recipe.service
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.NamespacedKey

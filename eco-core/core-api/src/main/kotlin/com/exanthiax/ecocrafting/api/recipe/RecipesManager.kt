@@ -3,8 +3,22 @@ package com.exanthiax.ecocrafting.api.recipe
 import org.bukkit.NamespacedKey
 
 interface RecipesManager {
-    fun allRecipeKeys(): Set<NamespacedKey>
+    /** In load order. */
+    fun getRecipes(): List<CustomRecipe>
+
+    fun getRecipe(key: NamespacedKey): CustomRecipe?
+
     fun isCustomRecipe(key: NamespacedKey): Boolean
-    // Symmetry variants (rotations/mirrors of a shaped recipe) resolve to their base key.
-    fun baseKeyForVariant(key: NamespacedKey): NamespacedKey
+
+    /**
+     * The recipe [key] was registered for: strips the `_displayed` and `_crafter` suffixes eco adds,
+     * then maps a rotated or mirrored variant back to its base recipe.
+     */
+    fun resolveBaseKey(key: NamespacedKey): NamespacedKey
+
+    /** The keys of every stonecutter group, which unlock and lock all their outputs at once. */
+    fun groupKeys(): Set<NamespacedKey>
+
+    /** The recipes a stonecutter group outputs; null when [groupKey] is not a group. */
+    fun groupOutputs(groupKey: NamespacedKey): List<NamespacedKey>?
 }

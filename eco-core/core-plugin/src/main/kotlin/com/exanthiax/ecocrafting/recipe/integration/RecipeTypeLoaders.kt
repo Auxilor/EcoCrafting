@@ -1,7 +1,7 @@
 package com.exanthiax.ecocrafting.recipe.integration
 
 import com.exanthiax.ecocrafting.recipe.model.IngredientMatcher
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipe.model.RecipeIngredient
 import com.exanthiax.ecocrafting.recipe.model.toTestableItem
 import org.bukkit.Keyed

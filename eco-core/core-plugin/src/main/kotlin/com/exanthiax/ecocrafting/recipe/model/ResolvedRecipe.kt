@@ -1,5 +1,6 @@
 package com.exanthiax.ecocrafting.recipe.model
 
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import org.bukkit.NamespacedKey
 import org.bukkit.inventory.ItemStack
 

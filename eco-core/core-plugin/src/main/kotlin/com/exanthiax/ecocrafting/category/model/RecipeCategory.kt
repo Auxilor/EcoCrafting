@@ -1,6 +1,7 @@
 package com.exanthiax.ecocrafting.category.model
 
 import com.exanthiax.ecocrafting.api.category.Category
+import com.exanthiax.ecocrafting.api.category.CategoryPosition
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
@@ -14,20 +15,18 @@ import wiki.ecohub.game.item.lookup.GroupedTestableItems
 import wiki.ecohub.game.item.lookup.TestableItem
 import java.util.concurrent.CopyOnWriteArrayList
 
-data class CategoryPosition(val column: Int, val row: Int, val page: Int)
-
 class RecipeCategory(
     override val id: String,
     val config: Config
 ) : KRegistrable, Category {
-    val type = config.getString("type").lowercase()
+    override val type = config.getString("type").lowercase()
     val icon = config.getSubsectionOrNull("icon")?.let { CategoryIcon(it) }
     val items = config.getSubsections("items").flatMap { CategoryStack.fromAll(this, it) }
-    val categories = config.getStrings("categories")
-    val guiPosition: CategoryPosition? = config.getSubsectionOrNull("position")?.let {
+    override val subcategories: List<String> = config.getStrings("categories")
+    override val position: CategoryPosition? = config.getSubsectionOrNull("position")?.let {
         CategoryPosition(it.getInt("column"), it.getInt("row"), it.getInt("page"))
     }
-    val pullVanillaRecipes = config.getBool("pull-vanilla-recipes")
+    override val pullVanillaRecipes = config.getBool("pull-vanilla-recipes")
 
     private val runtimeItems = CopyOnWriteArrayList<ItemStack>()
 
@@ -46,7 +45,9 @@ class RecipeCategory(
         runtimeItems += item
     }
 
-    fun allItemStacks(): List<ItemStack> = items.map { it.item.getItem() } + vanillaItems + runtimeItems
+    override fun iconItem(): ItemStack? = icon?.getItemStack()
+
+    override fun allItemStacks(): List<ItemStack> = items.map { it.item.getItem() } + vanillaItems + runtimeItems
 
     fun extraItemStacks(): List<ItemStack> = vanillaItems + runtimeItems
 

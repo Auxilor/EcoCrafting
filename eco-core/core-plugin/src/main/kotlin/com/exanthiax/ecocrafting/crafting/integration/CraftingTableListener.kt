@@ -1,7 +1,7 @@
 package com.exanthiax.ecocrafting.crafting.integration
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.crafting.event.CustomCraftEvent
+import com.exanthiax.ecocrafting.api.event.CustomCraftEvent
 import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.crafting.service.priceAffordableAmount
@@ -113,7 +113,7 @@ class CraftingTableListener(
         ).coerceAtLeast(1)
         val item = recipe.output?.clone()?.apply { this.amount = craftedItemAmount(this.amount, amount) } ?: return
 
-        val customEvent = CustomCraftEvent(player, recipe, item, amount)
+        val customEvent = CustomCraftEvent(player, recipe.key, item, amount)
         Bukkit.getPluginManager().callEvent(customEvent)
         if (customEvent.isCancelled) { event.isCancelled = true; return }
 

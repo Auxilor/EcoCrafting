@@ -2,6 +2,7 @@ package com.exanthiax.ecocrafting.category.service
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.api.category.CategoriesManager
+import com.exanthiax.ecocrafting.api.category.Category
 import com.exanthiax.ecocrafting.category.model.CategoryStack
 import com.exanthiax.ecocrafting.category.model.RecipeCategory
 import com.exanthiax.ecocrafting.core.registry.ConfigDrivenRegistry
@@ -16,17 +17,20 @@ class CategoryService(
     private val categories: ConfigDrivenRegistry<RecipeCategory>,
     private val resolverService: RecipeResolverService
 ) : CategoriesManager {
-    override fun getByID(id: String): RecipeCategory? = categories.find(id)
+    override fun getCategory(id: String): RecipeCategory? = categories.find(id)
 
-    override fun allCategories(): List<RecipeCategory> = categories.all().toList()
+    override fun getCategories(): List<RecipeCategory> = categories.all().toList()
 
-    fun canCraft(player: Player, itemStack: ItemStack): Boolean = resolverService.canCraft(player, itemStack)
+    override fun getVisibleItems(player: Player, category: Category): List<ItemStack> =
+        getCategory(category.id)?.let { getMemberItemsRecipes(it, player) }.orEmpty()
+
+    override fun canCraft(player: Player, itemStack: ItemStack): Boolean = resolverService.canCraft(player, itemStack)
 
     fun getMemberItems(category: RecipeCategory): List<ItemStack> {
         return if (category.type == "items") {
             emptyList()
         } else {
-            category.categories.mapNotNull { categories.find(it) }
+            category.subcategories.mapNotNull { categories.find(it) }
                 .mapNotNull { it.icon?.getItemStack() }
         }
     }

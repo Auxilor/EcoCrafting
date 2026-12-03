@@ -1,7 +1,7 @@
 package com.exanthiax.ecocrafting.crafting.integration
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.crafting.event.CustomBrewEvent
+import com.exanthiax.ecocrafting.api.event.CustomBrewEvent
 import com.exanthiax.ecocrafting.crafting.service.BlockOwnerService
 import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
@@ -64,7 +64,7 @@ class BrewingListener(
         if (!checkCraftingConditions(plugin, unlockService, limitService, player, recipe, meta)) return
 
         val item = recipe.output?.clone() ?: return
-        val customEvent = CustomBrewEvent(player, recipe, item, location, matchedSlots.size)
+        val customEvent = CustomBrewEvent(player, recipe.key, item, location, matchedSlots.size)
         Bukkit.getPluginManager().callEvent(customEvent)
         if (customEvent.isCancelled) return
 

@@ -2,19 +2,14 @@ package com.exanthiax.ecocrafting.core.api
 
 import com.exanthiax.ecocrafting.api.EcoCraftingApi
 import com.exanthiax.ecocrafting.api.category.CategoriesManager
-import com.exanthiax.ecocrafting.api.limit.LimitManager
+import com.exanthiax.ecocrafting.api.limit.CraftLimitsManager
 import com.exanthiax.ecocrafting.api.recipe.RecipesManager
-import com.exanthiax.ecocrafting.api.unlock.UnlockManager
+import com.exanthiax.ecocrafting.api.unlock.UnlocksManager
 
 /** The API, as registered with the services manager. */
 class EcoCraftingServices(
-    private val categoriesManager: CategoriesManager,
-    private val recipesManager: RecipesManager,
-    private val unlockManager: UnlockManager,
-    private val limitManager: LimitManager
-) : EcoCraftingApi {
-    override fun categories(): CategoriesManager = categoriesManager
-    override fun recipes(): RecipesManager = recipesManager
-    override fun unlocks(): UnlockManager = unlockManager
-    override fun limits(): LimitManager = limitManager
-}
+    override val categories: CategoriesManager,
+    override val recipes: RecipesManager,
+    override val unlocks: UnlocksManager,
+    override val limits: CraftLimitsManager
+) : EcoCraftingApi

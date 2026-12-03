@@ -41,7 +41,7 @@ class CategoryRefresh(
                     )
                 }
             }
-            for (subId in category.categories) {
+            for (subId in category.subcategories) {
                 if (subId !in ids) {
                     plugin.logger.warning("Unknown sub-category '$subId' referenced by category '${category.id}'")
                 }

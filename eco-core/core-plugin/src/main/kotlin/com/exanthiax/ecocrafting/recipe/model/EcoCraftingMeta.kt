@@ -1,5 +1,6 @@
 package com.exanthiax.ecocrafting.recipe.model
 
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.limit.model.UNLIMITED
 import org.bukkit.NamespacedKey
 import wiki.ecohub.core.price.ConfiguredPrice

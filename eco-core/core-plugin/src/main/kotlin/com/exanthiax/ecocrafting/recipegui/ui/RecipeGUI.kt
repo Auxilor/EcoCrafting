@@ -1,7 +1,7 @@
 package com.exanthiax.ecocrafting.recipegui.ui
 
 import com.exanthiax.ecocrafting.limit.model.remainingUnder
-import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
+import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipe.model.RecipeSource
 import com.exanthiax.ecocrafting.recipe.model.ResolvedRecipe
 import com.exanthiax.ecocrafting.recipe.service.withLockState
@@ -70,12 +70,12 @@ class RecipeGUI(
             listOfNotNull(
                 meta.playerCraftLimit.takeIf { it >= 0 }?.let { limit ->
                     plugin.langYml.getFormattedString("messages.player-limit")
-                        .replace("%remaining%", remainingUnder(limit, services.limitService.playerCrafts(player, recipe.key)).toString())
+                        .replace("%remaining%", remainingUnder(limit, services.limitService.getPlayerCrafts(player, recipe.key)).toString())
                         .replace("%limit%", limit.toString())
                 },
                 meta.globalCraftLimit.takeIf { it >= 0 }?.let { limit ->
                     plugin.langYml.getFormattedString("messages.global-limit")
-                        .replace("%remaining%", remainingUnder(limit, services.limitService.globalCrafts(recipe.key)).toString())
+                        .replace("%remaining%", remainingUnder(limit, services.limitService.getGlobalCrafts(recipe.key)).toString())
                         .replace("%limit%", limit.toString())
                 }
             )
