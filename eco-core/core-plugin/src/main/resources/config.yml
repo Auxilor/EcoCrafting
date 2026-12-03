@@ -51,11 +51,11 @@ workstation-markers:
       active: crafting_table glint # The item shown when viewing this workstation's recipe(s).
       inactive: crafting_table # The item shown when this workstation is available but not currently being viewed.
       not-applicable: gray_dye # The item shown when this workstation has no recipe for the current item.
-    name: # The names for the items above. %workstation% is replaced with the workstation name (Crafting Table, Furnace, etc), from lang.yml.
+    name: # The names for the items above. %workstation% is replaced with the workstation name (Crafting Table, Furnace, etc), from the language file.
       active: "&aCrafting Table"
       inactive: "&7Crafting Table"
       not-applicable: "&8%workstation%"
-    lore: # The lore for the items above. %workstation% is replaced with the workstation name (Crafting Table, Furnace, etc), from lang.yml.
+    lore: # The lore for the items above. %workstation% is replaced with the workstation name (Crafting Table, Furnace, etc), from the language file.
       active: [ ] # Lore shown when this workstation is active.
       inactive: # Lore shown when this workstation is available but not active.
         - "&bClick to view %workstation% recipe"
