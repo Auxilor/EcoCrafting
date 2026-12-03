@@ -109,7 +109,9 @@ class CategoryStack private constructor(
 class CategoryIcon(private val config: Config) {
     fun getItemStack(): ItemStack? {
         val itemString = config.getString("item").replace("\\\"", "\"")
-        return ItemStackBuilder(Items.lookup(itemString))
+        val builder = ItemStackBuilder(Items.lookup(itemString))
+        config.getStringOrNull("name")?.let { builder.setDisplayName(it) }
+        return builder
             .addLoreLines(config.getFormattedStrings("lore"))
             .build()
     }
