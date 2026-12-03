@@ -6,6 +6,7 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.modules.menus.getConfigItem
 import wiki.ecohub.modules.menus.slot.Slot
 import wiki.ecohub.modules.menus.slot.SlotProvider
 
@@ -64,8 +65,7 @@ fun RecipeGUIContext.buildIngredientSlot(
 fun RecipeGUIContext.buildFuelSlot(): Slot? = with(this) {
     val fuelCfg = services.plugin.configYml.getSubsectionOrNull("fuel-slot") ?: return null
     Slot.builder(
-        ItemStackBuilder(Items.lookup(fuelCfg.getString("item")))
-            .addLoreLines(fuelCfg.getFormattedStrings("lore"))
+        ItemStackBuilder(fuelCfg.getConfigItem())
             .withGlobalFlags()
             .build()
     ).build()
@@ -73,8 +73,7 @@ fun RecipeGUIContext.buildFuelSlot(): Slot? = with(this) {
 
 fun RecipeGUIContext.buildIndicatorSlot(indicatorConfig: Config, state: String): Slot = with(this) {
     Slot.builder(
-        ItemStackBuilder(Items.lookup(indicatorConfig.getString("item.$state")))
-            .addLoreLines(indicatorConfig.getFormattedStrings("lore.$state"))
+        ItemStackBuilder(indicatorConfig.getConfigItem(state = state))
             .withGlobalFlags()
             .build()
     ).build()
@@ -87,8 +86,7 @@ fun RecipeGUIContext.buildVariantSlot(direction: Int): Slot = with(this) {
     val soundKey = if (direction < 0) "prev-page" else "next-page"
     val state = if (active) "active" else "inactive"
     val slotBuilder = Slot.builder(
-        ItemStackBuilder(Items.lookup(config.getString("buttons.$buttonKey.item.$state")))
-            .addLoreLines(config.getFormattedStrings("buttons.$buttonKey.lore"))
+        ItemStackBuilder(config.getSubsection("buttons.$buttonKey").getConfigItem(state = state))
             .withGlobalFlags()
             .build()
     )

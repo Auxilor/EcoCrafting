@@ -7,8 +7,8 @@ import com.exanthiax.ecocrafting.recipe.model.RecipeSource
 import com.exanthiax.ecocrafting.recipe.model.ResolvedRecipe
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
-import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.modules.menus.getConfigItem
 import wiki.ecohub.modules.menus.slot.Slot
 import wiki.ecohub.ui.text.formatEco
 
@@ -81,8 +81,7 @@ fun RecipeGUIContext.buildQuickCraftSlot(player: Player, recipe: ResolvedRecipe)
     }
 
     Slot.builder(
-        ItemStackBuilder(Items.lookup(config.getString("buttons.quick-craft.item")))
-            .addLoreLines(loreLines)
+        ItemStackBuilder(config.getSubsection("buttons.quick-craft").getConfigItem(lore = loreLines))
             .withGlobalFlags()
             .build()
     ).onLeftClick { event, _ -> handle(event) }

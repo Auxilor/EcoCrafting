@@ -74,91 +74,102 @@ workstation-names:
 configs:
   config:
     fuel-slot:
-      item: "charcoal name:\"&7燃料\""
+      name: "&7燃料"
     workstation-markers:
       crafting_table:
-        active: "crafting_table name:\"&a工作台\" glint"
-        inactive: "crafting_table name:\"&7工作台\""
+        name:
+          active: "&a工作台"
+          inactive: "&7工作台"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       furnace:
-        active: "furnace name:\"&a熔炉\" glint"
-        inactive: "furnace name:\"&7熔炉\""
+        name:
+          active: "&a熔炉"
+          inactive: "&7熔炉"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       blast_furnace:
-        active: "blast_furnace name:\"&a高炉\" glint"
-        inactive: "blast_furnace name:\"&7高炉\""
+        name:
+          active: "&a高炉"
+          inactive: "&7高炉"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       smoker:
-        active: "smoker name:\"&a烟熏炉\" glint"
-        inactive: "smoker name:\"&7烟熏炉\""
+        name:
+          active: "&a烟熏炉"
+          inactive: "&7烟熏炉"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       campfire:
-        active: "campfire name:\"&a营火\" glint"
-        inactive: "campfire name:\"&7营火\""
+        name:
+          active: "&a营火"
+          inactive: "&7营火"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       smithing_table:
-        active: "smithing_table name:\"&a锻造台\" glint"
-        inactive: "smithing_table name:\"&7锻造台\""
+        name:
+          active: "&a锻造台"
+          inactive: "&7锻造台"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       stonecutter:
-        active: "stonecutter name:\"&a切石机\" glint"
-        inactive: "stonecutter name:\"&7切石机\""
+        name:
+          active: "&a切石机"
+          inactive: "&7切石机"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       brewing_stand:
-        active: "brewing_stand name:\"&a酿造台\" glint"
-        inactive: "brewing_stand name:\"&7酿造台\""
+        name:
+          active: "&a酿造台"
+          inactive: "&7酿造台"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       grindstone:
-        active: "grindstone name:\"&a砂轮\" glint"
-        inactive: "grindstone name:\"&7砂轮\""
+        name:
+          active: "&a砂轮"
+          inactive: "&7砂轮"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       anvil:
-        active: "anvil name:\"&a铁砧\" glint"
-        inactive: "anvil name:\"&7铁砧\""
+        name:
+          active: "&a铁砧"
+          inactive: "&7铁砧"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
           not-applicable:
             - "&7没有可用的%workstation%配方"
       villager:
-        active: "villager_spawn_egg name:\"&a村民\" glint"
-        inactive: "villager_spawn_egg name:\"&7村民\""
+        name:
+          active: "&a村民"
+          inactive: "&7村民"
         lore:
           inactive:
             - "&b点击查看%workstation%配方"
@@ -170,13 +181,13 @@ configs:
       title: "&8EcoCrafting | 页码 &6%page%&8/&6%max_page%"
       buttons:
         next-page:
-          item:
-            active: "orange_stained_glass_pane name:\"&a下一页\""
+          name:
+            active: "&a下一页"
         prev-page:
-          item:
-            active: "orange_stained_glass_pane name:\"&a上一页\""
+          name:
+            active: "&a上一页"
         close:
-          item: "barrier name:\"&c关闭\""
+          name: "&c关闭"
     craft-gui:
       title: "&8合成配方"
       buttons:
@@ -185,9 +196,9 @@ configs:
           - "&b左键点击&f查看配方"
           - ""
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -196,26 +207,26 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
         crafter-indicator:
-          item:
-            active: "crafter name:\"&a可在合成器中使用\""
-            inactive: "gray_dye name:\"&7不可在合成器中使用\""
+          name:
+            active: "&a可在合成器中使用"
+            inactive: "&7不可在合成器中使用"
         shapeless-indicator:
-          item:
-            active: "slime_ball name:\"&a无序配方\""
-            inactive: "gray_dye name:\"&7有序配方\""
+          name:
+            active: "&a无序配方"
+            inactive: "&7有序配方"
     furnace-gui:
       title: "&8熔炼配方 &7[%cook_time%]"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -224,18 +235,18 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
     blast-furnace-gui:
       title: "&8高炉配方 &7[%cook_time%]"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -244,18 +255,18 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
     smoker-gui:
       title: "&8烟熏炉配方 &7[%cook_time%]"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -264,18 +275,18 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
     campfire-gui:
       title: "&8营火配方 &7[%cook_time%]"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -284,18 +295,18 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
     smithing-gui:
       title: "&8锻造配方"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -304,18 +315,18 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
     stonecutter-gui:
       title: "&8切石机配方"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -324,18 +335,18 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
     brewing-gui:
       title: "&8酿造配方 &7[%brew_time%]"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -344,18 +355,18 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
     grindstone-gui:
       title: "&8砂轮配方"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -364,18 +375,18 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
     anvil-gui:
       title: "&8铁砧配方"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -384,18 +395,18 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"
     villager-gui:
       title: "&8村民交易 &7[&6%xp% XP&7]"
       buttons:
         back:
-          item: "barrier name:\"&c返回\""
+          name: "&c返回"
         quick-craft:
-          item: "crafting_table name:\"&a快速合成\""
+          name: "&a快速合成"
           lore:
             - ""
             - "&7材料："
@@ -404,8 +415,8 @@ configs:
             - "&b左键点击&f进行合成"
             - ""
         prev-variant:
-          item:
-            active: "arrow name:\"&a上一种方式\""
+          name:
+            active: "&a上一种方式"
         next-variant:
-          item:
-            active: "arrow name:\"&a下一种方式\""
+          name:
+            active: "&a下一种方式"

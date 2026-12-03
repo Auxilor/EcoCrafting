@@ -7,8 +7,10 @@ import com.exanthiax.ecocrafting.recipegui.ui.WORKSTATION_MARKERS
 import com.exanthiax.ecocrafting.recipegui.ui.WorkstationMarkerState
 import com.exanthiax.ecocrafting.recipegui.ui.workstationMarkerState
 import org.bukkit.entity.Player
-import wiki.ecohub.game.item.Items
+import org.bukkit.inventory.ItemStack
+import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.modules.menus.getConfigItem
 import wiki.ecohub.modules.menus.slot.Slot
 
 fun RecipeGUIContext.buildWorkstationSlot(
@@ -22,11 +24,7 @@ fun RecipeGUIContext.buildWorkstationSlot(
     val state = workstationMarkerState(markerTypes, currentType, currentTypes)
     val stateKey = state.name.lowercase().replace("_", "-")
 
-    val rawItem = services.plugin.configYml.getString("workstation-markers.$configKey.$stateKey")
-    val lore = services.plugin.configYml.getFormattedStrings("workstation-markers.$configKey.lore.$stateKey")
-        .map { it.replace("%workstation%", workstationName) }
-    val item = ItemStackBuilder(Items.lookup(rawItem.replace("%workstation%", workstationName)))
-        .addLoreLines(lore)
+    val item = ItemStackBuilder(services.plugin.configYml.getWorkstationMarkerItem(configKey, stateKey, workstationName))
         .withGlobalFlags()
         .build()
 
@@ -41,4 +39,13 @@ fun RecipeGUIContext.buildWorkstationSlot(
         }
     }
     slotBuilder.build()
+}
+
+internal fun Config.getWorkstationMarkerItem(configKey: String, stateKey: String, workstationName: String): ItemStack {
+    val section = getSubsection("workstation-markers.$configKey")
+    return section.getConfigItem(
+        defaultItem = section.getString(stateKey),
+        state = stateKey,
+        format = { it.replace("%workstation%", workstationName) }
+    )
 }
