@@ -42,9 +42,7 @@ fun RecipeGUIContext.buildWorkstationSlot(
 }
 
 internal fun Config.getWorkstationMarkerItem(configKey: String, stateKey: String, workstationName: String): ItemStack {
-    val section = getSubsection("workstation-markers.$configKey")
-    return section.getConfigItem(
-        defaultItem = section.getString(stateKey),
+    return getSubsection("workstation-markers.$configKey").getConfigItem(
         state = stateKey,
         format = { it.replace("%workstation%", workstationName) }
     )

@@ -33,7 +33,7 @@ class RecipeCreatorGUI(
     private val configWriter = RecipeCreatorConfigWriter(plugin)
 
     // Same column/row layout and item/lore config as RecipeGUI's workstation-marker
-    // column (workstation-markers.<key>.active/inactive + lang.yml workstation-names),
+    // column (workstation-markers.<key>.item/name/lore.<state> + lang.yml workstation-names),
     // just laid out for the wizard's fixed 6-row menus instead of driven by mask.pattern.
     internal val workstationIconPositions = listOf(
         Triple(1, 8, "crafting_table"), Triple(1, 9, "furnace"),
