@@ -5,6 +5,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.inventory.CraftItemEvent
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.entity.player.giveOrDrop
 
 internal fun maxCraftsFromGrid(matrix: Array<out ItemStack?>): Int {
     val present = matrix.filter { it != null && !it.type.isAir }
@@ -63,5 +64,5 @@ internal fun giveOrDropItem(player: Player, item: ItemStack, preferCursor: Boole
             return
         }
     }
-    player.inventory.addItem(item).values.forEach { player.world.dropItem(player.location, it) }
+    player.giveOrDrop(item)
 }

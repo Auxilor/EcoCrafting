@@ -12,6 +12,7 @@ import com.exanthiax.ecocrafting.recipe.service.RecipeService
 import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
 class QuickCraftService(
@@ -81,11 +82,7 @@ class QuickCraftService(
         meta?.price?.pay(player, 1.0)
 
         if (giveResultItem) {
-            val leftovers = player.inventory.addItem(output)
-            if (leftovers.isNotEmpty()) {
-                // This should not happen because canFit checked a simulated inventory.
-                leftovers.values.forEach { player.world.dropItemNaturally(player.location, it) }
-            }
+            player.giveOrDrop(output)
         }
 
         if (meta != null && workstationRecipe != null) {

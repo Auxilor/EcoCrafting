@@ -20,6 +20,7 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.SmithingInventory
 import org.bukkit.inventory.StonecutterInventory
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.modules.recipe.workstation.CrafterRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
@@ -142,8 +143,7 @@ class CraftingTableListener(
 
     private fun giveCraftedItem(event: CraftItemEvent, player: Player, item: ItemStack) {
         if (event.isShiftClick) {
-            val overflow = player.inventory.addItem(item)
-            overflow.values.forEach { player.world.dropItemNaturally(player.location, it) }
+            player.giveOrDrop(item)
             return
         }
         val cursor = event.cursor
@@ -153,10 +153,7 @@ class CraftingTableListener(
                 cursor.amount += item.amount
                 player.setItemOnCursor(cursor)
             }
-            else -> {
-                val overflow = player.inventory.addItem(item)
-                overflow.values.forEach { player.world.dropItemNaturally(player.location, it) }
-            }
+            else -> player.giveOrDrop(item)
         }
     }
 
