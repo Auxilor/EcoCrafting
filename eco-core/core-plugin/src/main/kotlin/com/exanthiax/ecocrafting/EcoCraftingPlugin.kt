@@ -41,6 +41,7 @@ import com.exanthiax.ecocrafting.limit.integration.registerCraftLimitPlaceholder
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.crafting.service.BlockOwnerService
 import com.exanthiax.ecocrafting.recipe.integration.RecipeCapEnforcer
+import com.exanthiax.ecocrafting.recipe.integration.RecipeDiscoveryListener
 import com.exanthiax.ecocrafting.recipe.integration.RecipeLoader
 import com.exanthiax.ecocrafting.recipe.integration.VanillaRecipeScanner
 import com.exanthiax.ecocrafting.recipe.service.RecipeResolverService
@@ -78,6 +79,7 @@ class EcoCraftingPlugin : LibreforgePlugin() {
     private val categoriesManager = CategoriesManagerImpl(categoryLoader)
 
     private val recipeLoader = RecipeLoader(this, recipeService, recipeCapEnforcer, categoryLoader)
+    private val recipeDiscoveryListener = RecipeDiscoveryListener(this, recipeService)
 
     private val unlockService = RecipeUnlockService(dataKeys, recipeService)
     private val craftLimitService = CraftLimitService(dataKeys, recipeService)
@@ -146,6 +148,7 @@ class EcoCraftingPlugin : LibreforgePlugin() {
 
     override fun handleReload() {
         shopIntegrationService.init()
+        recipeDiscoveryListener.discoverForOnlinePlayers()
         val liveUnlockRecipes = recipeService.autoUnlockKeys().size
         if (unlockHolderProvider.isLive && liveUnlockRecipes > 50) {
             logger.warning("$liveUnlockRecipes recipes use live unlock checks. If you see lag, set unlock-conditions.live: false in config.yml.")
@@ -197,7 +200,8 @@ class EcoCraftingPlugin : LibreforgePlugin() {
             brewingListener,
             workbenchListener,
             tradeSessionService,
-            recipeCreatorChatListener
+            recipeCreatorChatListener,
+            recipeDiscoveryListener
         )
     }
 

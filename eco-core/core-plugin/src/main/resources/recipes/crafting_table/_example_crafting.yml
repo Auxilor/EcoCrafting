@@ -25,6 +25,8 @@ symmetry: false # true = register all rotations/mirrors automatically
 # a ShapedRecipe regardless of the shapeless flag).
 support-crafter: false
 
+# discover-recipe: true # Optional. Adds this recipe to players' vanilla recipe book. Omitted means discover-recipes in config.yml.
+
 output: netherite_sword name:"&6Example Sword"
 lore: [ ] # optional - lore lines for the output item
 
