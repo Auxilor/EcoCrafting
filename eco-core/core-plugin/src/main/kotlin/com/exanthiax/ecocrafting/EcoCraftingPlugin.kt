@@ -101,16 +101,47 @@ class EcoCraftingPlugin : EcoPlugin() {
     private val craftingTableListener = CraftingTableListener(this, recipeService, unlockService, craftLimitService)
     private val smithingListener = SmithingListener(this, recipeService, unlockService, craftLimitService)
     private val stonecutterListener = StonecutterListener(this, recipeService, unlockService, craftLimitService)
-    private val crafterBlockListener = CrafterBlockListener(this, recipeService, unlockService, craftLimitService, blockOwnerService)
-    private val smeltingListener = SmeltingListener(this, recipeService, unlockService, craftLimitService, blockOwnerService)
-    private val brewingListener = BrewingListener(this, recipeService, unlockService, craftLimitService, blockOwnerService)
+    private val crafterBlockListener = CrafterBlockListener(
+        this,
+        recipeService,
+        unlockService,
+        craftLimitService,
+        blockOwnerService
+    )
+    private val smeltingListener = SmeltingListener(
+        this,
+        recipeService,
+        unlockService,
+        craftLimitService,
+        blockOwnerService
+    )
+    private val brewingListener = BrewingListener(
+        this,
+        recipeService,
+        unlockService,
+        craftLimitService,
+        blockOwnerService
+    )
     private val tradeSessionService = TradeSessionService()
     private val tradeMerchantFactory = TradeMerchantFactory(this, recipeService, unlockService, tradeSessionService)
-    private val workbenchListener = WorkbenchListener(this, recipeService, unlockService, craftLimitService, tradeSessionService)
+    private val workbenchListener = WorkbenchListener(
+        this,
+        recipeService,
+        unlockService,
+        craftLimitService,
+        tradeSessionService
+    )
 
     private val shopIntegrationService = ShopIntegrationService(this)
 
-    private val guiServices = RecipeGuiServices(this, recipeService, resolverService, unlockService, craftLimitService, shopIntegrationService)
+    private val guiServices = RecipeGuiServices(
+        this,
+        recipeService,
+        resolverService,
+        unlockService,
+        craftLimitService,
+        shopIntegrationService
+    )
     private val recipeCreatorGUI = RecipeCreatorGUI(this, guiServices)
     private val recipeCreatorChatListener = RecipeCreatorChatListener(this, recipeCreatorGUI)
 

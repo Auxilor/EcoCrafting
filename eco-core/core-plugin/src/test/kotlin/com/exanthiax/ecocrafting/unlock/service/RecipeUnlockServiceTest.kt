@@ -30,6 +30,7 @@ import wiki.ecohub.rules.condition.ConditionBlock
 import wiki.ecohub.rules.condition.ConditionList
 import java.util.logging.Logger
 import wiki.ecohub.core.plugin as ecoPlugin
+import java.util.concurrent.ConcurrentHashMap
 
 class RecipeUnlockServiceTest {
 
@@ -47,8 +48,8 @@ class RecipeUnlockServiceTest {
     private lateinit var recipeService: RecipeService
     private lateinit var unlockService: RecipeUnlockService
     private lateinit var store: RecipeUnlockStore
-    private val unlocked = mutableSetOf<NamespacedKey>()
-    private val manuallyLocked = mutableSetOf<NamespacedKey>()
+    private val unlocked = ConcurrentHashMap.newKeySet<NamespacedKey>()
+    private val manuallyLocked = ConcurrentHashMap.newKeySet<NamespacedKey>()
     private var allowEvents = true
 
     private fun conditions(vararg met: Boolean) = ConditionList(
@@ -92,7 +93,7 @@ class RecipeUnlockServiceTest {
     }
 
     @Test
-    fun `empty unlock conditions never auto-unlock`() {
+    fun `empty conditions never fire`() {
         recipeService.register(key, meta())
 
         unlockService.checkAutoUnlocks(player)
@@ -103,7 +104,7 @@ class RecipeUnlockServiceTest {
     }
 
     @Test
-    fun `met unlock conditions unlock and fire recipe_unlocked once`() {
+    fun `met conditions unlock once`() {
         recipeService.register(key, meta(unlockConditions = conditions(true)))
 
         unlockService.checkAutoUnlocks(player)
@@ -124,7 +125,7 @@ class RecipeUnlockServiceTest {
     }
 
     @Test
-    fun `already unlocked recipe does not fire again`() {
+    fun `unlocked does not refire`() {
         unlocked += key
         val recipeMeta = meta(unlockConditions = conditions(true))
         recipeService.register(key, recipeMeta)
@@ -135,7 +136,7 @@ class RecipeUnlockServiceTest {
     }
 
     @Test
-    fun `unmet unlock conditions stay locked`() {
+    fun `unmet conditions stay locked`() {
         val recipeMeta = meta(unlockConditions = conditions(true, false))
         recipeService.register(key, recipeMeta)
 
@@ -147,7 +148,7 @@ class RecipeUnlockServiceTest {
     }
 
     @Test
-    fun `manually locked recipe is not auto-unlocked`() {
+    fun `manual lock not unlocked`() {
         manuallyLocked += key
         val recipeMeta = meta(unlockConditions = conditions(true))
         recipeService.register(key, recipeMeta)
@@ -160,11 +161,14 @@ class RecipeUnlockServiceTest {
     }
 
     @Test
-    fun `only locked recipes with unlock conditions are auto-unlock candidates`() {
+    fun `only locked are candidates`() {
         val candidate = NamespacedKey("ecocrafting", "candidate")
         recipeService.register(candidate, meta(unlockConditions = conditions(true)))
         recipeService.register(NamespacedKey("ecocrafting", "manual"), meta())
-        recipeService.register(NamespacedKey("ecocrafting", "open"), meta(lockedByDefault = false, unlockConditions = conditions(true)))
+        recipeService.register(
+            NamespacedKey("ecocrafting", "open"),
+            meta(lockedByDefault = false, unlockConditions = conditions(true))
+        )
 
         assertEquals(setOf(candidate), recipeService.autoUnlockKeys())
 

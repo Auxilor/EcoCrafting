@@ -26,39 +26,41 @@ class DisplaySlotsTest {
         mockkStatic(Items::class)
     }
 
+    /**
+     * Both are player_head-backed EcoItems - comparing Material alone would call
+     * them identical and swallow the click-through to the ingredient's own recipe.
+     */
     @Test
-    fun `two custom items sharing a base material are not the same item`() {
-        // Both are player_head-backed EcoItems - comparing Material alone would call
-        // them identical and swallow the click-through to the ingredient's own recipe.
+    fun `same base, different item`() {
         every { Items.getCustomItem(uncut) } returns custom("uncut_topaz")
         every { Items.getCustomItem(flawed) } returns custom("flawed_topaz")
 
-        assertFalse(isSameItemAs(uncut, flawed))
+        assertFalse(isSameItemAs(clicked = uncut, viewing = flawed))
     }
 
     @Test
-    fun `the same custom item is the same item`() {
+    fun `same custom item matches`() {
         every { Items.getCustomItem(uncut) } returns custom("uncut_topaz")
         every { Items.getCustomItem(flawed) } returns custom("uncut_topaz")
 
-        assertTrue(isSameItemAs(uncut, flawed))
+        assertTrue(isSameItemAs(clicked = uncut, viewing = flawed))
     }
 
     @Test
-    fun `a custom item is never the same as a plain vanilla item`() {
+    fun `custom never matches vanilla`() {
         every { Items.getCustomItem(uncut) } returns custom("uncut_topaz")
         every { Items.getCustomItem(flawed) } returns null
 
-        assertFalse(isSameItemAs(uncut, flawed))
-        assertFalse(isSameItemAs(flawed, uncut))
+        assertFalse(isSameItemAs(clicked = uncut, viewing = flawed))
+        assertFalse(isSameItemAs(clicked = flawed, viewing = uncut))
     }
 
     @Test
-    fun `plain items fall back to a similarity check`() {
+    fun `plain items use similarity`() {
         every { Items.getCustomItem(uncut) } returns null
         every { Items.getCustomItem(flawed) } returns null
         every { uncut.isSimilar(flawed) } returns true
 
-        assertTrue(isSameItemAs(uncut, flawed))
+        assertTrue(isSameItemAs(clicked = uncut, viewing = flawed))
     }
 }

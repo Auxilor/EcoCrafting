@@ -8,27 +8,29 @@ import org.junit.jupiter.api.Test
 
 class CraftingConsumptionTest {
 
-    private fun stackOf(amount: Int): ItemStack = mockk {
-        every { this@mockk.amount } returns amount
+    private fun stackOf(amount: Int): ItemStack {
+        val stack = mockk<ItemStack>()
+        every { stack.amount } returns amount
+        return stack
     }
 
     @Test
-    fun `a single-item input yields one craft per item`() {
+    fun `single item, one per item`() {
         assertEquals(7, maxCraftsFromInput(stackOf(7), 1))
     }
 
     @Test
-    fun `a multi-item input divides the available amount by the required amount`() {
+    fun `multi item divides amount`() {
         assertEquals(2, maxCraftsFromInput(stackOf(9), 4))
     }
 
     @Test
-    fun `an input below the required amount yields no crafts`() {
+    fun `below required, no crafts`() {
         assertEquals(0, maxCraftsFromInput(stackOf(3), 4))
     }
 
     @Test
-    fun `a missing input yields no crafts`() {
+    fun `missing input, no crafts`() {
         assertEquals(0, maxCraftsFromInput(null, 4))
     }
 }

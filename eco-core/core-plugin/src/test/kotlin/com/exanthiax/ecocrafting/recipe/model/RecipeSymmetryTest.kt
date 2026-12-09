@@ -12,7 +12,7 @@ class RecipeSymmetryTest {
     }
 
     @Test
-    fun `every symmetry transform is a valid 3x3 permutation`() {
+    fun `transforms are permutations`() {
         assertIsPermutation(RecipeSymmetry.ROT_90_CW)
         assertIsPermutation(RecipeSymmetry.ROT_180)
         assertIsPermutation(RecipeSymmetry.ROT_270_CW)
@@ -20,16 +20,16 @@ class RecipeSymmetryTest {
     }
 
     @Test
-    fun `applying a 90 degree rotation four times returns to the original`() {
+    fun `four rotations are identity`() {
         var current = (0..8).toList()
         repeat(4) {
-            current = RecipeSymmetry.ROT_90_CW.map { current[it] }
+            current = RecipeSymmetry.ROT_90_CW.map { index -> current[index] }
         }
         assertEquals((0..8).toList(), current)
     }
 
     @Test
-    fun `180 degree rotation is its own inverse`() {
+    fun `180 rotation self-inverse`() {
         val grid = (0..8).toList()
         val rotatedTwice = RecipeSymmetry.ROT_180.map { grid[it] }.let { once ->
             RecipeSymmetry.ROT_180.map { once[it] }
@@ -38,7 +38,7 @@ class RecipeSymmetryTest {
     }
 
     @Test
-    fun `mirroring twice returns to the original`() {
+    fun `two mirrors are identity`() {
         val grid = (0..8).toList()
         val mirroredTwice = RecipeSymmetry.MIRROR_H.map { grid[it] }.let { once ->
             RecipeSymmetry.MIRROR_H.map { once[it] }
@@ -46,9 +46,11 @@ class RecipeSymmetryTest {
         assertEquals(grid, mirroredTwice)
     }
 
+    /**
+     * Index 4 is the centre of a 3x3 grid - every rotation/mirror maps it to itself.
+     */
     @Test
-    fun `center cell is fixed under every transform`() {
-        // Index 4 is the centre of a 3x3 grid - every rotation/mirror maps it to itself.
+    fun `center cell is fixed`() {
         assertTrue(RecipeSymmetry.ROT_90_CW[4] == 4)
         assertTrue(RecipeSymmetry.ROT_180[4] == 4)
         assertTrue(RecipeSymmetry.ROT_270_CW[4] == 4)

@@ -53,9 +53,10 @@ class RecipeEditSaveTest {
     )
 
     private fun save(pending: PendingRecipe, existing: String): YamlConfiguration {
-        val plugin = mockk<EcoCraftingPlugin> { every { this@mockk.dataFolder } returns this@RecipeEditSaveTest.dataFolder }
+        val plugin = mockk<EcoCraftingPlugin>()
+        every { plugin.dataFolder } returns dataFolder
         File(dataFolder, "recipes").mkdirs()
-        File(dataFolder, "recipes/${pending.id}.yml").writeText(existing.trimIndent())
+        File(dataFolder, "recipes/${pending.id}.yml").writeText(existing)
         RecipeCreatorConfigWriter(plugin).saveRecipeYaml(pending)
         return YamlConfiguration.loadConfiguration(File(dataFolder, "recipes/${pending.id}.yml"))
     }
@@ -68,27 +69,27 @@ class RecipeEditSaveTest {
     }
 
     @Test
-    fun `editing a recipe keeps its price, effects and lore and applies the new builder values`() {
+    fun `edit keeps price and lore`() {
         val saved = save(
-            pending("crafting_table", "epic_sword"),
+            pending(typeKey = "crafting_table", id = "epic_sword"),
             """
-            enabled: true
-            type: crafting_table
-            output: diamond_sword
-            permission: old.node
-            lore:
-              - "&7Hand written"
-            # Costs coins.
-            price:
-              value: "100"
-              type: coins
-            effects:
-              - id: give_xp
-                args:
-                  amount: 10
-            crafting-conditions:
-              - id: is_sneaking
-            """
+                enabled: true
+                type: crafting_table
+                output: diamond_sword
+                permission: old.node
+                lore:
+                  - "&7Hand written"
+                # Costs coins.
+                price:
+                  value: "100"
+                  type: coins
+                effects:
+                  - id: give_xp
+                    args:
+                      amount: 10
+                crafting-conditions:
+                  - id: is_sneaking
+            """.trimIndent()
         )
 
         assertEquals("netherite_sword", saved.getString("output"))
@@ -103,45 +104,51 @@ class RecipeEditSaveTest {
     }
 
     @Test
-    fun `editing a stonecutter keeps every output and its keys`() {
+    fun `stonecutter edit keeps all`() {
         val saved = save(
-            pending("stonecutter", "stone_cuts"),
+            pending(typeKey = "stonecutter", id = "stone_cuts"),
             """
-            type: stonecutter
-            input: cobblestone
-            outputs:
-              - item: stone_slab
-                price:
-                  value: "5"
-                  type: coins
-                effects:
-                  - id: give_xp
-                crafting-conditions:
-                  - id: is_sneaking
-              - item: stone_stairs
-                price:
-                  value: "9"
-                  type: coins
-                effects:
-                  - id: give_money
-                crafting-conditions:
-                  - id: is_gliding
-              - item: stone_bricks
-                price:
-                  value: "3"
-                  type: coins
-                effects:
-                  - id: send_message
-                crafting-conditions:
-                  - id: is_night
-            """
+                type: stonecutter
+                input: cobblestone
+                outputs:
+                  - item: stone_slab
+                    price:
+                      value: "5"
+                      type: coins
+                    effects:
+                      - id: give_xp
+                    crafting-conditions:
+                      - id: is_sneaking
+                  - item: stone_stairs
+                    price:
+                      value: "9"
+                      type: coins
+                    effects:
+                      - id: give_money
+                    crafting-conditions:
+                      - id: is_gliding
+                  - item: stone_bricks
+                    price:
+                      value: "3"
+                      type: coins
+                    effects:
+                      - id: send_message
+                    crafting-conditions:
+                      - id: is_night
+            """.trimIndent()
         )
 
         val outputs = saved.getMapList("outputs")
         assertEquals("stone", saved.getString("input"))
         assertEquals(listOf("netherite_sword", "stone_stairs", "stone_bricks"), outputs.map { it["item"] })
-        assertEquals(listOf("5", "9", "3"), outputs.map { (it["price"] as Map<*, *>)["value"] })
-        assertEquals(listOf("give_xp", "give_money", "send_message"), outputs.map { (it["effects"] as List<*>).single().let { effect -> (effect as Map<*, *>)["id"] } })
-        assertEquals(listOf("is_sneaking", "is_gliding", "is_night"), outputs.map { (it["crafting-conditions"] as List<*>).single().let { condition -> (condition as Map<*, *>)["id"] } })
+        assertEquals(listOf("5", "9", "3"), outputs.map { (it["price"] as? Map<*, *>)?.get("value") })
+        assertEquals(
+            listOf("give_xp", "give_money", "send_message"),
+            outputs.map { output -> ((output["effects"] as? List<*>)?.single() as? Map<*, *>)?.get("id") }
+        )
+        assertEquals(
+            listOf("is_sneaking", "is_gliding", "is_night"),
+            outputs.map { output -> ((output["crafting-conditions"] as? List<*>)?.single() as? Map<*, *>)?.get("id") }
+        )
     }
 }

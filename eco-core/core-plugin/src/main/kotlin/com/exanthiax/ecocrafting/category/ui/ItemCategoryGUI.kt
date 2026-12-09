@@ -25,6 +25,14 @@ import wiki.ecohub.modules.menus.player
 import wiki.ecohub.modules.menus.setMask
 import wiki.ecohub.modules.menus.slot.Slot
 
+/**
+ * In `open`: eco's defaultPage(Int) delegates to maxPages(...) instead of setting the
+ * page state (upstream bug in MenuBuilder), which clobbers max-page back
+ * down to whatever page we opened on. The Function overload isn't bugged.
+ *
+ * In `slot`: Cached single-recipe lookup for the slot's own lore/lock display - resolveAll's
+ * full alternatives list is only needed once the player actually opens the recipe.
+ */
 class ItemCategoryGUI(
     val config: Config,
     val parent: RecipeCategory,
@@ -45,9 +53,6 @@ class ItemCategoryGUI(
             setTitle(config.getFormattedString("title"))
 
             maxPages(maxPages)
-            // eco's defaultPage(Int) delegates to maxPages(...) instead of setting the
-            // page state (upstream bug in MenuBuilder), which clobbers max-page back
-            // down to whatever page we opened on. The Function overload isn't bugged.
             defaultPage { page }
 
             addPageChanger(
@@ -91,20 +96,15 @@ class ItemCategoryGUI(
     }
 
     private fun slot(player: Player, item: ItemStack, sound: AbstractPlayableSound<*>?): Slot {
-        // Cached single-recipe lookup for the slot's own lore/lock display - resolveAll's
-        // full alternatives list is only needed once the player actually opens the recipe.
         val resolved = guiServices.resolverService.resolve(item)
             ?.withLockState(player, guiServices.recipeService, guiServices.unlockService)
         val meta = if (resolved?.source == RecipeSource.CUSTOM && resolved.key != null) {
             guiServices.recipeService.getMeta(resolved.key)
-        } else null
-        val loreLines = config.getFormattedStrings("buttons.slot.lore").let { base ->
-            if (resolved?.locked == true && meta != null && meta.showWhenLocked && meta.lockedLore.isNotEmpty()) {
-                base + meta.lockedLore
-            } else {
-                base
-            }
+        } else {
+            null
         }
+        val lockedLore = meta?.takeIf { resolved?.locked == true && it.showWhenLocked }?.lockedLore.orEmpty()
+        val loreLines = config.getFormattedStrings("buttons.slot.lore") + lockedLore
 
         return Slot.builder(
             ItemStackBuilder(item.clone())

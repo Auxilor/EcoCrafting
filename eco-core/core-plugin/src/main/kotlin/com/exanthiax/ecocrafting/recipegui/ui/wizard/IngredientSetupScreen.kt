@@ -1,92 +1,93 @@
 package com.exanthiax.ecocrafting.recipegui.ui.wizard
 
-import com.exanthiax.ecocrafting.recipegui.service.WizardState
+import com.exanthiax.ecocrafting.recipegui.service.WizardDraft
 import com.exanthiax.ecocrafting.recipegui.ui.RecipeCreatorGUI
 import org.bukkit.Material
 import org.bukkit.entity.Player
+import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.slot.Slot
 import wiki.ecohub.ui.text.formatEco
 
-// Centred within the usable rows 1-6 / cols 1-7 area (cols 8-9 are the
-// workstation icon column), leaving row 6 col 5 clear for the Next button.
+internal const val WIZARD_ROWS = 6
+
+internal const val MENU_WIDTH = 9
+
+private fun cell(row: Int, col: Int): Pair<Int, Int> = row to col
+
+private val twoInputLayout = listOf(cell(row = 3, col = 3), cell(row = 3, col = 5))
+
+/**
+ * Centred within the usable rows 1-6 / cols 1-7 area (cols 8-9 are the
+ * workstation icon column), leaving row 6 col 5 clear for the Next button.
+ */
 internal fun ingredientSlotLayout(typeKey: String): List<Pair<Int, Int>> = when (typeKey) {
-    "crafting_table", "crafter" -> listOf(
-        2 to 3, 2 to 4, 2 to 5,
-        3 to 3, 3 to 4, 3 to 5,
-        4 to 3, 4 to 4, 4 to 5
-    )
-    "furnace", "blast_furnace", "smoker", "campfire", "stonecutter" -> listOf(3 to 4)
-    "smithing_table" -> listOf(
-        3 to 2,
-        3 to 4,
-        3 to 6
-    )
-    "brewing_stand" -> listOf(
-        3 to 3,
-        3 to 5
-    )
-    "grindstone", "villager" -> listOf(
-        3 to 3,
-        3 to 5
-    )
-    "anvil" -> listOf(
-        3 to 3,
-        3 to 5
-    )
-    else -> emptyList()
+    "crafting_table", "crafter" -> {
+        listOf(
+            cell(row = 2, col = 3), cell(row = 2, col = 4), cell(row = 2, col = 5),
+            cell(row = 3, col = 3), cell(row = 3, col = 4), cell(row = 3, col = 5),
+            cell(row = 4, col = 3), cell(row = 4, col = 4), cell(row = 4, col = 5)
+        )
+    }
+
+    "furnace", "blast_furnace", "smoker", "campfire", "stonecutter" -> {
+        listOf(cell(row = 3, col = 4))
+    }
+
+    "smithing_table" -> {
+        listOf(cell(row = 3, col = 2), cell(row = 3, col = 4), cell(row = 3, col = 6))
+    }
+
+    "brewing_stand", "grindstone", "villager", "anvil" -> {
+        twoInputLayout
+    }
+
+    else -> {
+        emptyList()
+    }
 }
 
-internal fun RecipeCreatorGUI.openIngredientSetup(
-    player: Player,
-    typeKey: String,
-    initialParts: Map<Int, ItemStack> = emptyMap(),
-    initialShapeless: Boolean = false,
-    initialSymmetry: Boolean = false,
-    initialSupportCrafter: Boolean = false,
-    initialOutput: ItemStack? = null,
-    editingId: String? = null,
-    editingPermission: String? = null,
-    initialState: WizardState? = null
-) {
-    val slotLayout = ingredientSlotLayout(typeKey)
+/** The item in the menu cell at [row] and [col], or null when it is empty. */
+internal fun Inventory.itemAt(row: Int, col: Int): ItemStack? =
+    getItem((row - 1) * MENU_WIDTH + (col - 1))?.takeIf { !it.type.isAir }
 
-    val builtMenu = menu(6) {
+internal fun RecipeCreatorGUI.openIngredientSetup(player: Player, draft: WizardDraft) {
+    val slotLayout = ingredientSlotLayout(draft.typeKey)
+    val nextSlot = cell(row = WIZARD_ROWS, col = 5)
+
+    val builtMenu = menu(rows = WIZARD_ROWS) {
         setTitle("&8New Recipe - Ingredients")
 
         allowChangingHeldItem()
 
         slotLayout.forEachIndexed { index, (row, col) ->
-            val slotBuilder = initialParts[index]?.let { Slot.builder(it) } ?: Slot.builder()
+            val slotBuilder = draft.parts[index]?.let { Slot.builder(it) } ?: Slot.builder()
             setSlot(row = row, column = col, slot = slotBuilder.setCaptive().build())
         }
 
-        setSlot(row = 6, column = 5, slot = Slot.builder(
+        val nextButton = Slot.builder(
             ItemStackBuilder(Material.LIME_DYE).setDisplayName("&aNext →".formatEco()).build()
         ).onLeftClick { event, _ ->
             val collectedParts = mutableMapOf<Int, ItemStack>()
+
             slotLayout.forEachIndexed { index, (row, col) ->
-                val rawSlot = (row - 1) * 9 + (col - 1)
-                event.inventory.getItem(rawSlot)?.takeIf { !it.type.isAir }?.let {
-                    collectedParts[index] = it.clone()
-                }
+                event.inventory.itemAt(row, col)?.let { item -> collectedParts[index] = item.clone() }
             }
+
             if (collectedParts.isEmpty()) {
                 player.sendMessage("&cPlace at least one ingredient first.".formatEco())
-                return@onLeftClick
+            } else {
+                openOutputSetup(player, draft.copy(parts = collectedParts))
             }
-            openOutputSetup(
-                player, typeKey, collectedParts, initialShapeless, initialSymmetry, initialSupportCrafter,
-                initialOutput, editingId, editingPermission, initialState
-            )
-        }.build())
+        }
 
-        addWorkstationIcons(typeKey)
-        val used = slotLayout.toSet() + setOf(6 to 5) +
-            workstationIconPositions.map { it.first to it.second }.toSet()
-        fillBorder(6, used)
+        setSlot(row = nextSlot.first, column = nextSlot.second, slot = nextButton.build())
+
+        addWorkstationIcons(draft.typeKey)
+        val used = slotLayout.toSet() + nextSlot + workstationIconPositions.map { it.first to it.second }
+        fillBorder(WIZARD_ROWS, used)
     }
     builtMenu.open(player)
 }

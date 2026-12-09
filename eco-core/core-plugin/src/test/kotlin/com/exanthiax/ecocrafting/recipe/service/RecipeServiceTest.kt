@@ -37,7 +37,7 @@ class RecipeServiceTest {
     }
 
     @Test
-    fun `registered recipe metadata is retrievable by key`() {
+    fun `metadata found by key`() {
         val key = NamespacedKey("ecocrafting", "example")
         service.register(key, meta())
 
@@ -50,43 +50,50 @@ class RecipeServiceTest {
         assertNull(service.getMeta(NamespacedKey("ecocrafting", "missing")))
     }
 
+    /**
+     * A key with no registered variant mapping resolves to itself.
+     */
     @Test
-    fun `symmetry variant keys resolve back to their base key`() {
+    fun `variants resolve to base`() {
         val base = NamespacedKey("ecocrafting", "example")
         val variant = NamespacedKey("ecocrafting", "example_rot90")
-        service.registerVariant(variant, base)
+        service.registerVariant(variantKey = variant, baseKey = base)
 
         assertEquals(base, service.baseKeyForVariant(variant))
-        // A key with no registered variant mapping resolves to itself.
         assertEquals(base, service.baseKeyForVariant(base))
     }
 
+    /**
+     * A plain base key resolves to itself.
+     *
+     * eco `_displayed` / `_crafter` ghosts of the base resolve to the base.
+     *
+     * A symmetry variant - bare or with an eco suffix stacked on top - resolves to the base.
+     *
+     * An unrelated (vanilla/other-plugin) recipe key is left untouched.
+     */
     @Test
-    fun `resolveBaseKey strips eco suffixes and maps variants back to base`() {
+    fun `resolveBaseKey strips suffix`() {
         val base = NamespacedKey("ecocrafting", "example")
         val variant = NamespacedKey("ecocrafting", "example_rot90")
-        service.registerVariant(variant, base)
+        service.registerVariant(variantKey = variant, baseKey = base)
 
-        // A plain base key resolves to itself.
         assertEquals(base, service.resolveBaseKey(base))
-        // eco `_displayed` / `_crafter` ghosts of the base resolve to the base.
         assertEquals(base, service.resolveBaseKey(NamespacedKey("ecocrafting", "example_displayed")))
         assertEquals(base, service.resolveBaseKey(NamespacedKey("ecocrafting", "example_crafter")))
-        // A symmetry variant - bare or with an eco suffix stacked on top - resolves to the base.
         assertEquals(base, service.resolveBaseKey(variant))
         assertEquals(base, service.resolveBaseKey(NamespacedKey("ecocrafting", "example_rot90_displayed")))
         assertEquals(base, service.resolveBaseKey(NamespacedKey("ecocrafting", "example_rot90_crafter")))
-        // An unrelated (vanilla/other-plugin) recipe key is left untouched.
         val vanilla = NamespacedKey("minecraft", "diamond_sword")
         assertEquals(vanilla, service.resolveBaseKey(vanilla))
     }
 
     @Test
-    fun `clear wipes both metadata and variant mappings`() {
+    fun `clear wipes all mappings`() {
         val base = NamespacedKey("ecocrafting", "example")
         val variant = NamespacedKey("ecocrafting", "example_rot90")
         service.register(base, meta())
-        service.registerVariant(variant, base)
+        service.registerVariant(variantKey = variant, baseKey = base)
 
         service.clear()
 
@@ -95,7 +102,7 @@ class RecipeServiceTest {
     }
 
     @Test
-    fun `stonecutter group resolves to its output keys`() {
+    fun `stonecutter group outputs`() {
         val group = NamespacedKey("ecocrafting", "example")
         val outputs = listOf(NamespacedKey("ecocrafting", "example_0"), NamespacedKey("ecocrafting", "example_1"))
         service.registerGroup(group, outputs)
@@ -117,7 +124,7 @@ class RecipeServiceTest {
     }
 
     @Test
-    fun `keyOrWarn lowercases valid ids and rejects invalid ones`() {
+    fun `keyOrWarn validates ids`() {
         assertEquals(NamespacedKey("ecocrafting", "example"), service.keyOrWarn("Example"))
         assertNull(service.keyOrWarn("not a valid id!"))
     }

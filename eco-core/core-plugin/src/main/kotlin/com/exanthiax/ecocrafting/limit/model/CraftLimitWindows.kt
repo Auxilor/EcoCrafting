@@ -8,26 +8,28 @@ data class PlayerCraftCount(val recipe: String, val startedAt: Long, val count: 
     fun serialise(): String = "$recipe;$startedAt;$count"
 }
 
+private const val PLAYER_COUNT_PARTS = 3
+
 fun parsePlayerCraftCounts(entries: List<String>): List<PlayerCraftCount> = entries.mapNotNull { entry ->
     val parts = entry.split(';')
-    if (parts.size != 3 || parts[0].isBlank()) return@mapNotNull null
-    PlayerCraftCount(
-        parts[0],
-        parts[1].toLongOrNull() ?: return@mapNotNull null,
-        parts[2].toIntOrNull()?.takeIf { it >= 0 } ?: return@mapNotNull null
-    )
+    val isWellFormed = parts.size == PLAYER_COUNT_PARTS && parts[0].isNotBlank()
+    val startedAt = if (isWellFormed) parts[1].toLongOrNull() else null
+    val count = if (isWellFormed) parts[2].toIntOrNull()?.takeIf { it >= 0 } else null
+
+    if (startedAt != null && count != null) PlayerCraftCount(parts[0], startedAt, count) else null
 }
 
 fun parseRecipeValues(entries: List<String>): Map<String, Long> = entries.mapNotNull { entry ->
     val parts = entry.split(';')
-    if (parts.size != 2 || parts[0].isBlank()) return@mapNotNull null
-    parts[0] to (parts[1].toLongOrNull() ?: return@mapNotNull null)
+    val value = if (parts.size == 2 && parts[0].isNotBlank()) parts[1].toLongOrNull() else null
+
+    value?.let { parts[0] to it }
 }.toMap()
 
 fun Map<String, Long>.serialiseRecipeValues(): List<String> = map { (recipe, value) -> "$recipe;$value" }
 
 fun resetStampFor(resets: Map<String, Long>, recipe: String): Long =
-    maxOf(resets[recipe] ?: Long.MIN_VALUE, resets[ALL_RECIPES] ?: Long.MIN_VALUE)
+    maxOf(a = resets[recipe] ?: Long.MIN_VALUE, b = resets[ALL_RECIPES] ?: Long.MIN_VALUE)
 
 fun PlayerCraftCount.isCurrent(resets: Map<String, Long>): Boolean = startedAt > resetStampFor(resets, recipe)
 
@@ -36,12 +38,16 @@ fun currentPlayerCrafts(counts: List<PlayerCraftCount>, recipe: String, resets: 
 
 fun windowStart(now: Long, resets: Map<String, Long>, recipe: String): Long {
     val resetStamp = resetStampFor(resets, recipe)
-    return if (resetStamp == Long.MIN_VALUE) now else maxOf(now, resetStamp + 1)
+    return if (resetStamp == Long.MIN_VALUE) now else maxOf(a = now, b = resetStamp + 1)
 }
 
 fun nextResetStamp(now: Long, resets: Map<String, Long>, target: String): Long {
-    val latest = if (target == ALL_RECIPES) resets.values.maxOrNull() ?: Long.MIN_VALUE else resetStampFor(resets, target)
-    return if (latest == Long.MIN_VALUE) now else maxOf(now, latest + 1)
+    val latest = if (target == ALL_RECIPES) {
+        resets.values.maxOrNull() ?: Long.MIN_VALUE
+    } else {
+        resetStampFor(resets, target)
+    }
+    return if (latest == Long.MIN_VALUE) now else maxOf(a = now, b = latest + 1)
 }
 
 fun recordPlayerCrafts(

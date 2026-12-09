@@ -18,11 +18,11 @@ fun RecipeGUIContext.buildWorkstationSlot(
     currentType: RecipeDisplayType?,
     currentTypes: Set<RecipeDisplayType>
 ): Slot = with(this) {
-    val markerTypes = WORKSTATION_MARKERS[marker]!!
-    val configKey = MARKER_CONFIG_KEY[marker]!!
+    val markerTypes = WORKSTATION_MARKERS.getValue(marker)
+    val configKey = MARKER_CONFIG_KEY.getValue(marker)
     val workstationName = services.plugin.langYml.getString("workstation-names.$configKey")
     val state = workstationMarkerState(markerTypes, currentType, currentTypes)
-    val stateKey = state.name.lowercase().replace("_", "-")
+    val stateKey = state.name.lowercase().replace(oldValue = "_", newValue = "-")
 
     val item = ItemStackBuilder(
         services.plugin.configYml.getWorkstationMarkerItem(
@@ -50,6 +50,6 @@ fun RecipeGUIContext.buildWorkstationSlot(
 internal fun Config.getWorkstationMarkerItem(configKey: String, stateKey: String, workstationName: String): ItemStack {
     return getSubsection("workstation-markers.$configKey").getConfigItem(
         state = stateKey,
-        format = { it.replace("%workstation%", workstationName) }
+        format = { it.replace(oldValue = "%workstation%", newValue = workstationName) }
     )
 }

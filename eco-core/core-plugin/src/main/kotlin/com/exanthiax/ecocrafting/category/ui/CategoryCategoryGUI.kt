@@ -33,6 +33,11 @@ class CategoryCategoryGUI(
             ?.mapNotNull { categoryService.getCategory(it) }
             ?: categoryService.getCategories()
 
+    /**
+     * eco's defaultPage(Int) delegates to maxPages(...) instead of setting the
+     * page state (upstream bug in MenuBuilder), which clobbers max-page back
+     * down to whatever page we opened on. The Function overload isn't bugged.
+     */
     override fun open(player: Player, page: Int, prevMenu: Menu?) {
         guiServices.unlockService.checkAutoUnlocks(player)
         val maxPage = visibleCategories()
@@ -47,9 +52,6 @@ class CategoryCategoryGUI(
             setTitle(config.getFormattedString("title"))
 
             maxPages(maxPage)
-            // eco's defaultPage(Int) delegates to maxPages(...) instead of setting the
-            // page state (upstream bug in MenuBuilder), which clobbers max-page back
-            // down to whatever page we opened on. The Function overload isn't bugged.
             defaultPage { page }
 
             addPageChanger(

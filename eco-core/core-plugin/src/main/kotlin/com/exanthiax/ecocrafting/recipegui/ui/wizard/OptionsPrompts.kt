@@ -8,243 +8,184 @@ import org.bukkit.entity.Player
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 import wiki.ecohub.ui.text.formatEco
 
-// Chat-input prompts for the options screen's fields. Each one registers a one-shot
-// handler in RecipeCreatorGUI.awaitingInput, consumed by RecipeCreatorChatListener.
+internal const val MAX_CHANCE = 100.0
 
-internal fun RecipeCreatorGUI.promptPermissionValue(player: Player, state: WizardState) {
-    player.sendMessage(
-        "&aType a permission node, or &enone &ato clear it:".formatEco()
+private val invalidIdChars = Regex("[^a-z0-9_]")
+
+private fun isClear(input: String): Boolean =
+    input.equals("none", ignoreCase = true) || input.equals("default", ignoreCase = true)
+
+/**
+ * The chat-input prompts for the options screen's fields.
+ *
+ * [accept] is given the trimmed input and stores it in the state, returning false when
+ * the input is invalid so the prompt is asked again. `%professions%` in [request] is
+ * replaced with the villager professions.
+ */
+internal enum class WizardPrompt(
+    val request: String,
+    val error: String,
+    val accept: (RecipeCreatorGUI, WizardState, String) -> Boolean
+) {
+    PERMISSION("&aType a permission node, or &enone &ato clear it:", error = "", { _, state, input ->
+        state.permission = if (isClear(input)) "" else input
+        true
+    }),
+
+    CATEGORY("&aType a category ID, or &enone &ato clear it:", error = "", { _, state, input ->
+        state.category = if (isClear(input)) "" else input
+        true
+    }),
+
+    COOK_TIME(
+        "&aType the cook time in ticks (e.g. 200), or &enone &afor the default:",
+        error = "&cInvalid cook time, try again.",
+        { _, state, input ->
+            val ticks = input.toIntOrNull()?.takeIf { it > 0 }
+            val isAccepted = isClear(input) || ticks != null
+
+            if (isAccepted) {
+                state.cookTime = ticks
+            }
+
+            isAccepted
+        }
+    ),
+
+    REPAIR_COST(
+        "&aType the repair cost in levels (e.g. 3), or &enone &afor 1:",
+        error = "&cInvalid repair cost, try again.",
+        { _, state, input ->
+            val cost = if (isClear(input)) 1 else input.toIntOrNull()?.takeIf { it >= 0 }
+            cost?.let { state.repairCost = it } != null
+        }
+    ),
+
+    BREW_TIME(
+        "&aType the brew time in ticks (e.g. 400), or &enone &afor the default:",
+        error = "&cInvalid brew time, try again.",
+        { _, state, input ->
+            val ticks = input.toIntOrNull()?.takeIf { it > 0 }
+            val isAccepted = isClear(input) || ticks != null
+
+            if (isAccepted) {
+                state.brewTime = ticks
+            }
+
+            isAccepted
+        }
+    ),
+
+    EXPERIENCE(
+        "&aType the XP given per craft (e.g. 0.35), or &enone &afor 0:",
+        error = "&cInvalid XP value, try again.",
+        { _, state, input ->
+            val xp = if (isClear(input)) 0.0 else input.toDoubleOrNull()?.takeIf { it >= 0 }
+            xp?.let { state.experience = it } != null
+        }
+    ),
+
+    PROFESSION(
+        "&aType a villager profession (%professions%), or &enone &afor any:",
+        error = "&cUnknown profession, try again.",
+        { gui, state, input ->
+            val lowered = input.lowercase()
+            val profession = if (isClear(lowered)) "" else lowered.takeIf { it in gui.villagerProfessionKeys }
+            profession?.let { state.profession = it } != null
+        }
+    ),
+
+    MIN_LEVEL(
+        "&aType the minimum villager level required (1-5), or &enone &afor 0:",
+        error = "&cInvalid level, try again.",
+        { _, state, input ->
+            val level = if (isClear(input)) 0 else input.toIntOrNull()?.takeIf { it >= 0 }
+            level?.let { state.minLevel = it } != null
+        }
+    ),
+
+    CHANCE(
+        "&aType the trade chance (0-100), or &enone &afor 100:",
+        error = "&cInvalid chance, try again.",
+        { _, state, input ->
+            val chance = if (isClear(input)) MAX_CHANCE else input.toDoubleOrNull()?.takeIf { it in 0.0..MAX_CHANCE }
+            chance?.let { state.chance = it } != null
+        }
+    ),
+
+    VILLAGER_XP(
+        "&aType the XP given to the villager per trade, or &enone &afor 0:",
+        error = "&cInvalid XP value, try again.",
+        { _, state, input ->
+            val xp = if (isClear(input)) 0 else input.toIntOrNull()?.takeIf { it >= 0 }
+            xp?.let { state.villagerXp = it } != null
+        }
+    ),
+
+    PLAYER_CRAFT_LIMIT(
+        "&aType how many times each player can craft this, or &eunlimited&a:",
+        error = "&cInvalid limit, try again.",
+        { _, state, input -> parseLimitInput(input)?.let { state.playerCraftLimit = it } != null }
+    ),
+
+    GLOBAL_CRAFT_LIMIT(
+        "&aType how many times the whole server can craft this, or &eunlimited&a:",
+        error = "&cInvalid limit, try again.",
+        { _, state, input -> parseLimitInput(input)?.let { state.globalCraftLimit = it } != null }
     )
+}
+
+/**
+ * Asks [player] for [field] in chat, then reopens the options screen. Registers a one-shot
+ * handler in RecipeCreatorGUI.awaitingInput, consumed by RecipeCreatorChatListener.
+ */
+internal fun RecipeCreatorGUI.prompt(player: Player, state: WizardState, field: WizardPrompt) {
+    val request = field.request.replace(
+        oldValue = "%professions%",
+        newValue = villagerProfessionKeys.joinToString(", ")
+    )
+    player.sendMessage(request.formatEco())
+
     awaitingInput[player.uniqueId] = { input ->
-        val trimmed = input.trim()
-        state.permission = when {
-            trimmed.equals("none", ignoreCase = true) -> ""
-            trimmed.equals("default", ignoreCase = true) -> ""
-            else -> trimmed
-        }
-        openOptions(player, state)
-    }
-}
-
-internal fun RecipeCreatorGUI.promptCategory(player: Player, state: WizardState) {
-    player.sendMessage(
-        "&aType a category ID, or &enone &ato clear it:".formatEco()
-    )
-    awaitingInput[player.uniqueId] = { input ->
-        val trimmed = input.trim()
-        state.category = when {
-            trimmed.equals("none", ignoreCase = true) -> ""
-            trimmed.equals("default", ignoreCase = true) -> ""
-            else -> trimmed
-        }
-        openOptions(player, state)
-    }
-}
-
-internal fun RecipeCreatorGUI.promptCookTime(player: Player, state: WizardState) {
-    player.sendMessage("&aType the cook time in ticks (e.g. 200), or &enone &afor the default:".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        val trimmed = input.trim()
-        if (trimmed.equals("none", ignoreCase = true) || trimmed.equals("default", ignoreCase = true)) {
-            state.cookTime = null
+        if (field.accept(this, state, input.trim())) {
             openOptions(player, state)
-            return@handler
+        } else {
+            player.sendMessage(field.error.formatEco())
+            prompt(player, state, field)
         }
-        val ticks = trimmed.toIntOrNull()
-        if (ticks == null || ticks <= 0) {
-            player.sendMessage("&cInvalid cook time, try again.".formatEco())
-            promptCookTime(player, state)
-            return@handler
-        }
-        state.cookTime = ticks
-        openOptions(player, state)
-    }
-}
-
-internal fun RecipeCreatorGUI.promptRepairCost(player: Player, state: WizardState) {
-    player.sendMessage("&aType the repair cost in levels (e.g. 3), or &enone &afor 1:".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        val trimmed = input.trim()
-        if (trimmed.equals("none", ignoreCase = true) || trimmed.equals("default", ignoreCase = true)) {
-            state.repairCost = 1
-            openOptions(player, state)
-            return@handler
-        }
-        val cost = trimmed.toIntOrNull()
-        if (cost == null || cost < 0) {
-            player.sendMessage("&cInvalid repair cost, try again.".formatEco())
-            promptRepairCost(player, state)
-            return@handler
-        }
-        state.repairCost = cost
-        openOptions(player, state)
-    }
-}
-
-internal fun RecipeCreatorGUI.promptBrewTime(player: Player, state: WizardState) {
-    player.sendMessage("&aType the brew time in ticks (e.g. 400), or &enone &afor the default:".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        val trimmed = input.trim()
-        if (trimmed.equals("none", ignoreCase = true) || trimmed.equals("default", ignoreCase = true)) {
-            state.brewTime = null
-            openOptions(player, state)
-            return@handler
-        }
-        val ticks = trimmed.toIntOrNull()
-        if (ticks == null || ticks <= 0) {
-            player.sendMessage("&cInvalid brew time, try again.".formatEco())
-            promptBrewTime(player, state)
-            return@handler
-        }
-        state.brewTime = ticks
-        openOptions(player, state)
-    }
-}
-
-internal fun RecipeCreatorGUI.promptExperience(player: Player, state: WizardState) {
-    player.sendMessage("&aType the XP given per craft (e.g. 0.35), or &enone &afor 0:".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        val trimmed = input.trim()
-        if (trimmed.equals("none", ignoreCase = true) || trimmed.equals("default", ignoreCase = true)) {
-            state.experience = 0.0
-            openOptions(player, state)
-            return@handler
-        }
-        val xp = trimmed.toDoubleOrNull()
-        if (xp == null || xp < 0) {
-            player.sendMessage("&cInvalid XP value, try again.".formatEco())
-            promptExperience(player, state)
-            return@handler
-        }
-        state.experience = xp
-        openOptions(player, state)
-    }
-}
-
-internal fun RecipeCreatorGUI.promptProfession(player: Player, state: WizardState) {
-    player.sendMessage(
-        "&aType a villager profession (${villagerProfessionKeys.joinToString(", ")}), or &enone &afor any:".formatEco()
-    )
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        val trimmed = input.trim().lowercase()
-        if (trimmed == "none" || trimmed == "default") {
-            state.profession = ""
-            openOptions(player, state)
-            return@handler
-        }
-        if (trimmed !in villagerProfessionKeys) {
-            player.sendMessage("&cUnknown profession, try again.".formatEco())
-            promptProfession(player, state)
-            return@handler
-        }
-        state.profession = trimmed
-        openOptions(player, state)
-    }
-}
-
-internal fun RecipeCreatorGUI.promptMinLevel(player: Player, state: WizardState) {
-    player.sendMessage("&aType the minimum villager level required (1-5), or &enone &afor 0:".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        val trimmed = input.trim()
-        if (trimmed.equals("none", ignoreCase = true) || trimmed.equals("default", ignoreCase = true)) {
-            state.minLevel = 0
-            openOptions(player, state)
-            return@handler
-        }
-        val level = trimmed.toIntOrNull()
-        if (level == null || level < 0) {
-            player.sendMessage("&cInvalid level, try again.".formatEco())
-            promptMinLevel(player, state)
-            return@handler
-        }
-        state.minLevel = level
-        openOptions(player, state)
-    }
-}
-
-internal fun RecipeCreatorGUI.promptChance(player: Player, state: WizardState) {
-    player.sendMessage("&aType the trade chance (0-100), or &enone &afor 100:".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        val trimmed = input.trim()
-        if (trimmed.equals("none", ignoreCase = true) || trimmed.equals("default", ignoreCase = true)) {
-            state.chance = 100.0
-            openOptions(player, state)
-            return@handler
-        }
-        val chance = trimmed.toDoubleOrNull()
-        if (chance == null || chance < 0.0 || chance > 100.0) {
-            player.sendMessage("&cInvalid chance, try again.".formatEco())
-            promptChance(player, state)
-            return@handler
-        }
-        state.chance = chance
-        openOptions(player, state)
-    }
-}
-
-internal fun RecipeCreatorGUI.promptVillagerXp(player: Player, state: WizardState) {
-    player.sendMessage("&aType the XP given to the villager per trade, or &enone &afor 0:".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        val trimmed = input.trim()
-        if (trimmed.equals("none", ignoreCase = true) || trimmed.equals("default", ignoreCase = true)) {
-            state.villagerXp = 0
-            openOptions(player, state)
-            return@handler
-        }
-        val xp = trimmed.toIntOrNull()
-        if (xp == null || xp < 0) {
-            player.sendMessage("&cInvalid XP value, try again.".formatEco())
-            promptVillagerXp(player, state)
-            return@handler
-        }
-        state.villagerXp = xp
-        openOptions(player, state)
     }
 }
 
 internal fun RecipeCreatorGUI.promptId(player: Player, state: WizardState) {
     val existingId = state.editingId
+
     if (existingId != null) {
         openPreview(player, state.toPendingRecipe(existingId))
-        return
-    }
-    player.sendMessage("&aType the recipe ID (lowercase, no spaces) in chat, or &ccancel &ato abort.".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ id ->
-        val cleanId = id.lowercase().replace(" ", "_").replace(Regex("[^a-z0-9_]"), "")
-        if (cleanId.isBlank()) {
-            player.sendMessage("&cID cannot be blank.".formatEco())
-            promptId(player, state)
-            return@handler
-        }
-        if (WorkstationRecipes.getByKey(NamespacedKey("ecocrafting", cleanId)) != null) {
-            player.sendMessage("&cRecipe '$cleanId' already exists.".formatEco())
-            promptId(player, state)
-            return@handler
-        }
-        openPreview(player, state.toPendingRecipe(cleanId))
-    }
-}
+    } else {
+        player.sendMessage("&aType the recipe ID (lowercase, no spaces) in chat, or &ccancel &ato abort.".formatEco())
 
-internal fun RecipeCreatorGUI.promptPlayerCraftLimit(player: Player, state: WizardState) {
-    player.sendMessage("&aType how many times each player can craft this, or &eunlimited&a:".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        state.playerCraftLimit = parseLimitInput(input) ?: run {
-            player.sendMessage("&cInvalid limit, try again.".formatEco())
-            promptPlayerCraftLimit(player, state)
-            return@handler
-        }
-        openOptions(player, state)
-    }
-}
+        awaitingInput[player.uniqueId] = { id ->
+            val cleanId = id.lowercase().replace(oldValue = " ", newValue = "_").replace(invalidIdChars, "")
+            val error = when {
+                cleanId.isBlank() -> {
+                    "&cID cannot be blank."
+                }
 
-internal fun RecipeCreatorGUI.promptGlobalCraftLimit(player: Player, state: WizardState) {
-    player.sendMessage("&aType how many times the whole server can craft this, or &eunlimited&a:".formatEco())
-    awaitingInput[player.uniqueId] = handler@{ input ->
-        state.globalCraftLimit = parseLimitInput(input) ?: run {
-            player.sendMessage("&cInvalid limit, try again.".formatEco())
-            promptGlobalCraftLimit(player, state)
-            return@handler
+                WorkstationRecipes.getByKey(NamespacedKey("ecocrafting", cleanId)) != null -> {
+                    "&cRecipe '$cleanId' already exists."
+                }
+
+                else -> {
+                    null
+                }
+            }
+
+            if (error == null) {
+                openPreview(player, state.toPendingRecipe(cleanId))
+            } else {
+                player.sendMessage(error.formatEco())
+                promptId(player, state)
+            }
         }
-        openOptions(player, state)
     }
 }

@@ -23,17 +23,17 @@ import org.bukkit.inventory.StonecuttingRecipe as BukkitStonecuttingRecipe
 // Maps plain vanilla/other-plugin Bukkit recipes (i.e. anything not registered through
 // eco or EcoCrafting) into ResolvedRecipe - the last-resort fallback in resolution order.
 
+private const val GRID_WIDTH = 3
+
 internal fun findBukkitRecipe(stack: ItemStack, air: ItemStack, strict: Boolean): ResolvedRecipe? {
     return Bukkit.getRecipesFor(stack).firstNotNullOfOrNull { recipe ->
-        val resolved = recipe.toResolvedRecipeOrNull(air) ?: return@firstNotNullOfOrNull null
-        if (strict && !resolved.output.isSimilar(stack)) null else resolved
+        recipe.toResolvedRecipeOrNull(air)?.takeIf { !strict || it.output.isSimilar(stack) }
     }
 }
 
 internal fun findAllBukkitRecipes(stack: ItemStack, air: ItemStack, strict: Boolean): List<ResolvedRecipe> {
     return Bukkit.getRecipesFor(stack).mapNotNull { recipe ->
-        val resolved = recipe.toResolvedRecipeOrNull(air) ?: return@mapNotNull null
-        if (strict && !resolved.output.isSimilar(stack)) null else resolved
+        recipe.toResolvedRecipeOrNull(air)?.takeIf { !strict || it.output.isSimilar(stack) }
     }
 }
 
@@ -47,14 +47,11 @@ private fun Recipe.toResolvedRecipeOrNull(air: ItemStack): ResolvedRecipe? = whe
 }
 
 private fun ShapedRecipe.toResolvedRecipe(air: ItemStack): ResolvedRecipe {
-    val ingredientGrid = MutableList(9) { RecipeIngredient.empty(air) }
-    val shape = this.shape
-    for (row in shape.indices) {
-        if (row >= 3) break
-        val line = shape[row]
-        for (col in 0 until line.length.coerceAtMost(3)) {
-            val choice = choiceMap[line[col]] ?: continue
-            ingredientGrid[row * 3 + col] = choice.toIngredient(air)
+    val ingredientGrid = MutableList(GRID_WIDTH * GRID_WIDTH) { RecipeIngredient.empty(air) }
+
+    shape.take(GRID_WIDTH).forEachIndexed { row, line ->
+        line.take(GRID_WIDTH).forEachIndexed { col, symbol ->
+            choiceMap[symbol]?.let { choice -> ingredientGrid[row * GRID_WIDTH + col] = choice.toIngredient(air) }
         }
     }
 
@@ -81,7 +78,7 @@ private fun RecipeChoice.toIngredient(air: ItemStack): RecipeIngredient {
     val allItems = when (this) {
         is RecipeChoice.ExactChoice -> choices.map { it.clone() }
         is RecipeChoice.MaterialChoice -> choices.map { ItemStack(it) }
-        else -> listOf(itemStack?.clone() ?: air.clone())
+        else -> listOf(itemStack.clone())
     }
     val display = allItems.firstOrNull() ?: air.clone()
     val matcher = when (this) {
@@ -108,7 +105,7 @@ private fun CookingRecipe<*>.toResolvedRecipe(air: ItemStack): ResolvedRecipe {
     return ResolvedRecipe(
         key = key,
         output = result.clone(),
-        ingredients = listOf(ingredient) + List(8) { RecipeIngredient.empty(air) },
+        ingredients = listOf(ingredient).normalizeToNine(air),
         source = RecipeSource.BUKKIT,
         displayType = displayType,
         cookTime = cookingTime.takeIf { it > 0 }
@@ -120,24 +117,19 @@ private fun BukkitStonecuttingRecipe.toResolvedRecipe(air: ItemStack): ResolvedR
     return ResolvedRecipe(
         key = key,
         output = result.clone(),
-        ingredients = listOf(ingredient) + List(8) { RecipeIngredient.empty(air) },
+        ingredients = listOf(ingredient).normalizeToNine(air),
         source = RecipeSource.BUKKIT,
         displayType = RecipeDisplayType.STONECUTTER
     )
 }
 
 private fun SmithingTransformRecipe.toResolvedRecipe(air: ItemStack): ResolvedRecipe {
-    val templateIng = template?.toIngredient(air) ?: RecipeIngredient.empty(air)
-    val baseIng = base.toIngredient(air)
-    val additionIng = addition.toIngredient(air)
+    val ingredients = listOf(template, base, addition).map { it.toIngredient(air) }
+
     return ResolvedRecipe(
         key = key,
         output = result.clone(),
-        ingredients = listOf(
-            templateIng,
-            baseIng,
-            additionIng
-        ) + List(6) { RecipeIngredient.empty(air) },
+        ingredients = ingredients.normalizeToNine(air),
         source = RecipeSource.BUKKIT,
         displayType = RecipeDisplayType.SMITHING
     )

@@ -24,7 +24,7 @@ class RecipeCategory(
     val items = config.getSubsections("items").flatMap { CategoryStack.fromAll(this, it) }
     override val subcategories: List<String> = config.getStrings("categories")
     override val position: CategoryPosition? = config.getSubsectionOrNull("position")?.let {
-        CategoryPosition(it.getInt("column"), it.getInt("row"), it.getInt("page"))
+        CategoryPosition(column = it.getInt("column"), row = it.getInt("row"), page = it.getInt("page"))
     }
     override val pullVanillaRecipes = config.getBool("pull-vanilla-recipes")
 
@@ -37,12 +37,15 @@ class RecipeCategory(
         vanillaItems = items.toList()
     }
 
+    /**
+     * Same output item can come from multiple recipes each with their own `category:`;
+     * dedupe here so it gets one slot, not one per recipe - the GUI already groups
+     * same-output recipes into methods once opened.
+     */
     fun registerCustomRecipe(item: ItemStack) {
-        // Same output item can come from multiple recipes each with their own `category:`;
-        // dedupe here so it gets one slot, not one per recipe - the GUI already groups
-        // same-output recipes into methods once opened.
-        if (runtimeItems.any { it == item }) return
-        runtimeItems += item
+        if (item !in runtimeItems) {
+            runtimeItems += item
+        }
     }
 
     override fun iconItem(): ItemStack? = icon?.getItemStack()
@@ -51,9 +54,7 @@ class RecipeCategory(
 
     fun extraItemStacks(): List<ItemStack> = vanillaItems + runtimeItems
 
-    override fun getID(): String {
-        return id
-    }
+    override fun getID(): String = id
 }
 
 class CategoryStack private constructor(
@@ -65,14 +66,17 @@ class CategoryStack private constructor(
     val noPermItem: ItemStack?
         get() = configuredNoPermItem?.clone()
 
+    /**
+     * In `expandItemString`: Eco custom tag fallback - enumerate via matches()
+     */
     companion object {
         fun fromAll(parent: RecipeCategory, config: Config): List<CategoryStack> {
             val itemString = config.getString("item")
             val displayNoPerm = config.getBool("display-no-perm")
-            val noPermItem = config.getSubsectionOrNull("no-perm-item")?.let {
-                ItemStackBuilder(Items.lookup(it.getString("item")))
-                    .setDisplayName(it.getFormattedString("name"))
-                    .addLoreLines(it.getFormattedStrings("lore"))
+            val noPermItem = config.getSubsectionOrNull("no-perm-item")?.let { section ->
+                ItemStackBuilder(Items.lookup(section.getString("item")))
+                    .setDisplayName(section.getFormattedString("name"))
+                    .addLoreLines(section.getFormattedStrings("lore"))
                     .build()
             }
             val children = expandItemString(itemString)
@@ -80,27 +84,30 @@ class CategoryStack private constructor(
         }
 
         private fun expandItemString(itemString: String): List<TestableItem> {
-            if (!itemString.startsWith("#")) {
-                return listOf(Items.lookup(itemString))
-            }
-
-            val tagKey = itemString.removePrefix("#")
-            val namespacedKey = if (":" in tagKey) {
-                val (namespace, key) = tagKey.split(":", limit = 2)
-                NamespacedKey(namespace, key)
+            val bukkitTag = if (itemString.startsWith("#")) {
+                Bukkit.getTag(Tag.REGISTRY_ITEMS, tagKeyOf(itemString.removePrefix("#")), Material::class.java)
             } else {
-                NamespacedKey.minecraft(tagKey)
+                null
             }
 
-            val bukkitTag = Bukkit.getTag(Tag.REGISTRY_ITEMS, namespacedKey, Material::class.java)
-            if (bukkitTag != null) {
-                return bukkitTag.values.map { Items.lookup(it.name.lowercase()) }
+            return when {
+                !itemString.startsWith("#") -> listOf(Items.lookup(itemString))
+                bukkitTag != null -> bukkitTag.values.map { Items.lookup(it.name.lowercase()) }
+                else -> expandCustomTag(Items.lookup(itemString))
             }
+        }
 
-            // Eco custom tag fallback - enumerate via matches()
-            val lookup = Items.lookup(itemString)
-            if (lookup is GroupedTestableItems) return lookup.getChildren().toList()
-            return Material.entries
+        private fun tagKeyOf(tagKey: String): NamespacedKey = if (":" in tagKey) {
+            val (namespace, key) = tagKey.split(":", limit = 2)
+            NamespacedKey(namespace, key)
+        } else {
+            NamespacedKey.minecraft(tagKey)
+        }
+
+        private fun expandCustomTag(lookup: TestableItem): List<TestableItem> = if (lookup is GroupedTestableItems) {
+            lookup.getChildren().toList()
+        } else {
+            Material.entries
                 .filter { !it.isAir && it.isItem && lookup.matches(ItemStack(it)) }
                 .map { Items.lookup(it.name.lowercase()) }
         }
@@ -109,7 +116,7 @@ class CategoryStack private constructor(
 
 class CategoryIcon(private val config: Config) {
     fun getItemStack(): ItemStack? {
-        val itemString = config.getString("item").replace("\\\"", "\"")
+        val itemString = config.getString("item").replace(oldValue = "\\\"", newValue = "\"")
         val builder = ItemStackBuilder(Items.lookup(itemString))
         config.getStringOrNull("name")?.let { builder.setDisplayName(it) }
         return builder

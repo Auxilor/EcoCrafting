@@ -76,13 +76,12 @@ class RecipeService(private val plugin: EcoCraftingPlugin) : RecipesManager {
     // lowercasing it first since NamespacedKey rejects uppercase. Returns null (and logs a
     // one-time warning per offending value) instead of throwing on an invalid id.
     fun keyOrWarn(recipeId: String): NamespacedKey? {
-        return try {
-            NamespacedKey("ecocrafting", recipeId.lowercase())
-        } catch (e: IllegalArgumentException) {
-            if (warnedInvalidRecipeIds.add(recipeId)) {
-                plugin.logger.warning("Invalid recipe id in config: '$recipeId'")
-            }
-            null
+        val key = runCatching { NamespacedKey("ecocrafting", recipeId.lowercase()) }.getOrNull()
+
+        if (key == null && warnedInvalidRecipeIds.add(recipeId)) {
+            plugin.logger.warning("Invalid recipe id in config: '$recipeId'")
         }
+
+        return key
     }
 }

@@ -17,9 +17,9 @@ import java.util.UUID
 class TradeServiceTest {
 
     private fun recipe(id: String, permission: String? = null): WorkstationRecipe =
-        mockk<WorkstationRecipe>().also {
-            every { it.key } returns NamespacedKey("ecocrafting", id)
-            every { it.permission } returns permission
+        mockk<WorkstationRecipe>().also { recipe ->
+            every { recipe.key } returns NamespacedKey("ecocrafting", id)
+            every { recipe.permission } returns permission
         }
 
     private fun player(vararg granted: String): Player =
@@ -28,25 +28,27 @@ class TradeServiceTest {
             every { player.hasPermission(any<String>()) } answers { firstArg<String>() in granted }
         }
 
+    /**
+     * Duplicates are kept - listing the same trade twice is intentional.
+     */
     @Test
-    fun `trade ids are split, trimmed, and blanks dropped`() {
+    fun `trade ids are cleaned`() {
         assertEquals(listOf("one", "two", "three"), parseTradeIds(" one, two ,three "))
         assertEquals(listOf("one"), parseTradeIds("one"))
-        // Duplicates are kept - listing the same trade twice is intentional.
         assertEquals(listOf("one", "one"), parseTradeIds("one,one"))
         assertEquals(emptyList<String>(), parseTradeIds(",, ,"))
         assertEquals(emptyList<String>(), parseTradeIds(null))
     }
 
     @Test
-    fun `max uses of zero means unlimited`() {
+    fun `zero max uses unlimited`() {
         assertEquals(Int.MAX_VALUE, resolveMaxUses(0))
         assertEquals(Int.MAX_VALUE, resolveMaxUses(-1))
         assertEquals(3, resolveMaxUses(3))
     }
 
     @Test
-    fun `implicit per-recipe permission grants access`() {
+    fun `implicit permission grants`() {
         val trade = recipe("emerald_book")
         assertTrue(hasRecipePermission(player("ecocrafting.recipe.emerald_book"), trade))
         assertTrue(hasRecipePermission(player("ecocrafting.recipe.*"), trade))
@@ -54,7 +56,7 @@ class TradeServiceTest {
     }
 
     @Test
-    fun `stonecutter group permission grants every output`() {
+    fun `group permission grants all`() {
         val output = recipe("slabs_1")
         val group = NamespacedKey("ecocrafting", "slabs")
         assertTrue(hasRecipePermission(player("ecocrafting.recipe.slabs"), output, group))
@@ -63,16 +65,21 @@ class TradeServiceTest {
         assertFalse(hasRecipePermission(player("ecocrafting.recipe.other"), output, group))
     }
 
+    /**
+     * The implicit node no longer applies once the recipe names its own permission.
+     */
     @Test
-    fun `explicit permission replaces the implicit node`() {
+    fun `explicit permission replaces`() {
         val trade = recipe("emerald_book", permission = "myserver.trade")
         assertTrue(hasRecipePermission(player("myserver.trade"), trade))
-        // The implicit node no longer applies once the recipe names its own permission.
         assertFalse(hasRecipePermission(player("ecocrafting.recipe.emerald_book"), trade))
     }
 
+    /**
+     * Out-of-range and unselected (-1) indices fall through to ingredient matching.
+     */
     @Test
-    fun `session resolves merchant slots back to recipe keys`() {
+    fun `session resolves slots`() {
         val service = TradeSessionService()
         val player = player()
         val first = NamespacedKey("ecocrafting", "first")
@@ -82,13 +89,12 @@ class TradeServiceTest {
 
         assertEquals(first, service.keyAt(player, 0))
         assertEquals(second, service.keyAt(player, 1))
-        // Out-of-range and unselected (-1) indices fall through to ingredient matching.
         assertNull(service.keyAt(player, 2))
         assertNull(service.keyAt(player, -1))
     }
 
     @Test
-    fun `closing the session stops resolving slots`() {
+    fun `closed session stops`() {
         val service = TradeSessionService()
         val player = player()
         service.open(player, listOf(NamespacedKey("ecocrafting", "first")))

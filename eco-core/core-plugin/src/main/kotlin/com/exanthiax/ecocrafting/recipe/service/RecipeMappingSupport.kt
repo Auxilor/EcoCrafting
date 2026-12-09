@@ -9,11 +9,18 @@ import wiki.ecohub.game.item.lookup.TestableItem
 // CraftingRecipe system, eco's WorkstationRecipes, and plain Bukkit recipes) - split out
 // so none of those three mapping files need to depend on each other.
 
-internal fun TestableItem.allDisplayItems(): List<ItemStack> =
-    if (this is GroupedTestableItems && getChildren().isNotEmpty()) getChildren().map { it.getItem().clone() }
-    else listOf(getItem().clone())
+private const val GRID_SLOTS = 9
 
-internal fun List<RecipeIngredient>.normalizeToNine(air: ItemStack): List<RecipeIngredient> {
-    if (size == 9) return this
-    return take(9) + List((9 - size).coerceAtLeast(0)) { RecipeIngredient.empty(air) }
-}
+internal fun TestableItem.allDisplayItems(): List<ItemStack> =
+    if (this is GroupedTestableItems && getChildren().isNotEmpty()) {
+        getChildren().map { it.getItem().clone() }
+    } else {
+        listOf(getItem().clone())
+    }
+
+internal fun List<RecipeIngredient>.normalizeToNine(air: ItemStack): List<RecipeIngredient> =
+    if (size == GRID_SLOTS) {
+        this
+    } else {
+        take(GRID_SLOTS) + List((GRID_SLOTS - size).coerceAtLeast(0)) { RecipeIngredient.empty(air) }
+    }

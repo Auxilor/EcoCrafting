@@ -4,7 +4,9 @@ import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.recipegui.integration.RecipeCreatorConfigWriter
 import com.exanthiax.ecocrafting.recipegui.service.PendingRecipe
 import com.exanthiax.ecocrafting.recipegui.service.RecipeGuiServices
+import com.exanthiax.ecocrafting.recipegui.service.WizardDraft
 import com.exanthiax.ecocrafting.recipegui.ui.component.getWorkstationMarkerItem
+import com.exanthiax.ecocrafting.recipegui.ui.wizard.MENU_WIDTH
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openConfirmPreview
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openIngredientSetup
 import com.exanthiax.ecocrafting.recipegui.ui.wizard.openTypeSelect
@@ -36,12 +38,12 @@ class RecipeCreatorGUI(
     // column (workstation-markers.<key>.item/name/lore.<state> + language file workstation-names),
     // just laid out for the wizard's fixed 6-row menus instead of driven by mask.pattern.
     internal val workstationIconPositions = listOf(
-        Triple(1, 8, "crafting_table"), Triple(1, 9, "furnace"),
-        Triple(2, 8, "blast_furnace"),  Triple(2, 9, "smoker"),
-        Triple(3, 8, "campfire"),       Triple(3, 9, "brewing_stand"),
-        Triple(4, 8, "smithing_table"), Triple(4, 9, "stonecutter"),
-        Triple(5, 8, "grindstone"),     Triple(5, 9, "anvil"),
-        Triple(6, 9, "villager")
+        Triple(first = 1, second = 8, third = "crafting_table"), Triple(first = 1, second = 9, third = "furnace"),
+        Triple(first = 2, second = 8, third = "blast_furnace"),  Triple(first = 2, second = 9, third = "smoker"),
+        Triple(first = 3, second = 8, third = "campfire"),       Triple(first = 3, second = 9, third = "brewing_stand"),
+        Triple(first = 4, second = 8, third = "smithing_table"), Triple(first = 4, second = 9, third = "stonecutter"),
+        Triple(first = 5, second = 8, third = "grindstone"),     Triple(first = 5, second = 9, third = "anvil"),
+        Triple(first = 6, second = 9, third = "villager")
     )
 
     internal val stationTypes = listOf(
@@ -69,6 +71,12 @@ class RecipeCreatorGUI(
     // write this concurrently, so a plain HashMap risks corruption/CME under load.
     val awaitingInput = ConcurrentHashMap<UUID, (String) -> Unit>()
 
+    /**
+     * Open the new menu directly instead of closing first: Bukkit swaps
+     * the open inventory for the player in one step, whereas an explicit
+     * closeInventory() + open() on the next tick was snapping the cursor
+     * to the centre of the screen between the two.
+     */
     internal fun MenuBuilder.addWorkstationIcons(currentTypeKey: String) {
         workstationIconPositions.forEach { (row, col, key) ->
             val workstationName = plugin.langYml.getString("workstation-names.$key")
@@ -81,11 +89,7 @@ class RecipeCreatorGUI(
             val slotBuilder = Slot.builder(item)
             if (state == "inactive") {
                 slotBuilder.onLeftClick { event, _ ->
-                    // Open the new menu directly instead of closing first: Bukkit swaps
-                    // the open inventory for the player in one step, whereas an explicit
-                    // closeInventory() + open() on the next tick was snapping the cursor
-                    // to the centre of the screen between the two.
-                    openIngredientSetup(event.whoClicked as Player, key)
+                    openIngredientSetup(event.whoClicked as Player, WizardDraft(typeKey = key))
                 }
             }
             setSlot(row, col, slotBuilder.build())
@@ -95,15 +99,17 @@ class RecipeCreatorGUI(
     internal fun MenuBuilder.fillBorder(rows: Int, usedCells: Set<Pair<Int, Int>>) {
         val filler = ItemStackBuilder(Material.BLACK_STAINED_GLASS_PANE).setDisplayName("").build()
         for (row in 1..rows) {
-            for (col in 1..9) {
-                if ((row to col) !in usedCells) setSlot(row, col, Slot.builder(filler).build())
+            for (col in 1..MENU_WIDTH) {
+                if (row to col !in usedCells) {
+                    setSlot(row, col, Slot.builder(filler).build())
+                }
             }
         }
     }
 
     fun startWizard(player: Player, typeKey: String?) {
         if (typeKey != null && typeKey in stationTypeKeys) {
-            openIngredientSetup(player, typeKey)
+            openIngredientSetup(player, WizardDraft(typeKey = typeKey))
         } else {
             openTypeSelect(player)
         }
@@ -112,28 +118,14 @@ class RecipeCreatorGUI(
     fun existingRecipeIds(): List<String> = configWriter.existingRecipeIds()
 
     fun startEditWizard(player: Player, id: String) {
-        val file = configWriter.findRecipeFile(id) ?: run {
-            player.sendMessage("&cNo recipe found with ID '$id'.".formatEco())
-            return
+        val file = configWriter.findRecipeFile(id)
+        val draft = file?.let { configWriter.parseEditSeed(YamlConfiguration.loadConfiguration(it), id) }
+
+        when {
+            file == null -> player.sendMessage("&cNo recipe found with ID '$id'.".formatEco())
+            draft == null -> player.sendMessage("&cRecipe '$id' has no type set.".formatEco())
+            else -> openIngredientSetup(player, draft)
         }
-        val yaml = YamlConfiguration.loadConfiguration(file)
-        if (yaml.getString("type") == null) {
-            player.sendMessage("&cRecipe '$id' has no type set.".formatEco())
-            return
-        }
-        val seed = configWriter.parseEditSeed(yaml, id)
-        openIngredientSetup(
-            player,
-            seed.typeKey,
-            initialParts = seed.parts,
-            initialShapeless = seed.shapeless,
-            initialSymmetry = seed.symmetry,
-            initialSupportCrafter = seed.supportCrafter,
-            initialOutput = seed.output,
-            editingId = seed.editingId,
-            editingPermission = seed.editingPermission,
-            initialState = seed.seedState
-        )
     }
 
     fun openPreview(player: Player, pendingRecipe: PendingRecipe) {
@@ -154,8 +146,8 @@ class RecipeCreatorGUI(
     }
 
     fun cancelSave(player: Player) {
-        pendingConfirm.remove(player.uniqueId)
-        awaitingInput.remove(player.uniqueId)
+        pendingConfirm -= player.uniqueId
+        awaitingInput -= player.uniqueId
         player.sendMessage("&cRecipe creation cancelled.".formatEco())
     }
 }

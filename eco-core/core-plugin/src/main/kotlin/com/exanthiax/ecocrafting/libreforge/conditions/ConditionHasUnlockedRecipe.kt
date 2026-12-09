@@ -23,8 +23,8 @@ class ConditionHasUnlockedRecipe(
 
     override val arguments = arguments {
         require(
-            "recipe",
-            "You must specify the recipe!",
+            name = "recipe",
+            message = "You must specify the recipe!",
             description = "The ID of the custom recipe to check.",
             type = ArgType.STRING,
             example = "epic_sword"
@@ -38,11 +38,13 @@ class ConditionHasUnlockedRecipe(
         compileData: NoCompileData
     ): Boolean {
         val player = dispatcher.get<Player>() ?: return false
-        val recipeId = config.getString("recipe")
-        val key = recipeService.keyOrWarn(recipeId) ?: return false
-        if (recipeService.groupOutputs(key) != null) return unlockService.isUnlocked(player, key)
-        WorkstationRecipes.getByKey(key) ?: return false
-        val meta = recipeService.getMeta(key) ?: return false
-        return unlockService.isUnlocked(player, key, meta)
+        val key = recipeService.keyOrWarn(config.getString("recipe"))
+        val meta = key?.takeIf { WorkstationRecipes.getByKey(it) != null }?.let { recipeService.getMeta(it) }
+
+        return when {
+            key == null -> false
+            recipeService.groupOutputs(key) != null -> unlockService.isUnlocked(player, key)
+            else -> meta != null && unlockService.isUnlocked(player, key, meta)
+        }
     }
 }

@@ -22,7 +22,7 @@ class RecipeUnlockHolderProvider(
     private val holders = ConcurrentHashMap<NamespacedKey, RecipeUnlockHolder>()
 
     val isLive: Boolean
-        get() = plugin.configYml.getBoolOrNull("unlock-conditions.live") ?: true
+        get() = plugin.configYml.getBoolOrNull("unlock-conditions.live") != false
 
     fun warnIfHeavy() {
         val liveUnlockRecipes = recipeService.autoUnlockKeys().size
@@ -35,15 +35,27 @@ class RecipeUnlockHolderProvider(
     }
 
     override fun provide(dispatcher: Dispatcher<*>): Collection<ProvidedHolder> {
-        if (!isLive) return emptyList()
-        val player = dispatcher.get<Player>() ?: return emptyList()
-        return recipeService.autoUnlockKeys().mapNotNull { key ->
-            val meta = recipeService.getMeta(key) ?: return@mapNotNull null
-            if (unlockService.isManuallyLocked(player, key) || !unlockService.isLocked(player, key, meta)) return@mapNotNull null
-            val holder = holders[key]?.takeIf { it.meta === meta }
-                ?: RecipeUnlockHolder(key, meta, unlockEffects()).also { holders[key] = it }
-            SimpleProvidedHolder(holder)
+        val player = dispatcher.get<Player>()?.takeIf { isLive }
+
+        return if (player == null) {
+            emptyList()
+        } else {
+            recipeService.autoUnlockKeys().mapNotNull { key -> holderFor(player, key) }
         }
+    }
+
+    private fun holderFor(player: Player, key: NamespacedKey): ProvidedHolder? {
+        val meta = recipeService.getMeta(key)
+            ?.takeIf { !unlockService.isManuallyLocked(player, key) && unlockService.isLocked(player, key, it) }
+
+        val cached = holders[key]?.takeIf { it.meta === meta }
+        val holder = when {
+            meta == null -> null
+            cached != null -> cached
+            else -> RecipeUnlockHolder(key, meta, unlockEffects()).also { holders[key] = it }
+        }
+
+        return holder?.let { SimpleProvidedHolder(it) }
     }
 
     private companion object {

@@ -21,78 +21,75 @@ import wiki.ecohub.game.entity.isReachable
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
+private const val DEFAULT_NEAREST_RADIUS = 32
+
+private val pdcKey = NamespacedKey("ecocrafting", "owner")
+
+private val trackedMaterials = setOf(
+    Material.FURNACE,
+    Material.BLAST_FURNACE,
+    Material.SMOKER,
+    Material.BREWING_STAND,
+    Material.CRAFTER,
+    Material.CAMPFIRE,
+    Material.SOUL_CAMPFIRE
+)
+
+private val trackedInventoryTypes = setOf(
+    InventoryType.FURNACE,
+    InventoryType.BLAST_FURNACE,
+    InventoryType.SMOKER,
+    InventoryType.BREWING,
+    InventoryType.CRAFTER
+)
+
+private val campfires = setOf(Material.CAMPFIRE, Material.SOUL_CAMPFIRE)
+
+private fun storedOwner(block: Block): UUID? =
+    (block.state as? TileState)
+        ?.run { persistentDataContainer.get(pdcKey, PersistentDataType.STRING) }
+        ?.let { raw -> runCatching { UUID.fromString(raw) }.getOrNull() }
+
+/**
+ * `lastFeeder`: Tracks whoever last put an item into a furnace/campfire's input slot, so unlock
+ * checks and price charges apply to the actual user rather than the block's owner.
+ */
 class BlockOwnerService(private val plugin: EcoCraftingPlugin) : Listener {
-
-    private val PDC_KEY = NamespacedKey("ecocrafting", "owner")
-
-    // Tracks whoever last put an item into a furnace/campfire's input slot, so unlock
-    // checks and price charges apply to the actual user rather than the block's owner.
     private val lastFeeder = ConcurrentHashMap<Location, UUID>()
-
-    private val TRACKED_MATERIALS = setOf(
-        Material.FURNACE,
-        Material.BLAST_FURNACE,
-        Material.SMOKER,
-        Material.BREWING_STAND,
-        Material.CRAFTER,
-        Material.CAMPFIRE,
-        Material.SOUL_CAMPFIRE
-    )
-
-    private val TRACKED_INVENTORY_TYPES = setOf(
-        InventoryType.FURNACE,
-        InventoryType.BLAST_FURNACE,
-        InventoryType.SMOKER,
-        InventoryType.BREWING,
-        InventoryType.CRAFTER
-    )
 
     fun setOwner(block: Block, player: Player) {
         val state = block.state as? TileState ?: return
-        state.persistentDataContainer.set(PDC_KEY, PersistentDataType.STRING, player.uniqueId.toString())
+        state.persistentDataContainer.set(pdcKey, PersistentDataType.STRING, player.uniqueId.toString())
         state.update()
-    }
-
-    fun hasOwner(block: Block): Boolean {
-        val state = block.state as? TileState ?: return false
-        return state.persistentDataContainer.has(PDC_KEY, PersistentDataType.STRING)
-    }
-
-    private fun getStoredUUID(block: Block): UUID? {
-        val state = block.state as? TileState ?: return null
-        val rawUuid = state.persistentDataContainer.get(PDC_KEY, PersistentDataType.STRING) ?: return null
-        return runCatching { UUID.fromString(rawUuid) }.getOrNull()
     }
 
     fun getOwner(location: Location): Player? {
         val players = location.world?.players.orEmpty()
 
-        if (plugin.configYml.getString("owner-mode") == "nearest") {
+        return if (plugin.configYml.getString("owner-mode") == "nearest") {
             val radius = plugin.configYml.getInt("owner-nearest-radius")
-                .takeIf { it > 0 } ?: 32
+                .takeIf { it > 0 }
+                ?: DEFAULT_NEAREST_RADIUS
             val maxDistance = (radius * radius).toDouble()
 
-            return players
+            players
                 .filter { it.isReachable() && it.location.distanceSquared(location) <= maxDistance }
                 .minByOrNull { it.location.distanceSquared(location) }
+        } else {
+            val uuid = storedOwner(location.block)
+            players.firstOrNull { uuid != null && it.uniqueId == uuid && it.isReachable() }
         }
-
-        val uuid = getStoredUUID(location.block)
-        return players.firstOrNull { uuid != null && it.uniqueId == uuid && it.isReachable() }
     }
 
-    // Actual user of a furnace/campfire (whoever fed it) if known, otherwise the block owner.
+    /** Actual user of a furnace/campfire (whoever fed it) if known, otherwise the block owner. */
     fun getActor(location: Location): Player? {
         val loc = location.block.location
         val feederUuid = lastFeeder[loc]
-        if (feederUuid != null) {
-            val feeder = loc.world?.players.orEmpty()
-                .firstOrNull { it.uniqueId == feederUuid && it.isReachable() }
-            if (feeder != null) {
-                return feeder
-            }
+        val feeder = feederUuid?.let { uuid ->
+            loc.world?.players.orEmpty().firstOrNull { it.uniqueId == uuid && it.isReachable() }
         }
-        return getOwner(location)
+
+        return feeder ?: getOwner(location)
     }
 
     private fun recordFeeder(location: Location, player: Player) {
@@ -101,41 +98,48 @@ class BlockOwnerService(private val plugin: EcoCraftingPlugin) : Listener {
 
     @EventHandler
     fun onFeedClick(event: InventoryClickEvent) {
-        if (event.clickedInventory?.type !in TRACKED_INVENTORY_TYPES) return
-        if (event.slot != 0) return
-        val location = event.clickedInventory?.location ?: return
-        val player = event.whoClicked as? Player ?: return
-        recordFeeder(location, player)
+        val location = event.clickedInventory
+            ?.takeIf { it.type in trackedInventoryTypes && event.slot == 0 }
+            ?.location
+        val player = event.whoClicked as? Player
+
+        if (location != null && player != null) {
+            recordFeeder(location, player)
+        }
     }
 
     @EventHandler
     fun onFeedDrag(event: InventoryDragEvent) {
-        if (event.inventory.type !in TRACKED_INVENTORY_TYPES) return
-        if (0 !in event.rawSlots) return
-        val location = event.inventory.location ?: return
-        val player = event.whoClicked as? Player ?: return
-        recordFeeder(location, player)
+        val isInput = event.inventory.type in trackedInventoryTypes && 0 in event.rawSlots
+        val location = if (isInput) event.inventory.location else null
+        val player = event.whoClicked as? Player
+
+        if (location != null && player != null) {
+            recordFeeder(location, player)
+        }
     }
 
     @EventHandler
     fun onCampfireFeed(event: PlayerInteractEvent) {
-        if (event.action != Action.RIGHT_CLICK_BLOCK) return
-        val block = event.clickedBlock ?: return
-        if (block.type !in setOf(Material.CAMPFIRE, Material.SOUL_CAMPFIRE)) return
-        recordFeeder(block.location, event.player)
+        val block = event.clickedBlock?.takeIf { event.action == Action.RIGHT_CLICK_BLOCK && it.type in campfires }
+
+        if (block != null) {
+            recordFeeder(block.location, event.player)
+        }
     }
 
     @EventHandler
     fun onPlace(event: BlockPlaceEvent) {
-        if (event.block.type !in TRACKED_MATERIALS) return
-        setOwner(event.block, event.player)
+        if (event.block.type in trackedMaterials) {
+            setOwner(event.block, event.player)
+        }
     }
 
     @EventHandler
     fun onBreak(event: BlockBreakEvent) {
-        if (event.block.type !in TRACKED_MATERIALS) return
+        if (event.block.type !in trackedMaterials) return
         val state = event.block.state as? TileState ?: return
-        state.persistentDataContainer.remove(PDC_KEY)
+        state.persistentDataContainer.remove(pdcKey)
         state.update()
         lastFeeder.remove(event.block.location)
     }

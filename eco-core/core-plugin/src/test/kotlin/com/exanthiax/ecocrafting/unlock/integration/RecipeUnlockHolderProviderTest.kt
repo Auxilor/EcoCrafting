@@ -21,14 +21,15 @@ import wiki.ecohub.rules.condition.ConditionList
 import wiki.ecohub.rules.effect.EffectList
 import java.util.logging.Logger
 import wiki.ecohub.game.block.toDispatcher as toBlockDispatcher
+import java.util.concurrent.ConcurrentHashMap
 
 class RecipeUnlockHolderProviderTest {
 
     private val player: Player = mockk(relaxed = true)
     private val plugin = mockk<EcoCraftingPlugin>(relaxed = true)
     private val unlockService = mockk<RecipeUnlockService>()
-    private val locked = mutableSetOf<NamespacedKey>()
-    private val manuallyLocked = mutableSetOf<NamespacedKey>()
+    private val locked = ConcurrentHashMap.newKeySet<NamespacedKey>()
+    private val manuallyLocked = ConcurrentHashMap.newKeySet<NamespacedKey>()
     private var live: Boolean? = null
 
     private lateinit var recipeService: RecipeService
@@ -64,7 +65,7 @@ class RecipeUnlockHolderProviderTest {
     }
 
     @Test
-    fun `provides a holder for each locked recipe with unlock conditions`() {
+    fun `holder per locked recipe`() {
         recipeService.register(key("first"), meta(metConditions()))
         recipeService.register(key("second"), meta(metConditions()))
         recipeService.register(key("manual_only"), meta(ConditionList(emptyList())))
@@ -74,7 +75,7 @@ class RecipeUnlockHolderProviderTest {
     }
 
     @Test
-    fun `skips unlocked and manually locked recipes`() {
+    fun `skips unlocked recipes`() {
         recipeService.register(key("unlocked"), meta(metConditions()))
         recipeService.register(key("manual"), meta(metConditions()))
         locked += key("manual")
@@ -84,7 +85,7 @@ class RecipeUnlockHolderProviderTest {
     }
 
     @Test
-    fun `provides nothing when live checks are turned off`() {
+    fun `nothing when checks off`() {
         live = false
         recipeService.register(key("first"), meta(metConditions()))
         locked += key("first")
@@ -93,7 +94,7 @@ class RecipeUnlockHolderProviderTest {
     }
 
     @Test
-    fun `provides nothing to non-player dispatchers`() {
+    fun `nothing for non-players`() {
         recipeService.register(key("first"), meta(metConditions()))
         locked += key("first")
 
@@ -101,7 +102,7 @@ class RecipeUnlockHolderProviderTest {
     }
 
     @Test
-    fun `holder carries the recipe unlock conditions and is reused until the recipe reloads`() {
+    fun `holder reused until reload`() {
         val conditions = metConditions()
         recipeService.register(key("first"), meta(conditions))
         locked += key("first")

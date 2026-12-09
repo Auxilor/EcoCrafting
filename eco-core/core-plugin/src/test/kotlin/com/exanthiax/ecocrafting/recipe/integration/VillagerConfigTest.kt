@@ -21,25 +21,25 @@ class VillagerConfigTest {
     }
 
     @Test
-    fun `missing or blank profession means any profession`() {
+    fun `blank profession is any`() {
         assertNull(parseVillagerProfession(null, professions))
         assertNull(parseVillagerProfession("", professions))
     }
 
     @Test
-    fun `misspelled profession fails and lists valid professions`() {
+    fun `misspelled profession fails`() {
         val exception = assertThrows<IllegalStateException> { parseVillagerProfession("FARMR", professions) }
         assertTrue(exception.message!!.startsWith("Unknown villager profession 'FARMR'"))
         assertTrue(exception.message!!.contains("FARMER"))
     }
 
     @Test
-    fun `missing chance defaults to always`() {
+    fun `missing chance is always`() {
         assertEquals(1.0, parseVillagerChance(null))
     }
 
     @Test
-    fun `chance is a percentage clamped between 0 and 100`() {
+    fun `chance clamped 0 to 100`() {
         assertEquals(0.5, parseVillagerChance("50"))
         assertEquals(1.0, parseVillagerChance("150"))
         assertEquals(0.0, parseVillagerChance("-1"))

@@ -26,8 +26,8 @@ class EffectLockRecipe(
 
     override val arguments = arguments {
         require(
-            "recipe",
-            "You must specify the recipe!",
+            name = "recipe",
+            message = "You must specify the recipe!",
             description = "The ID of the custom recipe to lock.",
             type = ArgType.STRING,
             example = "epic_sword"
@@ -40,13 +40,13 @@ class EffectLockRecipe(
         compileData: NoCompileData
     ): Boolean {
         val player = data.player ?: return false
-        val recipeId = config.getString("recipe")
-        val key = recipeService.keyOrWarn(recipeId) ?: return false
-        if (!unlockService.lock(player, key)) return false
-        TriggerRecipeLocked.dispatch(
-            player.toDispatcher(),
-            data.copy(text = key.toString())
-        )
-        return true
+        val key = recipeService.keyOrWarn(config.getString("recipe"))
+        val changed = key != null && unlockService.lock(player, key)
+
+        if (changed) {
+            TriggerRecipeLocked.dispatch(player.toDispatcher(), data.copy(text = key.toString()))
+        }
+
+        return changed
     }
 }

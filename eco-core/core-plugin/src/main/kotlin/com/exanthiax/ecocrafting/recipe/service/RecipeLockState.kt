@@ -10,7 +10,7 @@ fun ResolvedRecipe.withLockState(
     recipeService: RecipeService,
     unlockService: RecipeUnlockService
 ): ResolvedRecipe {
-    if (source != RecipeSource.CUSTOM || key == null) return this
-    val meta = recipeService.getMeta(key) ?: return this
-    return copy(locked = unlockService.isLocked(player, key, meta))
+    val meta = if (source == RecipeSource.CUSTOM && key != null) recipeService.getMeta(key) else null
+
+    return if (key != null && meta != null) copy(locked = unlockService.isLocked(player, key, meta)) else this
 }

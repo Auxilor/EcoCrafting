@@ -2,7 +2,7 @@ package com.exanthiax.ecocrafting.crafting.integration
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.api.event.CustomSmithEvent
-import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
+import com.exanthiax.ecocrafting.crafting.service.CraftingChecks
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
@@ -17,54 +17,77 @@ import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
 import wiki.ecohub.modules.recipe.workstation.SmithingRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
+import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
+import org.bukkit.inventory.ItemStack
 
+private const val SMITHING_RESULT_SLOT = 3
+
+private fun smithingRecipeFor(inventory: Inventory): SmithingRecipe? =
+    WorkstationRecipes.getAll(SmithingRecipe::class.java)
+        .firstOrNull { recipe ->
+            recipe.template.matches(inventory.getItem(0)) &&
+                recipe.base.matches(inventory.getItem(1)) &&
+                recipe.addition.matches(inventory.getItem(2))
+        }
+
+private fun consumeSmithingSlots(inventory: Inventory) {
+    for (slot in 0..2) {
+        consume(inventory, slot)
+    }
+}
+
+/**
+ * Like the stonecutter, CraftItemEvent on a SmithingInventory is informational only -
+ * cancelling it doesn't stop the take, since the actual transfer already happened via
+ * the InventoryClickEvent on rawSlot 3. That's the only place we can gate/charge/effect.
+ */
 class SmithingListener(
     private val plugin: EcoCraftingPlugin,
     private val recipeService: RecipeService,
-    private val unlockService: RecipeUnlockService,
+    unlockService: RecipeUnlockService,
     private val limitService: CraftLimitService
 ) : Listener {
+    private val checks = CraftingChecks(plugin, unlockService, limitService)
 
-    // Like the stonecutter, CraftItemEvent on a SmithingInventory is informational only -
-    // cancelling it doesn't stop the take, since the actual transfer already happened via
-    // this InventoryClickEvent on rawSlot 3. That's the only place we can gate/charge/effect.
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onSmithingResultClick(event: InventoryClickEvent) {
-        if (event.inventory.type != InventoryType.SMITHING) return
-        if (event.rawSlot != 3) return
-        val player = event.whoClicked as? Player ?: return
-
+        val player = event.whoClicked as? Player
         val inventory = event.inventory
-        val recipe = WorkstationRecipes.getAll(SmithingRecipe::class.java)
-            .firstOrNull {
-                it.template.matches(inventory.getItem(0)) &&
-                it.base.matches(inventory.getItem(1)) &&
-                it.addition.matches(inventory.getItem(2))
-            } ?: return
-        val meta = recipeService.getMeta(recipe.key) ?: return
+        val isResultTake = inventory.type == InventoryType.SMITHING && event.rawSlot == SMITHING_RESULT_SLOT
+        val recipe = if (isResultTake && player != null) smithingRecipeFor(inventory) else null
+        val meta = recipe?.let { recipeService.getMeta(it.key) }
 
-        event.isCancelled = true
+        if (player != null && recipe != null && meta != null) {
+            event.isCancelled = true
 
-        if (!checkCraftingConditions(plugin, unlockService, limitService, player, recipe, meta)) { return }
-
-        val item = recipe.output?.clone() ?: return
-        val customEvent = CustomSmithEvent(player, recipe.key, item)
-        Bukkit.getPluginManager().callEvent(customEvent)
-        if (customEvent.isCancelled) {
-            plugin.scheduler.on(player).run { player.updateInventory() }
-            return
+            if (checks.allows(player, recipe, meta)) {
+                recipe.output?.let { output -> craft(player, inventory, recipe, meta, output.clone()) }
+            }
         }
-        consumeSmithingSlots(inventory)
-        meta.price.pay(player, 1.0)
-        if (meta.giveResultItem) {
-            giveOrDropItem(player, item.clone())
-        }
-        limitService.record(player, recipe.key, meta, 1)
-        fireCraftEffects(player, recipe, meta, item, 1, inventory.location?.block)
-        plugin.scheduler.on(player).run { player.updateInventory() }
     }
 
-    private fun consumeSmithingSlots(inventory: Inventory) {
-        for (slot in 0..2) consume(inventory, slot)
+    private fun craft(
+        player: Player,
+        inventory: Inventory,
+        recipe: SmithingRecipe,
+        meta: EcoCraftingMeta,
+        item: ItemStack
+    ) {
+        val customEvent = CustomSmithEvent(player, recipe.key, item)
+        Bukkit.getPluginManager().callEvent(customEvent)
+
+        if (!customEvent.isCancelled) {
+            consumeSmithingSlots(inventory)
+            meta.price.pay(player, 1.0)
+
+            if (meta.giveResultItem) {
+                giveOrDropItem(player, item.clone())
+            }
+
+            limitService.record(player, recipe.key, meta, 1)
+            meta.fireCraftEffects(player, recipe, item, 1, inventory.location?.block)
+        }
+
+        plugin.scheduler.on(player).run { player.updateInventory() }
     }
 }

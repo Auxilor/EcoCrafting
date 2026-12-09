@@ -1,6 +1,7 @@
 package com.exanthiax.ecocrafting.recipegui.service
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
+import com.exanthiax.ecocrafting.crafting.service.CraftingChecks
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.quickcraft.service.QuickCraftService
 import com.exanthiax.ecocrafting.recipe.model.ResolvedRecipe
@@ -21,6 +22,8 @@ class RecipeGuiServices(
     val limitService: CraftLimitService,
     val shopService: ShopIntegrationService
 ) {
+    private val checks = CraftingChecks(plugin, unlockService, limitService)
+
     fun quickCraft(player: Player, recipe: ResolvedRecipe) =
-        QuickCraftService(plugin, recipeService, resolverService, unlockService, limitService, player, recipe)
+        QuickCraftService(checks, recipeService, resolverService, limitService, player, recipe)
 }

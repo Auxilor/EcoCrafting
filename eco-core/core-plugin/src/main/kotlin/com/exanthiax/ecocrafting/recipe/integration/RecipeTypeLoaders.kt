@@ -1,18 +1,12 @@
 package com.exanthiax.ecocrafting.recipe.integration
 
-import com.exanthiax.ecocrafting.recipe.model.IngredientMatcher
 import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipe.model.RecipeIngredient
 import com.exanthiax.ecocrafting.recipe.model.toTestableItem
-import org.bukkit.Keyed
 import org.bukkit.NamespacedKey
 import org.bukkit.Registry
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.Items
-import wiki.ecohub.game.item.lookup.TestableItem
-import wiki.ecohub.modules.recipe.crafting.ShapedCraftingRecipe
-import wiki.ecohub.modules.recipe.crafting.ShapelessCraftingRecipe
 import wiki.ecohub.modules.recipe.workstation.AnvilRecipe
 import wiki.ecohub.modules.recipe.workstation.BrewingRecipe
 import wiki.ecohub.modules.recipe.workstation.CrafterRecipe
@@ -28,49 +22,28 @@ import wiki.ecohub.modules.recipe.workstation.SmeltingType as WSmeltingType
 // shared parse*/register* helpers these call into) purely to keep each file under the
 // project's file-size convention - there is no independent state here.
 
-private fun Config.permissionOrNull(): String? =
-    getStringOrNull("permission")?.takeIf { it.isNotBlank() }
-
-@Suppress("UNCHECKED_CAST")
-private fun RecipeLoader.crafterParts(ingredients: List<RecipeIngredient>) =
-    ingredients.map { if (it.matcher == IngredientMatcher.AnyItem) null else it.matcher.toTestableItem() }
-        as List<TestableItem>
-
-@Suppress("UNCHECKED_CAST")
-private fun RecipeLoader.crafterDisplays(ingredients: List<RecipeIngredient>) =
-    ingredients.map { if (it.matcher == IngredientMatcher.AnyItem) null else it.displayItem }
-        as List<ItemStack>
-
+/**
+ * Eco handles the <key>_crafter Bukkit registration when setSupportCrafter(true)
+ * is set on the builder.
+ *
+ * CrafterRecipe entry in WorkstationRecipes is for listener key lookup
+ * (matrix-fallback when vanilla wins at Bukkit, or _crafter suffix lookup).
+ */
 internal fun RecipeLoader.loadCraftingTable(id: String, config: Config) {
     val rawParts = config.getStrings("recipe")
-    require(rawParts.size == 9) { "crafting_table recipe must have exactly 9 entries, got ${rawParts.size}" }
+    require(rawParts.size == GRID_SLOTS) { "crafting_table recipe must have exactly 9 entries, got ${rawParts.size}" }
     val ingredients = rawParts.map { parseIngredient(it) }
     val output = parseOutputItem(config)
     val shapeless = config.getBool("shapeless")
     val symmetry = config.getBool("symmetry")
-    val permission = config.permissionOrNull()
     val meta = parseMeta(id, config, RecipeDisplayType.CRAFTING)
     val baseKey = key(id)
 
     fun registerEcoVariant(variantKey: NamespacedKey, recipeParts: List<RecipeIngredient>) {
         if (shapeless) {
-            val builder = ShapelessCraftingRecipe
-                .builder(plugin, variantKey.key)
-                .setOutput(output)
-                .setCrafterSupported(meta.supportCrafter)
-            recipeParts
-                .filter { !it.empty && it.matcher !is IngredientMatcher.AnyItem }
-                .forEach { builder.addRecipePart(it.matcher.toTestableItem()) }
-            builder.build().register()
+            registerShapeless(variantKey, output, meta.supportCrafter, recipeParts)
         } else {
-            val builder = ShapedCraftingRecipe
-                .builder(plugin, variantKey.key)
-                .setOutput(output)
-                .setCrafterSupported(meta.supportCrafter)
-            recipeParts.forEachIndexed { index, part ->
-                if (!part.empty) builder.setRecipePart(index, part.matcher.toTestableItem())
-            }
-            builder.build().register()
+            registerShaped(variantKey, output, meta.supportCrafter, recipeParts)
         }
         WorkstationRecipes.trackBukkitKey(variantKey)
         if (meta.supportCrafter) {
@@ -78,8 +51,6 @@ internal fun RecipeLoader.loadCraftingTable(id: String, config: Config) {
         }
     }
 
-    // Eco handles the <key>_crafter Bukkit registration when setSupportCrafter(true)
-    // is set on the builder.
     registerEcoVariant(baseKey, ingredients)
     if (symmetry && !shapeless) {
         generateSymmetryVariants(ingredients).forEach { (suffix, variantParts) ->
@@ -89,12 +60,10 @@ internal fun RecipeLoader.loadCraftingTable(id: String, config: Config) {
         }
     }
 
-    // CrafterRecipe entry in WorkstationRecipes is for listener key lookup
-    // (matrix-fallback when vanilla wins at Bukkit, or _crafter suffix lookup).
     val crafterStub = CrafterRecipe.builder(baseKey, output)
         .parts(crafterParts(ingredients), crafterDisplays(ingredients))
         .shapeless(shapeless)
-        .also { builder -> permission?.let { builder.permission(it) } }
+        .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     WorkstationRecipes.register(crafterStub)
     recipeService.register(baseKey, meta)
@@ -106,7 +75,7 @@ internal fun RecipeLoader.loadSmelting(id: String, config: Config, type: WSmelti
         .inputDisplay(ingredient.displayItem)
         .cookTime(if (config.has("cook-time")) config.getInt("cook-time") else -1)
         .experience(config.getStringOrNull("experience")?.toFloatOrNull() ?: 0f)
-        .also { builder -> config.permissionOrNull()?.let { builder.permission(it) } }
+        .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     val displayType = when (type) {
         WSmeltingType.FURNACE       -> RecipeDisplayType.SMELTING
@@ -125,7 +94,7 @@ internal fun RecipeLoader.loadSmithing(id: String, config: Config) {
         .template(template.matcher.toTestableItem(), template.displayItem)
         .base(base.matcher.toTestableItem(), base.displayItem)
         .addition(addition.matcher.toTestableItem(), addition.displayItem)
-        .also { builder -> config.permissionOrNull()?.let { builder.permission(it) } }
+        .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.SMITHING))
 }
@@ -141,32 +110,36 @@ internal fun RecipeLoader.loadStonecutter(id: String, config: Config) {
     require(rawOutputs.isNotEmpty()) { "stonecutter '$id' must have at least one output" }
 
     val groupKey = key(id)
-    val outputKeys = mutableListOf<NamespacedKey>()
+    val outputKeys = linkedSetOf<NamespacedKey>()
 
     rawOutputs.forEachIndexed { index, outputConfig ->
-        val outKey = NamespacedKey("ecocrafting", "${id.lowercase()}_${outputConfig.getStringOrNull("id")?.lowercase() ?: index}")
+        val outputId = outputConfig.getStringOrNull("id")?.lowercase() ?: index
+        val outKey = NamespacedKey("ecocrafting", "${id.lowercase()}_$outputId")
+
         if (outKey in outputKeys) {
-            plugin.logger.warning("Stonecutter recipe '$id' has two outputs with key '${outKey.key}', skipping output $index")
-            return@forEachIndexed
+            plugin.logger.warning(
+                "Stonecutter recipe '$id' has two outputs with key '${outKey.key}', skipping output $index"
+            )
+        } else {
+            val outItem = withLore(
+                Items.lookup(outputConfig.getStringOrNull("item") ?: config.getString("output")).getItem(),
+                (if (outputConfig.has("lore")) outputConfig else config).getFormattedStrings("lore")
+            )
+            val recipe = StonecuttingRecipe.builder(outKey, outItem, input.matcher.toTestableItem())
+                .inputDisplay(input.displayItem)
+                .also { builder -> config.withPermission { builder.permission(it) } }
+                .build()
+            val outMeta = parseMeta(id, config, RecipeDisplayType.STONECUTTER, outputConfig, index)
+            registerWithMeta(recipe, outMeta.copy(groupKey = groupKey))
+            outputKeys += outKey
         }
-        val outItem = withLore(
-            Items.lookup(outputConfig.getStringOrNull("item") ?: config.getString("output")).getItem(),
-            (if (outputConfig.has("lore")) outputConfig else config).getFormattedStrings("lore")
-        )
-        val recipe = StonecuttingRecipe.builder(outKey, outItem, input.matcher.toTestableItem())
-            .inputDisplay(input.displayItem)
-            .also { builder -> config.permissionOrNull()?.let { builder.permission(it) } }
-            .build()
-        val outMeta = parseMeta(id, config, RecipeDisplayType.STONECUTTER, outputConfig, index)
-        registerWithMeta(recipe, outMeta.copy(groupKey = groupKey))
-        outputKeys += outKey
     }
 
-    recipeService.registerGroup(groupKey, outputKeys)
+    recipeService.registerGroup(groupKey, outputKeys.toList())
 }
 
 internal fun RecipeLoader.loadBrewing(id: String, config: Config) {
-    val base = parseIngredient(config.getStringOrNull("base") ?: "")
+    val base = parseIngredient(config.getStringOrNull("base").orEmpty())
     val ingredient = parseIngredient(config.getString("ingredient"))
     val recipe = BrewingRecipe.builder(
         key = key(id),
@@ -174,8 +147,8 @@ internal fun RecipeLoader.loadBrewing(id: String, config: Config) {
         base = base.matcher.toTestableItem(),
         ingredient = ingredient.matcher.toTestableItem()
     )
-        .brewTime(config.getIntOrNull("brew-time") ?: 400)
-        .also { builder -> config.permissionOrNull()?.let { builder.permission(it) } }
+        .brewTime(config.getIntOrNull("brew-time") ?: DEFAULT_BREW_TIME)
+        .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.BREWING))
 }
@@ -184,10 +157,10 @@ internal fun RecipeLoader.loadGrindstone(id: String, config: Config) {
     val item1 = parseIngredient(config.getString("item1"))
     val item2 = config.getStringOrNull("item2")?.let { parseIngredient(it) }
     val recipe = GrindstoneRecipe.builder(key(id), parseOutputItem(config), item1.matcher.toTestableItem())
-        .item2(item2?.matcher?.toTestableItem())
+        .item2(item2?.run { matcher.toTestableItem() })
         .item1Display(item1.displayItem)
         .item2Display(item2?.displayItem)
-        .also { builder -> config.permissionOrNull()?.let { builder.permission(it) } }
+        .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.GRINDSTONE))
 }
@@ -196,12 +169,12 @@ internal fun RecipeLoader.loadAnvil(id: String, config: Config) {
     val base = parseIngredient(config.getString("base"))
     val material = config.getStringOrNull("material")?.let { parseIngredient(it) }
     val recipe = AnvilRecipe.builder(key(id), parseOutputItem(config), base.matcher.toTestableItem())
-        .material(material?.matcher?.toTestableItem())
+        .material(material?.run { matcher.toTestableItem() })
         .baseDisplay(base.displayItem)
         .materialDisplay(material?.displayItem)
         .resultName(config.getStringOrNull("result-name")?.takeIf { it.isNotBlank() })
         .repairCost(config.getIntOrNull("repair-cost") ?: 1)
-        .also { builder -> config.permissionOrNull()?.let { builder.permission(it) } }
+        .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.ANVIL))
 }
@@ -211,7 +184,7 @@ internal fun RecipeLoader.loadVillager(id: String, config: Config) {
     val input2 = config.getStringOrNull("input2")?.let { parseIngredient(it) }
     val recipe = VillagerRecipe.builder(key(id), parseOutputItem(config), input1.matcher.toTestableItem())
         .input1Display(input1.displayItem)
-        .input2(input2?.matcher?.toTestableItem())
+        .input2(input2?.run { matcher.toTestableItem() })
         .input2Display(input2?.displayItem)
         .profession(
             parseVillagerProfession(config.getStringOrNull("profession"), Registry.VILLAGER_PROFESSION)
@@ -221,19 +194,7 @@ internal fun RecipeLoader.loadVillager(id: String, config: Config) {
         .chance(parseVillagerChance(config.getStringOrNull("chance")))
         .wanderingTrader(config.getBool("wandering-trader"))
         .villagerXp(config.getIntOrNull("villager-xp") ?: 0)
-        .also { builder -> config.permissionOrNull()?.let { builder.permission(it) } }
+        .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.VILLAGER))
-}
-
-internal fun <T : Keyed> parseVillagerProfession(value: String?, professions: Iterable<T>): T? {
-    if (value.isNullOrBlank()) return null
-    return professions.firstOrNull { it.key == NamespacedKey.minecraft(value.lowercase()) }
-        ?: error("Unknown villager profession '$value', valid professions are: ${professions.joinToString { it.key.key.uppercase() }}")
-}
-
-internal fun parseVillagerChance(value: String?): Double {
-    if (value.isNullOrBlank()) return 1.0
-    return (value.toDoubleOrNull()?.takeIf { it.isFinite() } ?: error("chance must be a number between 0 and 100, got '$value'"))
-        .coerceIn(0.0, 100.0) / 100.0
 }

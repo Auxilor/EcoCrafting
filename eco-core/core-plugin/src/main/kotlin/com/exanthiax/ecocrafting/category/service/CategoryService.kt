@@ -26,15 +26,6 @@ class CategoryService(
 
     override fun canCraft(player: Player, itemStack: ItemStack): Boolean = resolverService.canCraft(player, itemStack)
 
-    fun getMemberItems(category: RecipeCategory): List<ItemStack> {
-        return if (category.type == "items") {
-            emptyList()
-        } else {
-            category.subcategories.mapNotNull { categories.find(it) }
-                .mapNotNull { it.icon?.getItemStack() }
-        }
-    }
-
     fun getMemberItemsRecipes(category: RecipeCategory, player: Player): List<ItemStack> {
         val filterNoRecipe = !plugin.configYml.getBool("show-items-without-recipes")
         val configured = category.items.mapNotNull { filterConfiguredItem(player, it, filterNoRecipe) }
@@ -56,7 +47,5 @@ class CategoryService(
         }
     }
 
-    private fun lockedFallback(item: ItemStack): ItemStack {
-        return item.clone().apply { amount = 1 }
-    }
+    private fun lockedFallback(item: ItemStack): ItemStack = item.clone().apply { amount = 1 }
 }

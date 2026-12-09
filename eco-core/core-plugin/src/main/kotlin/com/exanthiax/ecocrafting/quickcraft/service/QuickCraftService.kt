@@ -1,25 +1,24 @@
 package com.exanthiax.ecocrafting.quickcraft.service
 
-import com.exanthiax.ecocrafting.EcoCraftingPlugin
-import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
+import com.exanthiax.ecocrafting.crafting.service.CraftingChecks
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
+import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
 import com.exanthiax.ecocrafting.recipe.model.RecipeIngredient
 import com.exanthiax.ecocrafting.recipe.model.RecipeSource
 import com.exanthiax.ecocrafting.recipe.model.ResolvedRecipe
 import com.exanthiax.ecocrafting.recipe.service.RecipeResolverService
 import com.exanthiax.ecocrafting.recipe.service.RecipeService
-import com.exanthiax.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.player.giveOrDrop
+import wiki.ecohub.modules.recipe.workstation.WorkstationRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
 class QuickCraftService(
-    private val plugin: EcoCraftingPlugin,
+    private val checks: CraftingChecks,
     private val recipeService: RecipeService,
     private val resolverService: RecipeResolverService,
-    private val unlockService: RecipeUnlockService,
     private val limitService: CraftLimitService,
     private val player: Player,
     private val recipe: ResolvedRecipe
@@ -39,58 +38,79 @@ class QuickCraftService(
     fun getMissingMaterials(): List<Pair<ItemStack, Int>> {
         return getMaterialCounts()
             .filter { it.has < it.needs }
-            .map { it.item.clone().apply { amount = 1 } to (it.needs - it.has) }
+            .map { it.item.clone().apply { amount = 1 } to it.needs - it.has }
     }
 
+    /**
+     * meta-gated recipes reuse the real crafting path's lock/condition/price check
+     * (and its player-facing messages) so quick-craft can't bypass them.
+     */
     fun craft(): CraftAttempt {
-        if (!resolverService.canCraft(player, recipe)) {
-            return CraftAttempt(false, CraftFailure.NoPermission)
-        }
-
         val meta = if (recipe.source == RecipeSource.CUSTOM && recipe.key != null) {
             recipeService.getMeta(recipe.key)
-        } else null
-        val workstationRecipe = meta?.let { recipe.key?.let(WorkstationRecipes::getByKey) }
+        } else {
+            null
+        }
+        val workstationRecipe = recipe.key?.takeIf { meta != null }?.let(WorkstationRecipes::getByKey)
+        val failure = when {
+            !resolverService.canCraft(player, recipe) -> {
+                CraftFailure.NoPermission
+            }
 
-        // meta-gated recipes reuse the real crafting path's lock/condition/price check
-        // (and its player-facing messages) so quick-craft can't bypass them.
-        if (meta != null && workstationRecipe != null) {
-            if (!checkCraftingConditions(plugin, unlockService, limitService, player, workstationRecipe, meta)) {
-                val failure = if (!meta.price.canAfford(player)) CraftFailure.CannotAfford else CraftFailure.None
-                return CraftAttempt(false, failure)
+            meta != null && workstationRecipe != null && !checks.allows(player, workstationRecipe, meta) -> {
+                if (meta.price.canAfford(player)) CraftFailure.None else CraftFailure.CannotAfford
+            }
+
+            else -> {
+                null
             }
         }
 
-        val plan = buildConsumptionPlan() ?: return CraftAttempt(false, CraftFailure.MissingMaterials)
+        return if (failure != null) CraftAttempt(false, failure) else craftFromInventory(meta, workstationRecipe)
+    }
+
+    private fun craftFromInventory(meta: EcoCraftingMeta?, workstationRecipe: WorkstationRecipe?): CraftAttempt {
+        val plan = buildConsumptionPlan()
         val output = recipe.output.clone()
-        val giveResultItem = meta?.giveResultItem ?: true
-        if (giveResultItem && !canFitAfterPlan(plan, output)) {
-            return CraftAttempt(false, CraftFailure.NoSpace)
+        val giveResultItem = meta?.giveResultItem != false
+        val failure = when {
+            plan == null -> CraftFailure.MissingMaterials
+            giveResultItem && !canFitAfterPlan(plan, output) -> CraftFailure.NoSpace
+            else -> null
         }
 
-        for ((slot, amount) in plan) {
-            val current = player.inventory.getItem(slot) ?: continue
-            val remaining = current.amount - amount
-            if (remaining <= 0) {
-                player.inventory.setItem(slot, null)
-            } else {
-                current.amount = remaining
-                player.inventory.setItem(slot, current)
+        if (plan != null && failure == null) {
+            consumePlan(plan)
+            meta?.run { price.pay(player, 1.0) }
+
+            if (giveResultItem) {
+                player.giveOrDrop(output)
+            }
+
+            if (meta != null && workstationRecipe != null) {
+                limitService.record(player, workstationRecipe.key, meta, 1)
+                meta.fireCraftEffects(player, workstationRecipe, output, 1)
             }
         }
 
-        meta?.price?.pay(player, 1.0)
+        return CraftAttempt(failure == null, failure ?: CraftFailure.None)
+    }
 
-        if (giveResultItem) {
-            player.giveOrDrop(output)
+    private fun consumePlan(plan: Map<Int, Int>) {
+        for ((slot, amount) in plan) {
+            val current = player.inventory.getItem(slot)
+
+            if (current != null) {
+                val remaining = current.amount - amount
+
+                if (remaining <= 0) {
+                    player.inventory.setItem(slot, null)
+                } else {
+                    current.amount = remaining
+                    player.inventory.setItem(slot, current)
+                }
+            }
         }
-
-        if (meta != null && workstationRecipe != null) {
-            limitService.record(player, workstationRecipe.key, meta, 1)
-            fireCraftEffects(player, workstationRecipe, meta, output, 1)
-        }
-
-        return CraftAttempt(true)
     }
 
     private fun countMatching(ingredient: RecipeIngredient): Int {
@@ -112,18 +132,19 @@ class QuickCraftService(
         val contents = player.inventory.storageContents
 
         for (slot in contents.indices) {
-            val stack = contents[slot] ?: continue
-            var available = stack.amount
+            val stack = contents[slot]
+            var available = stack?.amount ?: 0
             val iterator = remaining.listIterator()
-            while (iterator.hasNext() && available > 0) {
+
+            while (stack != null && iterator.hasNext() && available > 0) {
                 val ingredient = iterator.next()
+
                 if (ingredient.matches(stack)) {
                     consumption[slot] = (consumption[slot] ?: 0) + 1
                     available--
                     iterator.remove()
                 }
             }
-            if (remaining.isEmpty()) break
         }
 
         return if (remaining.isEmpty()) consumption else null
@@ -133,26 +154,27 @@ class QuickCraftService(
         val clone = player.inventory.storageContents.map { it?.clone() }.toTypedArray()
 
         for ((slot, amount) in plan) {
-            val stack = clone.getOrNull(slot) ?: continue
-            val remaining = stack.amount - amount
-            clone[slot] = if (remaining <= 0) null else stack.apply { this.amount = remaining }
+            val stack = clone.getOrNull(slot)
+
+            if (stack != null) {
+                val remaining = stack.amount - amount
+                clone[slot] = if (remaining <= 0) null else stack.apply { this.amount = remaining }
+            }
         }
 
         val fake = output.clone()
         var remaining = fake.amount
+        var slot = 0
 
-        for (slot in clone.indices) {
-            val stack = clone[slot]
+        while (remaining > 0 && slot < clone.size) {
+            val stack = clone[slot++]
+
             if (stack == null || stack.type.isAir) {
                 remaining = 0
-                break
-            }
-            if (stack.isSimilar(fake) && stack.amount < stack.maxStackSize) {
-                val canAdd = stack.maxStackSize - stack.amount
-                val add = minOf(canAdd, remaining)
+            } else if (stack.isSimilar(fake) && stack.amount < stack.maxStackSize) {
+                val add = minOf(a = stack.maxStackSize - stack.amount, b = remaining)
                 stack.amount += add
                 remaining -= add
-                if (remaining <= 0) break
             }
         }
 
@@ -179,11 +201,11 @@ data class CraftAttempt(
     val failure: CraftFailure = CraftFailure.None
 )
 
-sealed class CraftFailure {
-    object None : CraftFailure()
-    object NoPermission : CraftFailure()
-    object MissingMaterials : CraftFailure()
-    object NoSpace : CraftFailure()
-    object CannotAfford : CraftFailure()
-    data class Custom(val text: String) : CraftFailure()
+sealed interface CraftFailure {
+    data object None : CraftFailure
+    data object NoPermission : CraftFailure
+    data object MissingMaterials : CraftFailure
+    data object NoSpace : CraftFailure
+    data object CannotAfford : CraftFailure
+    data class Custom(val text: String) : CraftFailure
 }

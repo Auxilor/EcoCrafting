@@ -22,8 +22,8 @@ class ConditionHasCraftsRemaining(
 
     override val arguments = arguments {
         require(
-            "recipe",
-            "You must specify the recipe!",
+            name = "recipe",
+            message = "You must specify the recipe!",
             description = "The ID of the custom recipe to check.",
             type = ArgType.STRING,
             example = "epic_sword"
@@ -43,9 +43,14 @@ class ConditionHasCraftsRemaining(
         holder: ProvidedHolder,
         compileData: NoCompileData
     ): Boolean {
-        val player = dispatcher.get<Player>() ?: return false
-        val key = recipeService.keyOrWarn(config.getString("recipe")) ?: return false
-        val meta = recipeService.getMeta(key) ?: return false
-        return limitService.craftsAllowed(player, key, meta) >= (config.getIntOrNull("amount") ?: 1)
+        val player = dispatcher.get<Player>()
+        val key = player?.let { recipeService.keyOrWarn(config.getString("recipe")) }
+        val meta = key?.let { recipeService.getMeta(it) }
+        val required = config.getIntOrNull("amount") ?: 1
+
+        return player != null &&
+            key != null &&
+            meta != null &&
+            limitService.craftsAllowed(player, key, meta) >= required
     }
 }

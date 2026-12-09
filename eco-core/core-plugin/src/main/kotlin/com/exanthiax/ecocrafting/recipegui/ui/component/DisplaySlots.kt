@@ -7,6 +7,7 @@ import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.modules.menus.getConfigItem
+import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.slot.Slot
 import wiki.ecohub.modules.menus.slot.SlotProvider
 
@@ -17,8 +18,45 @@ import wiki.ecohub.modules.menus.slot.SlotProvider
 internal fun isSameItemAs(clicked: ItemStack, viewing: ItemStack): Boolean {
     val clickedCustom = Items.getCustomItem(clicked)
     val viewingCustom = Items.getCustomItem(viewing)
-    if (clickedCustom != null || viewingCustom != null) return clickedCustom?.getKey() == viewingCustom?.getKey()
-    return clicked.isSimilar(viewing)
+    val isCustom = clickedCustom != null || viewingCustom != null
+
+    return if (isCustom) clickedCustom?.getKey() == viewingCustom?.getKey() else clicked.isSimilar(viewing)
+}
+
+private const val MILLIS_PER_SECOND = 1000
+
+private fun RecipeGUIContext.ingredientDisplay(
+    item: ItemStack,
+    isIngredient: Boolean,
+    lockedLore: List<String>
+): ItemStack {
+    val builder = ItemStackBuilder(item.clone())
+
+    if (isIngredient) {
+        builder.addLoreLines(config.getFormattedStrings("buttons.recipe-parts-lore"))
+    }
+
+    if (lockedLore.isNotEmpty()) {
+        builder.addLoreLines(lockedLore)
+    }
+
+    return builder.withGlobalFlags().build()
+}
+
+private fun RecipeGUIContext.openIngredientRecipe(
+    player: Player,
+    clicked: ItemStack,
+    menu: Menu,
+    cancelRefresh: () -> Unit
+) {
+    val canOpen = !isSameItemAs(clicked, stack) &&
+        services.resolverService.resolve(clicked) != null &&
+        services.resolverService.canCraft(player, clicked)
+
+    if (canOpen) {
+        cancelRefresh()
+        RecipeGUI(services, clicked).open(player, menu)
+    }
 }
 
 fun RecipeGUIContext.buildIngredientSlot(
@@ -27,38 +65,27 @@ fun RecipeGUIContext.buildIngredientSlot(
     lockedLore: List<String> = emptyList(),
     cancelRefresh: () -> Unit = {}
 ): Slot = with(this) {
-    fun buildDisplay(item: ItemStack): ItemStack =
-        ItemStackBuilder(item.clone())
-            .apply {
-                if (isIngredient) addLoreLines(config.getFormattedStrings("buttons.recipe-parts-lore"))
-                if (lockedLore.isNotEmpty()) addLoreLines(lockedLore)
-            }
-            .withGlobalFlags()
-            .build()
-
     val clickItem = items.first()
 
     val slotBuilder = if (items.size <= 1) {
-        Slot.builder(buildDisplay(items.first()))
+        Slot.builder(ingredientDisplay(items.first(), isIngredient, lockedLore))
     } else {
         Slot.builder(SlotProvider { _, _ ->
-            val index = (System.currentTimeMillis() / 1000 % items.size).toInt()
-            buildDisplay(items[index])
+            val index = (System.currentTimeMillis() / MILLIS_PER_SECOND % items.size).toInt()
+            ingredientDisplay(items[index], isIngredient, lockedLore)
         })
     }
 
     slotBuilder.onLeftClick { event, _, menu ->
+        val player = event.whoClicked as Player
+
         if (isIngredient) {
-            val clicked = clickItem.clone().apply { amount = 1 }
-            if (!isSameItemAs(clicked, stack)) {
-                val clickedRecipe = services.resolverService.resolve(clicked)
-                if (clickedRecipe != null && services.resolverService.canCraft(event.whoClicked as Player, clicked)) {
-                    cancelRefresh()
-                    RecipeGUI(services, clicked).open(event.whoClicked as Player, menu)
-                }
-            }
+            val clicked = clickItem.clone()
+            clicked.amount = 1
+            openIngredientRecipe(player, clicked, menu, cancelRefresh)
         }
-        sound("slot-click")?.playTo(event.whoClicked as Player)
+
+        sound("slot-click")?.playTo(player)
     }.build()
 }
 
@@ -90,9 +117,11 @@ fun RecipeGUIContext.buildVariantSlot(direction: Int): Slot = with(this) {
             .withGlobalFlags()
             .build()
     )
-    if (active) slotBuilder.onLeftClick { event, _ ->
-        RecipeGUI(services, stack, effectiveAlternatives, newIndex).open(event.whoClicked as Player, parent)
-        sound(soundKey)?.playTo(event.whoClicked as Player)
+    if (active) {
+        slotBuilder.onLeftClick { event, _ ->
+            RecipeGUI(services, stack, effectiveAlternatives, newIndex).open(event.whoClicked as Player, parent)
+            sound(soundKey)?.playTo(event.whoClicked as Player)
+        }
     }
     slotBuilder.build()
 }

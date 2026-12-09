@@ -31,7 +31,7 @@ class EcoCraftingMetaLimitTest {
     }
 
     @Test
-    fun `any non-negative limit counts as a limit, including zero`() {
+    fun `non-negative is a limit`() {
         assertTrue(meta(playerCraftLimit = 0).hasCraftLimit)
         assertTrue(meta(globalCraftLimit = 100).hasCraftLimit)
     }

@@ -33,8 +33,8 @@ class RecipeCreatorChatListener(
 
     @EventHandler
     fun onQuit(event: PlayerQuitEvent) {
-        recipeCreatorGUI.awaitingInput.remove(event.player.uniqueId)
-        recipeCreatorGUI.pendingConfirm.remove(event.player.uniqueId)
+        recipeCreatorGUI.awaitingInput -= event.player.uniqueId
+        recipeCreatorGUI.pendingConfirm -= event.player.uniqueId
     }
 
     /** The chat listener for this platform, feeding answers to [handleInput]. */

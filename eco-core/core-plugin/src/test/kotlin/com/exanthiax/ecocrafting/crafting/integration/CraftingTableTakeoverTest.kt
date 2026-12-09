@@ -29,23 +29,23 @@ class CraftingTableTakeoverTest {
     )
 
     @Test
-    fun `plain recipe on the native path is left to vanilla`() {
+    fun `plain recipe left to vanilla`() {
         assertFalse(takesOverCraft(needsTakeover = false, meta = meta()))
     }
 
     @Test
-    fun `limited recipe always takes over so vanilla craft-all cannot overshoot`() {
+    fun `limited recipe takes over`() {
         assertTrue(takesOverCraft(needsTakeover = false, meta = meta(playerCraftLimit = 3)))
     }
 
     @Test
-    fun `existing takeover reasons still apply`() {
+    fun `other takeover reasons apply`() {
         assertTrue(takesOverCraft(needsTakeover = true, meta = meta()))
         assertTrue(takesOverCraft(needsTakeover = false, meta = meta(supportCrafter = true)))
     }
 
     @Test
-    fun `no-result recipes never take over`() {
+    fun `no-result never takes over`() {
         assertFalse(takesOverCraft(needsTakeover = true, meta = meta(giveResultItem = false, playerCraftLimit = 3)))
     }
 }

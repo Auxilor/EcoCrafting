@@ -16,39 +16,43 @@ class RecipeCapEnforcerTest {
     }
 
     @Test
-    fun `crafting_table cap is 10, every other type is 5`() {
+    fun `crafting table cap is 10`() {
         assertEquals(10, enforcer.capFor("crafting_table"))
         assertEquals(5, enforcer.capFor("furnace"))
         assertEquals(5, enforcer.capFor("anvil"))
     }
 
     @Test
-    fun `paid version never enforces a cap`() {
+    fun `paid version has no cap`() {
         repeat(20) { i -> assertTrue(enforcer.tryRegister(freeVersion = false, type = "furnace", id = "r$i")) }
     }
 
     @Test
-    fun `free version rejects registration once a type's cap is reached`() {
+    fun `free version enforces cap`() {
         repeat(5) { i -> assertTrue(enforcer.tryRegister(freeVersion = true, type = "furnace", id = "furnace-$i")) }
         assertFalse(enforcer.tryRegister(freeVersion = true, type = "furnace", id = "furnace-overflow"))
     }
 
+    /**
+     * furnace is full, but crafting_table (cap 10) is a separate bucket and still has room.
+     */
     @Test
-    fun `caps are tracked independently per recipe type`() {
+    fun `caps tracked per type`() {
         repeat(5) { i -> enforcer.tryRegister(freeVersion = true, type = "furnace", id = "furnace-$i") }
-        // furnace is full, but crafting_table (cap 10) is a separate bucket and still has room.
         assertTrue(enforcer.tryRegister(freeVersion = true, type = "crafting_table", id = "ct-1"))
     }
 
+    /**
+     * Same ids re-submitted (e.g. on /ecocrafting reload) must not push the type over its cap.
+     */
     @Test
-    fun `re-registering an already-counted id on reload does not consume another slot`() {
+    fun `reload keeps counted ids`() {
         repeat(5) { i -> enforcer.tryRegister(freeVersion = true, type = "furnace", id = "furnace-$i") }
-        // Same ids re-submitted (e.g. on /ecocrafting reload) must not push the type over its cap.
         assertTrue(enforcer.tryRegister(freeVersion = true, type = "furnace", id = "furnace-0"))
     }
 
     @Test
-    fun `clear resets all per-type counters`() {
+    fun `clear resets counters`() {
         repeat(5) { i -> enforcer.tryRegister(freeVersion = true, type = "furnace", id = "furnace-$i") }
         enforcer.clear()
         assertTrue(enforcer.tryRegister(freeVersion = true, type = "furnace", id = "furnace-new"))

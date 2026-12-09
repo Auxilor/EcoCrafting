@@ -8,19 +8,25 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.player.giveOrDrop
 
 internal fun maxCraftsFromGrid(matrix: Array<out ItemStack?>): Int {
-    val present = matrix.filter { it != null && !it.type.isAir }
-    if (present.isEmpty()) return Int.MAX_VALUE
-    return present.minOf { it!!.amount }
+    return matrix.filterNotNull()
+        .filter { !it.type.isAir }
+        .minOfOrNull { it.amount }
+        ?: Int.MAX_VALUE
 }
 
 internal fun maxCraftsFromInput(inputStack: ItemStack?, requiredAmount: Int): Int =
     (inputStack?.amount ?: 0) / requiredAmount.coerceAtLeast(1)
 
 internal fun consume(inventory: Inventory, slot: Int, amount: Int = 1) {
-    val stack = inventory.getItem(slot) ?: return
-    val remaining = stack.amount - amount
-    if (remaining <= 0) inventory.setItem(slot, null)
-    else { stack.amount = remaining; inventory.setItem(slot, stack) }
+    val stack = inventory.getItem(slot)
+    val remaining = (stack?.amount ?: 0) - amount
+
+    if (stack != null && remaining <= 0) {
+        inventory.setItem(slot, null)
+    } else if (stack != null) {
+        stack.amount = remaining
+        inventory.setItem(slot, stack)
+    }
 }
 
 internal fun calculateCraftAmount(plugin: EcoCraftingPlugin, event: CraftItemEvent, ingredientBasedAmount: Int): Int {
@@ -28,12 +34,16 @@ internal fun calculateCraftAmount(plugin: EcoCraftingPlugin, event: CraftItemEve
         val result = event.recipe.result
         val player = event.whoClicked as Player
         val spaceBased = spaceBasedAmount(player, result)
-        val amount = minOf(spaceBased, ingredientBasedAmount).coerceAtLeast(1)
+        val amount = minOf(a = spaceBased, b = ingredientBasedAmount).coerceAtLeast(1)
         if (ingredientBasedAmount < spaceBased) {
-            plugin.debug("[CraftAmount] capped by ingredients: space=$spaceBased ingredients=$ingredientBasedAmount -> $amount")
+            plugin.debug(
+                "[CraftAmount] capped by ingredients: space=$spaceBased ingredients=$ingredientBasedAmount -> $amount"
+            )
         }
         amount
-    } else 1
+    } else {
+        1
+    }
 }
 
 internal fun spaceBasedAmount(player: Player, result: ItemStack): Int {
@@ -47,22 +57,27 @@ internal fun spaceBasedAmount(player: Player, result: ItemStack): Int {
     return (freeSpace / result.amount.coerceAtLeast(1)).coerceAtLeast(1)
 }
 
-// UX difference from vanilla: grindstone/no-item results go straight to the inventory
-// (dropped at the player's feet if full) instead of onto the cursor, since GrindstoneInventory
-// has no consumption-amount API to fix shift-click over-consumption otherwise. Anvil prefers
-// the cursor (matching vanilla) when it's free and the click wasn't a shift-click.
+/**
+ * UX difference from vanilla: grindstone/no-item results go straight to the inventory
+ * (dropped at the player's feet if full) instead of onto the cursor, since GrindstoneInventory
+ * has no consumption-amount API to fix shift-click over-consumption otherwise. Anvil prefers
+ * the cursor (matching vanilla) when it's free and the click wasn't a shift-click.
+ */
 internal fun giveOrDropItem(player: Player, item: ItemStack, preferCursor: Boolean = false) {
-    if (preferCursor) {
-        val cursor = player.itemOnCursor
-        if (cursor.type.isAir) {
+    val cursor = player.itemOnCursor
+
+    when {
+        preferCursor && cursor.type.isAir -> {
             player.setItemOnCursor(item)
-            return
         }
-        if (cursor.isSimilar(item) && cursor.amount + item.amount <= cursor.maxStackSize) {
+
+        preferCursor && cursor.isSimilar(item) && cursor.amount + item.amount <= cursor.maxStackSize -> {
             cursor.amount += item.amount
             player.setItemOnCursor(cursor)
-            return
+        }
+
+        else -> {
+            player.giveOrDrop(item)
         }
     }
-    player.giveOrDrop(item)
 }

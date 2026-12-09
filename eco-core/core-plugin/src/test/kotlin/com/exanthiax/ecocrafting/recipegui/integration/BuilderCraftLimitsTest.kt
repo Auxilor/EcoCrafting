@@ -9,21 +9,24 @@ import org.junit.jupiter.api.Test
 class BuilderCraftLimitsTest {
 
     @Test
-    fun `no craft-limits block is written when both limits are unlimited`() {
+    fun `unlimited writes no block`() {
         assertEquals(emptyList<String>(), craftLimitLines(UNLIMITED, UNLIMITED, ""))
     }
 
     @Test
-    fun `only the limits that are set are written, at the given indent`() {
-        assertEquals(listOf("craft-limits:", "  player: 5"), craftLimitLines(5, UNLIMITED, ""))
+    fun `only set limits written`() {
+        assertEquals(
+            listOf("craft-limits:", "  player: 5"),
+            craftLimitLines(playerCraftLimit = 5, globalCraftLimit = UNLIMITED, indent = "")
+        )
         assertEquals(
             listOf("    craft-limits:", "      player: 0", "      global: 100"),
-            craftLimitLines(0, 100, "    ")
+            craftLimitLines(playerCraftLimit = 0, globalCraftLimit = 100, indent = "    ")
         )
     }
 
     @Test
-    fun `limits are read back from a section, defaulting to unlimited`() {
+    fun `limits read back`() {
         val yaml = YamlConfiguration().apply { loadFromString("craft-limits:\n  player: 3\n") }
         assertEquals(3 to UNLIMITED, readCraftLimits(yaml))
         assertEquals(UNLIMITED to UNLIMITED, readCraftLimits(YamlConfiguration()))
@@ -31,12 +34,15 @@ class BuilderCraftLimitsTest {
     }
 
     @Test
-    fun `negative stored limits read back as unlimited`() {
-        assertEquals(UNLIMITED to 7, readCraftLimits(YamlConfiguration().apply { loadFromString("craft-limits:\n  player: -4\n  global: 7\n") }))
+    fun `negative limits unlimited`() {
+        assertEquals(
+            UNLIMITED to 7,
+            readCraftLimits(YamlConfiguration().apply { loadFromString("craft-limits:\n  player: -4\n  global: 7\n") })
+        )
     }
 
     @Test
-    fun `chat input accepts a count or an unlimited keyword`() {
+    fun `chat input accepts limits`() {
         assertEquals(12, parseLimitInput(" 12 "))
         assertEquals(0, parseLimitInput("0"))
         assertEquals(UNLIMITED, parseLimitInput("-1"))

@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 class CommandResetLimitsTest {
 
     @Test
-    fun `the ecocrafting namespace is stripped from a recipe argument`() {
+    fun `namespace is stripped`() {
         assertEquals("foo", recipeIdArgument("ecocrafting:foo"))
         assertEquals("foo", recipeIdArgument("foo"))
         assertEquals("other:foo", recipeIdArgument("other:foo"))

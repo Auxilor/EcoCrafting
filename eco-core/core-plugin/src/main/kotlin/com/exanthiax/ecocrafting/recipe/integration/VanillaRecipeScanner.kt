@@ -1,15 +1,15 @@
 package com.exanthiax.ecocrafting.recipe.integration
 
 import com.exanthiax.ecocrafting.category.model.RecipeCategory
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.Bukkit
-import org.bukkit.ChatColor
 import org.bukkit.Keyed
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
-import org.bukkit.inventory.meta.ItemMeta
-import wiki.ecohub.core.plugin.startup.Prerequisite
 
+/**
+ * In `collectVanillaOutputs`: recipeIterator may omit furnace/stonecutter/smoker in some Paper builds;
+ * supplement by checking getRecipesFor every item material
+ */
 class VanillaRecipeScanner {
 
     // Vanilla recipes never change at runtime - collect once and reuse across reloads.
@@ -36,42 +36,26 @@ class VanillaRecipeScanner {
         val iter = Bukkit.recipeIterator()
         while (iter.hasNext()) {
             val recipe = iter.next()
-            val keyed = recipe as? Keyed ?: continue
-            if (keyed.key.namespace != "minecraft") continue
-            val output = recipe.result
-            if (output.type == Material.AIR) continue
-            if (seen.add(output.type)) results.add(ItemStack(output.type))
+            val outputType = recipe.result.type
+            val isVanilla = (recipe as? Keyed)?.run { key.namespace } == "minecraft"
+
+            if (isVanilla && outputType != Material.AIR && seen.add(outputType)) {
+                results.add(ItemStack(outputType))
+            }
         }
 
-        // recipeIterator may omit furnace/stonecutter/smoker in some Paper builds;
-        // supplement by checking getRecipesFor every item material
-        for (material in Material.values()) {
-            if (material.isAir || !material.isItem || material in seen) continue
+        val unseen = Material.entries.filter { it.isItem && !it.isAir && it !in seen }
+
+        for (material in unseen) {
             val hasVanilla = Bukkit.getRecipesFor(ItemStack(material)).any { recipe ->
-                (recipe as? Keyed)?.key?.namespace == "minecraft"
+                (recipe as? Keyed)?.run { key.namespace } == "minecraft"
             }
-            if (hasVanilla && seen.add(material)) results.add(ItemStack(material))
+
+            if (hasVanilla && seen.add(material)) {
+                results.add(ItemStack(material))
+            }
         }
 
         return results
     }
-
-    internal fun displayNameFor(item: ItemStack): String {
-        return item.itemMeta
-            ?.takeIf { it.hasDisplayName() }
-            ?.let(::plainDisplayName)
-            ?: formatMaterialName(item.type)
-    }
-
-    private fun plainDisplayName(meta: ItemMeta): String? =
-        if (Prerequisite.HAS_PAPER.isMet) {
-            meta.displayName()?.let { PlainTextComponentSerializer.plainText().serialize(it) }
-        } else {
-            ChatColor.stripColor(meta.displayName)
-        }
-
-    internal fun formatMaterialName(material: Material): String = formatName(material.name)
-
-    internal fun formatName(name: String): String =
-        name.lowercase().split("_").joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
 }

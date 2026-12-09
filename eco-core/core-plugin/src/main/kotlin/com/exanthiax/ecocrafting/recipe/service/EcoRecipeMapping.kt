@@ -33,7 +33,7 @@ internal fun getEcoRecipes(plugin: EcoCraftingPlugin): Collection<CraftingRecipe
         val recipes = getRecipesBiMap()
         synchronized(recipes) { recipes.values.toList() }
     } catch (e: Exception) {
-        plugin.logger.warning("Could not read eco recipe registry: ${e.message}")
+        plugin.logger.warning("Could not read eco recipe registry: ${e.message ?: e}")
         emptyList()
     }
 }

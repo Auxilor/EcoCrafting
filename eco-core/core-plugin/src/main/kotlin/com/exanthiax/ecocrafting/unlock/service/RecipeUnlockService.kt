@@ -51,29 +51,39 @@ class RecipeUnlockService(
     }
 
     fun checkAutoUnlock(player: Player, key: NamespacedKey, meta: EcoCraftingMeta): Boolean {
-        if (!meta.lockedByDefault || meta.unlockConditions.isEmpty()) return false
-        if (isManuallyLocked(player, key) || !isLocked(player, key, meta)) return false
-        if (!meta.unlockConditions.areMet(player.toDispatcher(), EmptyProvidedHolder)) return false
-        if (!events.dispatch(PlayerRecipeUnlockEvent(player, key))) return false
-        store.unlock(player, key)
-        TriggerRecipeUnlocked.dispatch(player.toDispatcher(), TriggerData(player = player, text = key.toString()))
-        return true
+        val canAutoUnlock = meta.lockedByDefault &&
+            meta.unlockConditions.isNotEmpty() &&
+            !isManuallyLocked(player, key) &&
+            isLocked(player, key, meta)
+        val unlocked = canAutoUnlock &&
+            meta.unlockConditions.areMet(player.toDispatcher(), EmptyProvidedHolder) &&
+            events.dispatch(PlayerRecipeUnlockEvent(player, key))
+
+        if (unlocked) {
+            store.unlock(player, key)
+            TriggerRecipeUnlocked.dispatch(player.toDispatcher(), TriggerData(player = player, text = key.toString()))
+        }
+
+        return unlocked
     }
 
     fun checkAutoUnlocks(player: Player) {
         for (key in recipeService.autoUnlockKeys()) {
-            checkAutoUnlock(player, key, recipeService.getMeta(key) ?: continue)
+            recipeService.getMeta(key)?.let { meta -> checkAutoUnlock(player, key, meta) }
         }
     }
 
     // Public-API variants: unlike the internal overloads above, these look up recipe
     // metadata themselves so external consumers don't need an EcoCraftingMeta reference.
     override fun isUnlocked(player: OfflinePlayer, recipeKey: NamespacedKey): Boolean {
-        recipeService.groupOutputs(recipeKey)?.let { outputKeys ->
-            return outputKeys.all { isUnlocked(player, it) }
+        val outputKeys = recipeService.groupOutputs(recipeKey)
+        val meta = recipeService.getMeta(recipeKey)
+
+        return when {
+            outputKeys != null -> outputKeys.all { isUnlocked(player, it) }
+            meta == null -> true
+            else -> isUnlocked(player, recipeKey, meta)
         }
-        val meta = recipeService.getMeta(recipeKey) ?: return true
-        return isUnlocked(player, recipeKey, meta)
     }
 
     override fun isLocked(player: OfflinePlayer, recipeKey: NamespacedKey): Boolean =

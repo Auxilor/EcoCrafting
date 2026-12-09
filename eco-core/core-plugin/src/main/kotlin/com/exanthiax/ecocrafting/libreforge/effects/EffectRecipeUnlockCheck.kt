@@ -14,7 +14,8 @@ import wiki.ecohub.rules.holder.get
 class EffectRecipeUnlockCheck(
     private val unlockService: RecipeUnlockService
 ) : Effect<NoCompileData>("recipe_unlock_check") {
-    override val description = "Internal to EcoCrafting. Unlocks a recipe when its unlock-conditions are met. Not for use in configs."
+    override val description =
+        "Internal to EcoCrafting. Unlocks a recipe when its unlock-conditions are met. Not for use in configs."
 
     override val categories = setOf("crafting")
 

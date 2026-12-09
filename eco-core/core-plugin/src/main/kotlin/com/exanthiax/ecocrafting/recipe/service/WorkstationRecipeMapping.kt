@@ -8,6 +8,7 @@ import com.exanthiax.ecocrafting.recipe.model.RecipeSource
 import com.exanthiax.ecocrafting.recipe.model.ResolvedRecipe
 import com.exanthiax.ecocrafting.recipe.model.asDisplayAlternatives
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.item.lookup.TestableItem
 import wiki.ecohub.modules.recipe.workstation.AnvilRecipe
 import wiki.ecohub.modules.recipe.workstation.BrewingRecipe
 import wiki.ecohub.modules.recipe.workstation.CrafterRecipe
@@ -18,115 +19,69 @@ import wiki.ecohub.modules.recipe.workstation.StonecuttingRecipe
 import wiki.ecohub.modules.recipe.workstation.VillagerRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipe
 
-// Maps every EcoCrafting-registered WorkstationRecipe subtype into the normalized
-// 3x3-grid ResolvedRecipe shape the GUIs render.
-internal fun WorkstationRecipe.toResolvedRecipe(air: ItemStack, meta: EcoCraftingMeta?): ResolvedRecipe {
-    fun emptyIngredient() = RecipeIngredient.empty(air)
-    fun displayOrAir(display: ItemStack?) = display?.clone() ?: air.clone()
+private fun ecoPart(testable: TestableItem, display: ItemStack): RecipeIngredient = RecipeIngredient(
+    displayItem = display.clone(),
+    matcher = IngredientMatcher.EcoPart(testable),
+    displayAlternatives = testable.allDisplayItems().asDisplayAlternatives()
+)
 
-    val ingredients: List<RecipeIngredient> = when (this) {
-        is CrafterRecipe -> {
-            val displays = partDisplays
-            parts.mapIndexed { index, testable ->
-                if (testable == null) emptyIngredient()
-                else {
-                    val alternatives = testable.allDisplayItems()
-                    RecipeIngredient(
-                        displayItem = displays.getOrNull(index)?.clone() ?: air.clone(),
-                        matcher = IngredientMatcher.EcoPart(testable),
-                        displayAlternatives = alternatives.asDisplayAlternatives()
-                    )
-                }
-            }
-        }
-        is SmeltingRecipe -> {
-            val alternatives = input.allDisplayItems()
-            listOf(RecipeIngredient(
-                displayItem = displayOrAir(inputDisplay),
-                matcher = IngredientMatcher.EcoPart(input),
-                displayAlternatives = alternatives.asDisplayAlternatives()
-            )) + List(8) { emptyIngredient() }
-        }
-        is SmithingRecipe -> {
-            val templateAlternatives = template.allDisplayItems()
-            val baseAlternatives = base.allDisplayItems()
-            val additionAlternatives = addition.allDisplayItems()
-            listOf(
-                RecipeIngredient(displayOrAir(templateDisplay), IngredientMatcher.EcoPart(template),
-                    displayAlternatives = templateAlternatives.asDisplayAlternatives()),
-                RecipeIngredient(displayOrAir(baseDisplay), IngredientMatcher.EcoPart(base),
-                    displayAlternatives = baseAlternatives.asDisplayAlternatives()),
-                RecipeIngredient(displayOrAir(additionDisplay), IngredientMatcher.EcoPart(addition),
-                    displayAlternatives = additionAlternatives.asDisplayAlternatives())
-            ) + List(6) { emptyIngredient() }
-        }
-        is StonecuttingRecipe -> {
-            val alternatives = input.allDisplayItems()
-            listOf(RecipeIngredient(
-                displayItem = displayOrAir(inputDisplay),
-                matcher = IngredientMatcher.EcoPart(input),
-                displayAlternatives = alternatives.asDisplayAlternatives()
-            )) + List(8) { emptyIngredient() }
-        }
-        is BrewingRecipe -> {
-            val baseAlternatives = base.allDisplayItems()
-            val ingredientAlternatives = ingredient.allDisplayItems()
-            listOf(
-                RecipeIngredient(base.getItem().clone(), IngredientMatcher.EcoPart(base),
-                    displayAlternatives = baseAlternatives.asDisplayAlternatives()),
-                RecipeIngredient(ingredient.getItem().clone(), IngredientMatcher.EcoPart(ingredient),
-                    displayAlternatives = ingredientAlternatives.asDisplayAlternatives())
-            ) + List(7) { emptyIngredient() }
-        }
-        is GrindstoneRecipe -> {
-            val secondItem = item2
-            val item1Alternatives = item1.allDisplayItems()
-            listOfNotNull(
-                RecipeIngredient(item1Display?.clone() ?: item1.getItem().clone(), IngredientMatcher.EcoPart(item1),
-                    displayAlternatives = item1Alternatives.asDisplayAlternatives()),
-                secondItem?.let { second ->
-                    RecipeIngredient(item2Display?.clone() ?: second.getItem().clone(), IngredientMatcher.EcoPart(second),
-                        displayAlternatives = second.allDisplayItems().asDisplayAlternatives())
-                }
-            ) + List(7) { emptyIngredient() }
-        }
-        is AnvilRecipe -> {
-            val materialItem = material
-            val baseAlternatives = base.allDisplayItems()
-            listOfNotNull(
-                RecipeIngredient(baseDisplay?.clone() ?: base.getItem().clone(), IngredientMatcher.EcoPart(base),
-                    displayAlternatives = baseAlternatives.asDisplayAlternatives()),
-                materialItem?.let { material ->
-                    RecipeIngredient(materialDisplay?.clone() ?: material.getItem().clone(), IngredientMatcher.EcoPart(material),
-                        displayAlternatives = material.allDisplayItems().asDisplayAlternatives())
-                }
-            ) + List(7) { emptyIngredient() }
-        }
-        is VillagerRecipe -> {
-            val secondInput = input2
-            val input1Alternatives = input1.allDisplayItems()
-            listOfNotNull(
-                RecipeIngredient(displayOrAir(input1Display), IngredientMatcher.EcoPart(input1),
-                    displayAlternatives = input1Alternatives.asDisplayAlternatives()),
-                if (secondInput != null) {
-                    val secondInputAlternatives = secondInput.allDisplayItems()
-                    RecipeIngredient(displayOrAir(input2Display), IngredientMatcher.EcoPart(secondInput),
-                        displayAlternatives = secondInputAlternatives.asDisplayAlternatives())
-                } else null
-            ) + List(7) { emptyIngredient() }
-        }
-        else -> List(9) { emptyIngredient() }
+private fun ecoPartOrAir(testable: TestableItem, display: ItemStack?, air: ItemStack): RecipeIngredient =
+    ecoPart(testable, display ?: air)
+
+private fun ecoPartOrItem(testable: TestableItem, display: ItemStack?): RecipeIngredient =
+    ecoPart(testable, display ?: testable.getItem())
+
+private fun WorkstationRecipe.ingredientsOf(air: ItemStack): List<RecipeIngredient> = when (this) {
+    is CrafterRecipe -> parts.mapIndexed { index, testable ->
+        testable?.let { ecoPartOrAir(it, partDisplays.getOrNull(index), air) } ?: RecipeIngredient.empty(air)
     }
 
-    return ResolvedRecipe(
+    is SmeltingRecipe -> listOf(ecoPartOrAir(input, inputDisplay, air))
+    is StonecuttingRecipe -> listOf(ecoPartOrAir(input, inputDisplay, air))
+
+    is SmithingRecipe -> listOf(
+        ecoPartOrAir(template, templateDisplay, air),
+        ecoPartOrAir(base, baseDisplay, air),
+        ecoPartOrAir(addition, additionDisplay, air)
+    )
+
+    else -> repairIngredientsOf(air)
+}
+
+private fun WorkstationRecipe.repairIngredientsOf(air: ItemStack): List<RecipeIngredient> = when (this) {
+    is BrewingRecipe -> listOf(ecoPartOrItem(base, null), ecoPartOrItem(ingredient, null))
+
+    is GrindstoneRecipe -> listOfNotNull(
+        ecoPartOrItem(item1, item1Display),
+        item2?.let { ecoPartOrItem(it, item2Display) }
+    )
+
+    is AnvilRecipe -> listOfNotNull(
+        ecoPartOrItem(base, baseDisplay),
+        material?.let { ecoPartOrItem(it, materialDisplay) }
+    )
+
+    is VillagerRecipe -> listOfNotNull(
+        ecoPartOrAir(input1, input1Display, air),
+        input2?.let { ecoPartOrAir(it, input2Display, air) }
+    )
+
+    else -> emptyList()
+}
+
+/**
+ * Maps every EcoCrafting-registered WorkstationRecipe subtype into the normalized
+ * 3x3-grid ResolvedRecipe shape the GUIs render.
+ */
+internal fun WorkstationRecipe.toResolvedRecipe(air: ItemStack, meta: EcoCraftingMeta?): ResolvedRecipe =
+    ResolvedRecipe(
         key = key,
         output = (output ?: air).clone(),
-        ingredients = ingredients.normalizeToNine(air),
+        ingredients = ingredientsOf(air).normalizeToNine(air),
         permission = permission,
         source = RecipeSource.CUSTOM,
         displayType = meta?.displayType ?: RecipeDisplayType.CRAFTING,
-        cookTime = (this as? SmeltingRecipe)?.cookTime?.takeIf { it > 0 },
-        brewTime = (this as? BrewingRecipe)?.brewTime?.takeIf { it > 0 },
-        villagerXp = (this as? VillagerRecipe)?.villagerXp?.takeIf { it > 0 }
+        cookTime = (this as? SmeltingRecipe)?.run { cookTime.takeIf { it > 0 } },
+        brewTime = (this as? BrewingRecipe)?.run { brewTime.takeIf { it > 0 } },
+        villagerXp = (this as? VillagerRecipe)?.run { villagerXp.takeIf { it > 0 } }
     )
-}

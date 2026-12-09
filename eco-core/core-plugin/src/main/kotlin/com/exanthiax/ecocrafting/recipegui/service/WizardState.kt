@@ -1,27 +1,35 @@
 package com.exanthiax.ecocrafting.recipegui.service
 
 import com.exanthiax.ecocrafting.limit.model.UNLIMITED
-import com.exanthiax.ecocrafting.recipe.model.IngredientMatcher
-import com.exanthiax.ecocrafting.api.recipe.RecipeDisplayType
-import com.exanthiax.ecocrafting.recipe.model.RecipeIngredient
-import com.exanthiax.ecocrafting.recipe.model.RecipeSource
-import com.exanthiax.ecocrafting.recipe.model.ResolvedRecipe
-import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 
-class WizardState(
+/**
+ * What the ingredient and output screens pass between each other before the options
+ * screen has a [WizardState] to edit.
+ *
+ * [state] is the options already chosen, carried back through the earlier screens so
+ * stepping back doesn't lose them.
+ */
+data class WizardDraft(
     val typeKey: String,
-    val parts: Map<Int, ItemStack>,
-    val output: ItemStack,
-    initialShapeless: Boolean,
-    initialSymmetry: Boolean,
-    initialSupportCrafter: Boolean,
-    val editingId: String?,
-    val editingPermission: String?
-) {
-    var shapeless: Boolean = initialShapeless
-    var symmetry: Boolean = initialSymmetry
-    var supportCrafter: Boolean = initialSupportCrafter
+    val parts: Map<Int, ItemStack> = emptyMap(),
+    val output: ItemStack? = null,
+    val shapeless: Boolean = false,
+    val symmetry: Boolean = false,
+    val supportCrafter: Boolean = false,
+    val editingId: String? = null,
+    val editingPermission: String? = null,
+    val state: WizardState? = null
+)
+
+class WizardState(draft: WizardDraft, val output: ItemStack) {
+    val typeKey: String = draft.typeKey
+    val parts: Map<Int, ItemStack> = draft.parts
+    val editingId: String? = draft.editingId
+    val editingPermission: String? = draft.editingPermission
+    var shapeless: Boolean = draft.shapeless
+    var symmetry: Boolean = draft.symmetry
+    var supportCrafter: Boolean = draft.supportCrafter
     var cookTime: Int? = null
     var experience: Double = 0.0
     var profession: String = ""
@@ -29,7 +37,7 @@ class WizardState(
     var chance: Double = 100.0
     var wanderingTrader: Boolean = false
     var villagerXp: Int = 0
-    var permission: String = editingPermission ?: ""
+    var permission: String = editingPermission.orEmpty()
     var category: String = ""
     var lockedByDefault: Boolean = false
     var showWhenLocked: Boolean = false
@@ -38,6 +46,39 @@ class WizardState(
     var giveResultItem: Boolean = true
     var playerCraftLimit: Int = UNLIMITED
     var globalCraftLimit: Int = UNLIMITED
+
+    /** This state's ingredients and output, for stepping back to the earlier screens. */
+    fun toDraft(): WizardDraft = WizardDraft(
+        typeKey = typeKey,
+        parts = parts,
+        output = output,
+        shapeless = shapeless,
+        symmetry = symmetry,
+        supportCrafter = supportCrafter,
+        editingId = editingId,
+        editingPermission = editingPermission,
+        state = this
+    )
+
+    /**
+     * Takes the options chosen in [other], once the output screen has rebuilt the state.
+     * The shape flags, craft limits and give-result-item are not carried over.
+     */
+    fun copyOptionsFrom(other: WizardState) {
+        cookTime = other.cookTime
+        experience = other.experience
+        profession = other.profession
+        minLevel = other.minLevel
+        chance = other.chance
+        wanderingTrader = other.wanderingTrader
+        villagerXp = other.villagerXp
+        permission = other.permission
+        category = other.category
+        lockedByDefault = other.lockedByDefault
+        showWhenLocked = other.showWhenLocked
+        repairCost = other.repairCost
+        brewTime = other.brewTime
+    }
 
     fun toPendingRecipe(id: String) = PendingRecipe(
         typeKey = typeKey,
@@ -91,44 +132,3 @@ data class PendingRecipe(
     val playerCraftLimit: Int = UNLIMITED,
     val globalCraftLimit: Int = UNLIMITED
 )
-
-internal fun PendingRecipe.toPreviewResolvedRecipe(): ResolvedRecipe {
-    fun ingredient(item: ItemStack?): RecipeIngredient =
-        if (item == null || item.type.isAir) RecipeIngredient.empty(ItemStack(Material.AIR))
-        else RecipeIngredient(item.clone(), IngredientMatcher.SimilarItem(item.clone()))
-
-    val ingredients: List<RecipeIngredient> = if (typeKey == "crafting_table" || typeKey == "crafter") {
-        (0..8).map { ingredient(parts[it]) }
-    } else {
-        val ordered = parts.entries.sortedBy { it.key }.map { ingredient(it.value) }
-        (ordered + List(9) { ingredient(null) }).take(9)
-    }
-
-    val displayType = when (typeKey) {
-        "crafting_table"  -> RecipeDisplayType.CRAFTING
-        "crafter"         -> RecipeDisplayType.CRAFTER
-        "furnace"         -> RecipeDisplayType.SMELTING
-        "blast_furnace"   -> RecipeDisplayType.BLAST_FURNACE
-        "smoker"          -> RecipeDisplayType.SMOKER
-        "campfire"        -> RecipeDisplayType.CAMPFIRE
-        "smithing_table"  -> RecipeDisplayType.SMITHING
-        "stonecutter"     -> RecipeDisplayType.STONECUTTER
-        "brewing_stand"   -> RecipeDisplayType.BREWING
-        "grindstone"      -> RecipeDisplayType.GRINDSTONE
-        "anvil"           -> RecipeDisplayType.ANVIL
-        "villager"        -> RecipeDisplayType.VILLAGER
-        else              -> RecipeDisplayType.CRAFTING
-    }
-
-    return ResolvedRecipe(
-        key = null,
-        output = output.clone(),
-        ingredients = ingredients,
-        permission = permission.takeIf { it.isNotBlank() },
-        source = RecipeSource.CUSTOM,
-        shapeless = shapeless,
-        displayType = displayType,
-        cookTime = cookTime,
-        villagerXp = villagerXp.takeIf { it > 0 }
-    )
-}

@@ -24,27 +24,40 @@ private fun ConfigurationSection.toPlainMap(): Map<String, Any?> = getKeys(false
  * with its comments, so editing a recipe never drops hand-written config such as `price`.
  */
 internal fun carriedOverYaml(existing: YamlConfiguration?): String {
-    if (existing == null) return ""
     val carried = YamlConfiguration()
-    existing.getKeys(false).filter { it !in BUILDER_MANAGED_KEYS }.forEach { key ->
-        carried.set(key, existing.get(key).let { if (it is ConfigurationSection) it.toPlainMap() else it })
-        carried.setComments(key, existing.getComments(key))
+
+    for (key in existing?.getKeys(false).orEmpty()) {
+        if (existing != null && key !in BUILDER_MANAGED_KEYS) {
+            val value = existing[key]
+            carried[key] = if (value is ConfigurationSection) value.toPlainMap() else value
+            carried.setComments(key, existing.getComments(key))
+        }
     }
-    return carried.saveToString()
+
+    return if (existing == null) "" else carried.saveToString()
 }
 
 internal fun builderDefaultLines(existing: YamlConfiguration?, includeLore: Boolean = true): List<String> =
     BUILDER_DEFAULT_KEYS
-        .filter { includeLore || it != "lore" }
-        .filter { existing?.contains(it) != true }
+        .filter { (includeLore || it != "lore") && existing?.contains(it) != true }
         .map { "$it: []" }
 
 internal fun stonecutterOutputsYaml(existing: YamlConfiguration?, item: String, giveResultItem: Boolean): String {
     val existingOutputs = existing?.getMapList("outputs").orEmpty()
     val existingFirst = existingOutputs.firstOrNull().orEmpty()
     val output = linkedMapOf<String, Any?>("item" to item)
-    if (!existingFirst.containsKey("lore")) output["lore"] = emptyList<String>()
+    if (!existingFirst.containsKey("lore")) {
+        output["lore"] = emptyList<String>()
+    }
+
     output["give-result-item"] = giveResultItem
-    existingFirst.forEach { (key, value) -> if (key.toString() !in BUILDER_OUTPUT_KEYS) output[key.toString()] = value }
+
+    for ((key, value) in existingFirst) {
+        val name = key?.toString()
+
+        if (name != null && name !in BUILDER_OUTPUT_KEYS) {
+            output[name] = value
+        }
+    }
     return YamlConfiguration().apply { set("outputs", listOf(output) + existingOutputs.drop(1)) }.saveToString()
 }

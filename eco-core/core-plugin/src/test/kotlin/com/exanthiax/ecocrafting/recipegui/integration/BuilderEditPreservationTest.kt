@@ -12,37 +12,37 @@ class BuilderEditPreservationTest {
 
     private val existing = yaml(
         """
-        enabled: true
-        type: crafting_table
-        output: diamond_sword
-        permission: old.node
-        lore:
-          - "&7Hand written"
-        price:
-          value: "100"
-          type: coins
-        effects:
-          - id: give_xp
-            args:
-              amount: 10
-        crafting-conditions:
-          - id: is_sneaking
+            enabled: true
+            type: crafting_table
+            output: diamond_sword
+            permission: old.node
+            lore:
+              - "&7Hand written"
+            price:
+              value: "100"
+              type: coins
+            effects:
+              - id: give_xp
+                args:
+                  amount: 10
+            crafting-conditions:
+              - id: is_sneaking
         """.trimIndent()
     )
 
     @Test
-    fun `keys the builder does not manage are carried over`() {
+    fun `unmanaged keys carried`() {
         val carried = yaml(carriedOverYaml(existing))
         assertTrue(carried.getBoolean("enabled"))
         assertEquals("100", carried.getString("price.value"))
         assertEquals("coins", carried.getString("price.type"))
-        assertEquals(10, carried.getMapList("effects").first().let { (it["args"] as Map<*, *>)["amount"] })
+        assertEquals(10, (carried.getMapList("effects").first()["args"] as? Map<*, *>)?.get("amount"))
         assertEquals(listOf("&7Hand written"), carried.getStringList("lore"))
         assertEquals("is_sneaking", carried.getMapList("crafting-conditions").first()["id"])
     }
 
     @Test
-    fun `keys the builder manages are not carried over`() {
+    fun `managed keys not carried`() {
         val carried = yaml(carriedOverYaml(existing))
         assertFalse(carried.contains("type"))
         assertFalse(carried.contains("output"))
@@ -50,12 +50,12 @@ class BuilderEditPreservationTest {
     }
 
     @Test
-    fun `a new recipe carries nothing over`() {
+    fun `new recipe carries nothing`() {
         assertEquals("", carriedOverYaml(null))
     }
 
     @Test
-    fun `placeholder defaults are only written for keys the file does not already have`() {
+    fun `defaults only for new keys`() {
         assertEquals(
             listOf("visibility-conditions: []", "unlock-conditions: []"),
             builderDefaultLines(existing)
@@ -67,43 +67,43 @@ class BuilderEditPreservationTest {
     }
 
     @Test
-    fun `stonecutter output 0 keeps its extra keys and later outputs are untouched`() {
+    fun `output 0 keeps extra keys`() {
         val stonecutter = yaml(
             """
-            type: stonecutter
-            outputs:
-              - item: stone_slab
-                id: slab
-                give-result-item: true
-                lore:
-                  - "&7Slab"
-                price:
-                  value: "5"
-                  type: coins
-                effects:
-                  - id: give_xp
-                crafting-conditions:
-                  - id: is_sneaking
-                visibility-conditions:
-                  - id: is_flying
-                conditions:
-                  - id: is_swimming
-              - item: stone_stairs
-                price:
-                  value: "9"
-                  type: coins
-                effects:
-                  - id: give_money
-                crafting-conditions:
-                  - id: is_gliding
-              - item: stone_bricks
-                price:
-                  value: "3"
-                  type: coins
-                effects:
-                  - id: send_message
-                crafting-conditions:
-                  - id: is_night
+                type: stonecutter
+                outputs:
+                  - item: stone_slab
+                    id: slab
+                    give-result-item: true
+                    lore:
+                      - "&7Slab"
+                    price:
+                      value: "5"
+                      type: coins
+                    effects:
+                      - id: give_xp
+                    crafting-conditions:
+                      - id: is_sneaking
+                    visibility-conditions:
+                      - id: is_flying
+                    conditions:
+                      - id: is_swimming
+                  - item: stone_stairs
+                    price:
+                      value: "9"
+                      type: coins
+                    effects:
+                      - id: give_money
+                    crafting-conditions:
+                      - id: is_gliding
+                  - item: stone_bricks
+                    price:
+                      value: "3"
+                      type: coins
+                    effects:
+                      - id: send_message
+                    crafting-conditions:
+                      - id: is_night
             """.trimIndent()
         )
         val outputs = yaml(stonecutterOutputsYaml(stonecutter, "chiseled_stone_bricks", false)).getMapList("outputs")
@@ -122,8 +122,11 @@ class BuilderEditPreservationTest {
     }
 
     @Test
-    fun `a new stonecutter output gets the default lore`() {
+    fun `new output gets lore`() {
         val outputs = yaml(stonecutterOutputsYaml(null, "stone_slab", true)).getMapList("outputs")
-        assertEquals(listOf(mapOf("item" to "stone_slab", "lore" to emptyList<String>(), "give-result-item" to true)), outputs)
+        assertEquals(
+            listOf(mapOf("item" to "stone_slab", "lore" to emptyList<String>(), "give-result-item" to true)),
+            outputs
+        )
     }
 }

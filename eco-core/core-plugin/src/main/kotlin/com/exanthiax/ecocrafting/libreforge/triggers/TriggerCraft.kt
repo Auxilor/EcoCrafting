@@ -27,6 +27,13 @@ import java.util.WeakHashMap
 // to cover the workstations vanilla has no CraftItemEvent for, and to carry the recipe key
 // and workstation block), so CraftingTableListener marks the events it has already dispatched
 // for and the handler here skips them rather than firing the trigger twice.
+/**
+ * In `handleSwapOffhandCompletion`: Can't craft into off-hand if off-hand is full.
+ *
+ * In `handleDropCompletion`: Drop crafting with Q fails if cursor is full
+ *
+ * In `handleNumberKeyCompletion`: Hotbar crafting fails if cursor contains item, or hotbar destination is not empty.
+ */
 object TriggerCraft : Trigger("craft") {
     override val description = "Fires when the player crafts an item."
 
@@ -70,89 +77,68 @@ object TriggerCraft : Trigger("craft") {
     // earlier would fire before an EcoCrafting recipe has had the chance to mark the event.
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun handle(event: CraftItemEvent) {
-        if (alreadyDispatched.remove(event)) {
-            return
+        val wasDispatched = alreadyDispatched.remove(event)
+        val isCraft = event.result != Event.Result.DENY &&
+            event.action != InventoryAction.NOTHING &&
+            event.inventory.result != null
+        val player = event.whoClicked as? Player
+
+        if (!wasDispatched && isCraft && player != null) {
+            dispatchCraft(event, player)
         }
+    }
 
-        if (event.result == Event.Result.DENY) {
-            return
-        }
-
-        if (event.action == InventoryAction.NOTHING || event.inventory.result == null) {
-            return
-        }
-
-        val player = event.whoClicked as? Player ?: return
-
+    private fun dispatchCraft(event: CraftItemEvent, player: Player) {
         val item = event.recipe.result
-
         val cursor = event.cursor
+        val click = event.click
 
-        val recipeRepetitions = when (event.click) {
-            ClickType.NUMBER_KEY -> handleNumberKeyCompletion(cursor, player, event)
-            ClickType.DROP, ClickType.CONTROL_DROP -> handleDropCompletion(cursor)
-            ClickType.SWAP_OFFHAND -> handleSwapOffhandCompletion(player)
-            ClickType.SHIFT_RIGHT, ClickType.SHIFT_LEFT -> handleShiftClickCompletion(event, item)
+        val recipeRepetitions = when {
+            click == ClickType.NUMBER_KEY -> handleNumberKeyCompletion(cursor, player, event)
+            click == ClickType.DROP || click == ClickType.CONTROL_DROP -> handleDropCompletion(cursor)
+            click == ClickType.SWAP_OFFHAND -> handleSwapOffhandCompletion(player)
+            click == ClickType.SHIFT_RIGHT || click == ClickType.SHIFT_LEFT -> handleShiftClickCompletion(event, item)
             else -> 1
         }
 
-        if (recipeRepetitions == CRAFTING_FAILED) {
-            return
-        }
-
-        val totalItemsCrafted = item.amount * recipeRepetitions
-
-        this.dispatch(
-            player.toDispatcher(),
-            TriggerData(
-                player = player,
-                item = item,
-                value = totalItemsCrafted.toDouble(),
-                text = (event.recipe as? Keyed)?.run { key.toString() },
-                block = event.view.topInventory.location?.block
+        if (recipeRepetitions != CRAFTING_FAILED) {
+            this.dispatch(
+                player.toDispatcher(),
+                TriggerData(
+                    player = player,
+                    item = item,
+                    value = (item.amount * recipeRepetitions).toDouble(),
+                    text = (event.recipe as? Keyed)?.run { key.toString() },
+                    block = event.view.topInventory.location?.block
+                )
             )
-        )
+        }
     }
 
     private fun handleShiftClickCompletion(event: CraftItemEvent, result: ItemStack): Int {
-        val inventoryContent = event.view.topInventory.storageContents.toList().filterNot { item ->
-            item == null || item.type.isAir
-        }.drop(1)
+        val inventoryContent = event.view.topInventory.storageContents
+            .filter { it != null && !it.type.isAir }
+            .drop(1)
 
         val playerInventory = event.view.bottomInventory as PlayerInventory
 
-        val contents = playerInventory.storageContents.toList()
-
-        val totalPossibleSlotsForItems = contents.sumOf { item ->
-            val slotIsBlank = item == null || item.type.isAir
-
-            if (slotIsBlank) {
-                return@sumOf result.maxStackSize
+        val totalPossibleSlotsForItems = playerInventory.storageContents.sumOf { item ->
+            when {
+                item == null || item.type.isAir -> result.maxStackSize
+                item.isSimilar(result) -> result.maxStackSize - item.amount
+                else -> 0
             }
-
-            val itemIsResult = item!!.isSimilar(result)
-
-            if (itemIsResult) {
-                return@sumOf result.maxStackSize - item.amount
-            }
-
-            0
         }
 
-        if (totalPossibleSlotsForItems == 0) {
-            return CRAFTING_FAILED
+        return when {
+            totalPossibleSlotsForItems == 0 -> CRAFTING_FAILED
+            inventoryContent.isEmpty() -> 0
+            else -> inventoryContent.minOf { it?.amount ?: 0 }.coerceAtMost(totalPossibleSlotsForItems / result.amount)
         }
-
-        if (inventoryContent.isEmpty()) {
-            return 0
-        }
-
-        return inventoryContent.minOf { it!!.amount }.coerceAtMost(totalPossibleSlotsForItems / result.amount)
     }
 
     private fun handleSwapOffhandCompletion(player: Player): Int {
         val playerOffhandIsNotEmpty = player.inventory.itemInOffHand.type != Material.AIR
-        // Can't craft into off-hand if off-hand is full.
         return if (playerOffhandIsNotEmpty) {
             CRAFTING_FAILED
         } else {
@@ -161,7 +147,6 @@ object TriggerCraft : Trigger("craft") {
     }
 
     private fun handleDropCompletion(cursor: ItemStack?): Int {
-        // Drop crafting with Q fails if cursor is full
         val curseIsNotEmpty = cursor != null && cursor.type != Material.AIR
         return if (curseIsNotEmpty) {
             CRAFTING_FAILED
@@ -173,7 +158,6 @@ object TriggerCraft : Trigger("craft") {
     private fun handleNumberKeyCompletion(cursor: ItemStack?, player: Player, event: CraftItemEvent): Int {
         val cursorIsNotEmpty = cursor != null && cursor.type != Material.AIR
         val playerHasItemInSlot = player.inventory.getItem(event.hotbarButton) != null
-        // Hotbar crafting fails if cursor contains item, or hotbar destination is not empty.
         return if (cursorIsNotEmpty || playerHasItemInSlot) {
             CRAFTING_FAILED
         } else {

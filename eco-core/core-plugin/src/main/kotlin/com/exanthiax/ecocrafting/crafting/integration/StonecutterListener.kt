@@ -2,7 +2,7 @@ package com.exanthiax.ecocrafting.crafting.integration
 
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.api.event.CustomCraftEvent
-import com.exanthiax.ecocrafting.crafting.service.checkCraftingConditions
+import com.exanthiax.ecocrafting.crafting.service.CraftingChecks
 import com.exanthiax.ecocrafting.crafting.service.fireCraftEffects
 import com.exanthiax.ecocrafting.crafting.service.priceAffordableAmount
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
@@ -17,81 +17,112 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryType
-import org.bukkit.inventory.Inventory
 import wiki.ecohub.modules.recipe.workstation.StonecuttingRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
+import com.exanthiax.ecocrafting.recipe.model.EcoCraftingMeta
+import org.bukkit.inventory.ItemStack
 
+private fun stonecutterRecipeFor(inputItem: ItemStack, resultItem: ItemStack): StonecuttingRecipe? =
+    WorkstationRecipes.getAll(StonecuttingRecipe::class.java)
+        .firstOrNull { it.input.matchesIgnoringAmount(inputItem) && it.output?.isSimilar(resultItem) == true }
+
+/**
+ * Bukkit's CraftItemEvent only ever fires for a CraftingInventory (crafting table);
+ * taking the result out of a stonecutter is a plain InventoryClickEvent on rawSlot 1,
+ * so that's the only place we can gate/charge/effect a stonecutter craft.
+ *
+ * Match on the item alone: the stack size is checked separately so an
+ * under-filled input slot is refused rather than falling through to vanilla.
+ *
+ * The Bukkit recipe eco registers uses an ExactChoice, which ignores stack size, so
+ * the stonecutter offers the result as soon as a single input is present. Without
+ * this a `<item> 4` input would trade one-for-one.
+ */
 class StonecutterListener(
     private val plugin: EcoCraftingPlugin,
     private val recipeService: RecipeService,
-    private val unlockService: RecipeUnlockService,
+    unlockService: RecipeUnlockService,
     private val limitService: CraftLimitService
 ) : Listener {
+    private val checks = CraftingChecks(plugin, unlockService, limitService)
 
-    // Bukkit's CraftItemEvent only ever fires for a CraftingInventory (crafting table);
-    // taking the result out of a stonecutter is a plain InventoryClickEvent on rawSlot 1,
-    // so that's the only place we can gate/charge/effect a stonecutter craft.
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onStonecutterResultClick(event: InventoryClickEvent) {
-        if (event.inventory.type != InventoryType.STONECUTTER) return
-        if (event.rawSlot != 1) return
-        val player = event.whoClicked as? Player ?: return
-
-        val inventory = event.inventory
-        val inputItem = inventory.getItem(0) ?: return
-        val resultItem = inventory.getItem(1) ?: return
-
-        // Match on the item alone: the stack size is checked separately below so an
-        // under-filled input slot is refused rather than falling through to vanilla.
-        val recipe = WorkstationRecipes.getAll(StonecuttingRecipe::class.java)
-            .firstOrNull { it.input.matchesIgnoringAmount(inputItem) && it.output?.isSimilar(resultItem) == true } ?: return
-        val meta = recipeService.getMeta(recipe.key) ?: return
-
-        event.isCancelled = true
-
-        // The Bukkit recipe eco registers uses an ExactChoice, which ignores stack size, so
-        // the stonecutter offers the result as soon as a single input is present. Without
-        // this a `<item> 4` input would trade one-for-one.
-        val required = recipe.input.requiredAmount()
-        if (inputItem.amount < required) {
-            plugin.scheduler.on(player).run { player.updateInventory() }
-            return
+        if (event.inventory.type == InventoryType.STONECUTTER && event.rawSlot == 1) {
+            handleTake(event)
         }
+    }
 
-        if (!checkCraftingConditions(plugin, unlockService, limitService, player, recipe, meta)) { return }
+    private fun handleTake(event: InventoryClickEvent) {
+        val player = event.whoClicked as? Player
+        val inputItem = event.inventory.getItem(0)
+        val resultItem = event.inventory.getItem(1)
 
+        if (player != null && inputItem != null && resultItem != null) {
+            val recipe = stonecutterRecipeFor(inputItem, resultItem)
+            val meta = recipe?.let { recipeService.getMeta(it.key) }
+
+            if (recipe != null && meta != null) {
+                event.isCancelled = true
+
+                when {
+                    inputItem.amount < recipe.input.requiredAmount() -> {
+                        refresh(player)
+                    }
+
+                    checks.allows(player, recipe, meta) -> {
+                        craft(event, recipe, meta, inputItem, resultItem)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun craft(
+        event: InventoryClickEvent,
+        recipe: StonecuttingRecipe,
+        meta: EcoCraftingMeta,
+        inputItem: ItemStack,
+        resultItem: ItemStack
+    ) {
+        val player = event.whoClicked as Player
+        val required = recipe.input.requiredAmount()
         val item = resultItem.clone()
         val amount = if (event.isShiftClick) {
             priceAffordableAmount(
                 player,
                 meta.price,
                 minOf(
-                    spaceBasedAmount(player, item),
-                    maxCraftsFromInput(inputItem, required),
-                    limitService.craftsAllowed(player, recipe.key, meta)
+                    a = spaceBasedAmount(player, item),
+                    b = maxCraftsFromInput(inputItem, required),
+                    c = limitService.craftsAllowed(player, recipe.key, meta)
                 ).coerceAtLeast(1)
             )
-        } else priceAffordableAmount(player, meta.price, 1)
+        } else {
+            priceAffordableAmount(player, meta.price, 1)
+        }
 
-        val craftItem = item.clone().apply { this.amount = item.amount * amount }
+        val craftItem = item.clone()
+        craftItem.amount = item.amount * amount
         val customEvent = CustomCraftEvent(player, recipe.key, craftItem, amount)
         Bukkit.getPluginManager().callEvent(customEvent)
-        if (customEvent.isCancelled) {
-            plugin.scheduler.on(player).run { player.updateInventory() }
-            return
+
+        if (!customEvent.isCancelled) {
+            consume(inventory = event.inventory, slot = 0, amount = required * amount)
+            meta.price.pay(player, amount.toDouble())
+
+            if (meta.giveResultItem) {
+                giveOrDropItem(player, craftItem, preferCursor = !event.isShiftClick)
+            }
+
+            limitService.record(player, recipe.key, meta, amount)
+            meta.fireCraftEffects(player, recipe, craftItem, amount, event.inventory.location?.block)
         }
-        consumeStonecutterSlot(inventory, required * amount)
-        meta.price.pay(player, amount.toDouble())
-        if (meta.giveResultItem) {
-            giveOrDropItem(player, craftItem, preferCursor = !event.isShiftClick)
-        }
-        limitService.record(player, recipe.key, meta, amount)
-        fireCraftEffects(player, recipe, meta, craftItem, amount, inventory.location?.block)
+
+        refresh(player)
+    }
+
+    private fun refresh(player: Player) {
         plugin.scheduler.on(player).run { player.updateInventory() }
     }
-
-    private fun consumeStonecutterSlot(inventory: Inventory, totalInput: Int) {
-        consume(inventory, 0, totalInput)
-    }
-
 }

@@ -18,9 +18,7 @@ data class RecipeIngredient(
     fun matches(stack: ItemStack?): Boolean = !empty && matcher.matches(stack)
 
     companion object {
-        fun empty(air: ItemStack): RecipeIngredient {
-            return RecipeIngredient(air, IngredientMatcher.Empty, true)
-        }
+        fun empty(air: ItemStack): RecipeIngredient = RecipeIngredient(air, IngredientMatcher.Empty, true)
     }
 }
 
@@ -36,20 +34,22 @@ sealed interface IngredientMatcher {
     }
 
     data class SimilarItem(val item: ItemStack) : IngredientMatcher {
-        override fun matches(stack: ItemStack?): Boolean {
-            if (stack == null || stack.type.isAir) return false
-            if (stack.amount < item.amount.coerceAtLeast(1)) return false
-            return stack.isSimilar(item)
-        }
+        override fun matches(stack: ItemStack?): Boolean =
+            stack != null &&
+                !stack.type.isAir &&
+                stack.amount >= item.amount.coerceAtLeast(1) &&
+                stack.isSimilar(item)
     }
 
     data class MaterialOnly(val item: ItemStack) : IngredientMatcher {
+        /**
+         * Vanilla material requirements should not consume custom/PDC-tagged items.
+         */
         override fun matches(stack: ItemStack?): Boolean {
-            if (stack == null || stack.type.isAir) return false
-            // Vanilla material requirements should not consume custom/PDC-tagged items.
-            val meta = stack.itemMeta
-            if (meta != null && !meta.persistentDataContainer.isEmpty) return false
-            return stack.type == item.type
+            val meta = stack?.itemMeta
+            val isTagged = meta != null && !meta.persistentDataContainer.isEmpty
+
+            return stack != null && !stack.type.isAir && !isTagged && stack.type == item.type
         }
     }
 
@@ -58,16 +58,20 @@ sealed interface IngredientMatcher {
     }
 }
 
-// `displayAlternatives` is only meaningful when there's more than one item to show;
-// a single-item list is represented as empty so `allDisplayItems` falls back to `displayItem`.
+/**
+ * `displayAlternatives` is only meaningful when there's more than one item to show;
+ * a single-item list is represented as empty so `allDisplayItems` falls back to `displayItem`.
+ */
 fun List<ItemStack>.asDisplayAlternatives(): List<ItemStack> = if (size > 1) this else emptyList()
 
 fun IngredientMatcher.toTestableItem(): TestableItem = when (this) {
     is IngredientMatcher.Empty        -> EmptyTestableItem()
     is IngredientMatcher.EcoPart      -> part
-    is IngredientMatcher.SimilarItem  ->
-        if (item.amount > 1) TestableStack(MaterialTestableItem(item.type), item.amount)
-        else MaterialTestableItem(item.type)
+    is IngredientMatcher.SimilarItem  -> if (item.amount > 1) {
+        TestableStack(MaterialTestableItem(item.type), item.amount)
+    } else {
+        MaterialTestableItem(item.type)
+    }
     is IngredientMatcher.MaterialOnly -> MaterialTestableItem(item.type)
     is IngredientMatcher.AnyItem      -> EmptyTestableItem()
 }

@@ -19,14 +19,17 @@ class CraftLimitService(
             Int.MAX_VALUE
         } else {
             minOf(
-                remainingUnder(limit = meta.playerCraftLimit, used = getPlayerCrafts(player, key)),
-                remainingUnder(limit = meta.globalCraftLimit, used = getGlobalCrafts(key))
+                a = remainingUnder(limit = meta.playerCraftLimit, used = getPlayerCrafts(player, key)),
+                b = remainingUnder(limit = meta.globalCraftLimit, used = getGlobalCrafts(key))
             )
         }
 
     fun craftsAllowed(player: Player, key: NamespacedKey, meta: EcoCraftingMeta): Int =
-        if (!meta.hasCraftLimit || player.hasPermission(LIMIT_BYPASS_PERMISSION)) Int.MAX_VALUE
-        else remaining(player, key, meta)
+        if (!meta.hasCraftLimit || player.hasPermission(LIMIT_BYPASS_PERMISSION)) {
+            Int.MAX_VALUE
+        } else {
+            remaining(player, key, meta)
+        }
 
     fun limitReachedMessage(player: Player, key: NamespacedKey, meta: EcoCraftingMeta, crafts: Int = 1): String? {
         if (!meta.hasCraftLimit || player.hasPermission(LIMIT_BYPASS_PERMISSION)) return null
@@ -54,9 +57,15 @@ class CraftLimitService(
         return remaining(player, recipeKey, meta).takeIf { it != Int.MAX_VALUE }
     }
 
-    override fun resetPlayer(player: OfflinePlayer, recipeKey: NamespacedKey?) = store.resetPlayer(player, recipeKey)
+    override fun resetPlayer(player: OfflinePlayer, recipeKey: NamespacedKey?) {
+        store.resetPlayer(player, recipeKey)
+    }
 
-    override fun resetGlobal(recipeKey: NamespacedKey?) = store.resetGlobal(recipeKey)
+    override fun resetGlobal(recipeKey: NamespacedKey?) {
+        store.resetGlobal(recipeKey)
+    }
 
-    override fun resetAllPlayers(recipeKey: NamespacedKey?) = store.resetAllPlayers(recipeKey)
+    override fun resetAllPlayers(recipeKey: NamespacedKey?) {
+        store.resetAllPlayers(recipeKey)
+    }
 }

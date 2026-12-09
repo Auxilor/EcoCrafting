@@ -26,5 +26,5 @@ class RecipeGUIContext(
             ?.let { PlayableSound.create(it) }
 
     fun ItemStackBuilder.withGlobalFlags(): ItemStackBuilder =
-        if (globalFlags.isEmpty()) this else addItemFlag(*globalFlags)
+        globalFlags.fold(this) { builder, flag -> builder.addItemFlag(flag) }
 }

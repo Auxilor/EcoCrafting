@@ -15,7 +15,7 @@ class CraftingTableRecipeSelectionTest {
     }
 
     @Test
-    fun `the event's recipe is used when it agrees with the grid`() {
+    fun `event recipe matches grid`() {
         val fromEvent = recipe("flawed_topaz_craft")
         val fromGrid = recipe("flawed_topaz_craft")
 
@@ -23,17 +23,19 @@ class CraftingTableRecipeSelectionTest {
     }
 
     @Test
-    fun `the event's recipe is used when the grid matched nothing`() {
+    fun `event recipe, empty grid`() {
         val fromEvent = recipe("flawed_topaz_craft")
 
         assertSame(fromEvent, trustedEventRecipe(fromEvent, null))
     }
 
+    /**
+     * Every crafting-table recipe registers its Bukkit twin with material-only
+     * ingredients, so three player_head recipes collapse onto one Bukkit shape and
+     * CraftItemEvent can name any of them.
+     */
     @Test
-    fun `the event's recipe is dropped when the grid says it's a different recipe`() {
-        // Every crafting-table recipe registers its Bukkit twin with material-only
-        // ingredients, so three player_head recipes collapse onto one Bukkit shape and
-        // CraftItemEvent can name any of them.
+    fun `event recipe, other grid`() {
         val fromEvent = recipe("perfect_topaz_craft")
         val fromGrid = recipe("flawed_topaz_craft")
 
@@ -41,7 +43,7 @@ class CraftingTableRecipeSelectionTest {
     }
 
     @Test
-    fun `nothing is trusted when the event had no matching recipe`() {
+    fun `no event recipe`() {
         assertNull(trustedEventRecipe(null, recipe("flawed_topaz_craft")))
     }
 }

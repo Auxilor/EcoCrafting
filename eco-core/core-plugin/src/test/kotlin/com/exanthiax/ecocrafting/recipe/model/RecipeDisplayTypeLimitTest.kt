@@ -8,12 +8,12 @@ import org.junit.jupiter.api.Test
 class RecipeDisplayTypeLimitTest {
 
     @Test
-    fun `brewing does not support craft limits`() {
+    fun `brewing has no limits`() {
         assertFalse(RecipeDisplayType.BREWING.supportsCraftLimits)
     }
 
     @Test
-    fun `every other workstation supports craft limits`() {
+    fun `others support limits`() {
         RecipeDisplayType.entries
             .filter { it != RecipeDisplayType.BREWING }
             .forEach { assertTrue(it.supportsCraftLimits, it.name) }
