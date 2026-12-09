@@ -10,7 +10,7 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.builder.ItemStackBuilder
-import wiki.ecohub.modules.menus.getConfigItem
+import wiki.ecohub.modules.menus.helper.getConfigItem
 import wiki.ecohub.modules.menus.slot.Slot
 
 fun RecipeGUIContext.buildWorkstationSlot(

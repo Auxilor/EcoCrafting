@@ -11,7 +11,7 @@ import org.bukkit.NamespacedKey
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.lookup.EmptyTestableItem
-import wiki.ecohub.modules.recipe.Recipes
+import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.modules.recipe.crafting.CraftingRecipe
 import wiki.ecohub.modules.recipe.crafting.ShapedCraftingRecipe
 import java.lang.reflect.Field

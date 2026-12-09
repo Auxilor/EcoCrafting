@@ -4,7 +4,7 @@ import com.exanthiax.ecocrafting.recipegui.service.WizardDraft
 import com.exanthiax.ecocrafting.recipegui.ui.RecipeCreatorGUI
 import org.bukkit.entity.Player
 import wiki.ecohub.game.item.builder.ItemStackBuilder
-import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.helper.menu
 import wiki.ecohub.modules.menus.slot.Slot
 
 internal fun RecipeCreatorGUI.openTypeSelect(player: Player) {

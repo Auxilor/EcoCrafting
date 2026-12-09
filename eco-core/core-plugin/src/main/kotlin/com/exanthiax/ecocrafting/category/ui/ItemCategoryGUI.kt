@@ -13,16 +13,16 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.game.sound.AbstractPlayableSound
-import wiki.ecohub.modules.menus.addCustomSlots
-import wiki.ecohub.modules.menus.addPage
-import wiki.ecohub.modules.menus.addPageChanger
+import wiki.ecohub.modules.menus.helper.addCustomSlots
+import wiki.ecohub.modules.menus.helper.addPage
+import wiki.ecohub.modules.menus.helper.addPageChanger
 import wiki.ecohub.modules.menus.component.ConfigButton
 import wiki.ecohub.modules.menus.component.addComponent
-import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.helper.menu
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.page.PageChanger
-import wiki.ecohub.modules.menus.player
-import wiki.ecohub.modules.menus.setMask
+import wiki.ecohub.modules.menus.helper.player
+import wiki.ecohub.modules.menus.helper.setMask
 import wiki.ecohub.modules.menus.slot.Slot
 
 /**
