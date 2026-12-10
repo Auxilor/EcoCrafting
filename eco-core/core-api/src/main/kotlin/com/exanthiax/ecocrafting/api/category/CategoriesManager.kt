@@ -3,10 +3,12 @@ package com.exanthiax.ecocrafting.api.category
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
+/** Every category in `categories/`, and what each player sees in them. */
 interface CategoriesManager {
     /** Sorted by id. */
     fun getCategories(): List<Category>
 
+    /** The category with [id]; null when there is none. */
     fun getCategory(id: String): Category?
 
     /**

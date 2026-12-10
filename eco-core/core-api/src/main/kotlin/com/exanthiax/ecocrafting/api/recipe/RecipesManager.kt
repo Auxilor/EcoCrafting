@@ -2,12 +2,15 @@ package com.exanthiax.ecocrafting.api.recipe
 
 import org.bukkit.NamespacedKey
 
+/** Every recipe in `recipes/`, with its settings. */
 interface RecipesManager {
     /** In load order. */
     fun getRecipes(): List<CustomRecipe>
 
+    /** The recipe with [key]; null when there is none. */
     fun getRecipe(key: NamespacedKey): CustomRecipe?
 
+    /** If [key] is a recipe loaded by EcoCrafting. */
     fun isCustomRecipe(key: NamespacedKey): Boolean
 
     /**

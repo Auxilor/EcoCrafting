@@ -6,6 +6,7 @@ import com.exanthiax.ecocrafting.api.recipe.RecipesManager
 import com.exanthiax.ecocrafting.api.unlock.UnlocksManager
 import org.bukkit.Bukkit
 
+/** The EcoCrafting API, registered with the Bukkit services manager while EcoCrafting is enabled. */
 interface EcoCraftingApi {
     /** Every category in `categories/`, and what each player sees in them. */
     val categories: CategoriesManager
@@ -19,7 +20,14 @@ interface EcoCraftingApi {
     /** Craft counts against recipe craft limits, and resetting them. */
     val limits: CraftLimitsManager
 
+    /** Gets the registered API. */
     companion object {
+        /**
+         * Gets the API registered with the Bukkit services manager.
+         *
+         * @return The API.
+         * @throws IllegalStateException If EcoCrafting is not enabled.
+         */
         @JvmStatic
         fun get(): EcoCraftingApi =
             Bukkit.getServicesManager().load(EcoCraftingApi::class.java)

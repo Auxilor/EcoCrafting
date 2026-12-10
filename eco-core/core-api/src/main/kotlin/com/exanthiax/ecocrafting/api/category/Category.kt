@@ -2,7 +2,9 @@ package com.exanthiax.ecocrafting.api.category
 
 import org.bukkit.inventory.ItemStack
 
+/** A category from `categories/`, shown in the categories menu. */
 interface Category {
+    /** The category's id, from its file name. */
     val id: String
 
     /** `type`, lowercased: `items` lists items, `categories` lists [subcategories]. */

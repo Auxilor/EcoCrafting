@@ -10,7 +10,9 @@ import org.bukkit.inventory.ItemStack
 /** Fired before a custom smithing recipe is made. */
 class CustomSmithEvent(
     player: Player,
+    /** The key of the recipe. */
     val recipeKey: NamespacedKey,
+    /** The result item. */
     val item: ItemStack
 ) : PlayerEvent(player), Cancellable {
     private var cancelled = false
@@ -23,9 +25,15 @@ class CustomSmithEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /** Holds the handler list. */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

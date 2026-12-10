@@ -11,8 +11,11 @@ import org.bukkit.inventory.ItemStack
 /** Fired for grindstone, anvil, and villager recipes. */
 class CustomWorkbenchCraftEvent(
     player: Player,
+    /** The key of the recipe. */
     val recipeKey: NamespacedKey,
+    /** The result item. */
     val item: ItemStack,
+    /** The workstation the recipe is made at. */
     val stationType: RecipeDisplayType
 ) : PlayerEvent(player), Cancellable {
     private var cancelled = false
@@ -25,9 +28,15 @@ class CustomWorkbenchCraftEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /** Holds the handler list. */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

@@ -11,6 +11,7 @@ interface UnlocksManager {
     /** Unknown recipes count as unlocked. */
     fun isUnlocked(player: OfflinePlayer, recipeKey: NamespacedKey): Boolean
 
+    /** The opposite of [isUnlocked]. */
     fun isLocked(player: OfflinePlayer, recipeKey: NamespacedKey): Boolean
 
     /**

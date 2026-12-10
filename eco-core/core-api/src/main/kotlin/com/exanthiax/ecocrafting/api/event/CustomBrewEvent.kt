@@ -11,9 +11,13 @@ import org.bukkit.inventory.ItemStack
 /** Fired before a custom brewing recipe brews. */
 class CustomBrewEvent(
     player: Player,
+    /** The key of the recipe. */
     val recipeKey: NamespacedKey,
+    /** The result item. */
     val item: ItemStack,
+    /** The location of the brewing stand. */
     val brewingLocation: Location,
+    /** How many bottles are brewed. */
     val bottlesAffected: Int
 ) : PlayerEvent(player), Cancellable {
     private var cancelled = false
@@ -26,9 +30,15 @@ class CustomBrewEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /** Holds the handler list. */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

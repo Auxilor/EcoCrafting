@@ -12,6 +12,7 @@ interface CraftLimitsManager {
     /** Crafts in the current limit window. */
     fun getPlayerCrafts(player: OfflinePlayer, recipeKey: NamespacedKey): Int
 
+    /** Crafts by all players together against the global limit. */
     fun getGlobalCrafts(recipeKey: NamespacedKey): Int
 
     /** The lower of the player and global crafts left. */

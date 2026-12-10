@@ -11,8 +11,11 @@ import org.bukkit.inventory.ItemStack
 /** Fired before a custom furnace, blast furnace, smoker or campfire recipe smelts. */
 class CustomSmeltEvent(
     player: Player,
+    /** The key of the recipe. */
     val recipeKey: NamespacedKey,
+    /** The result item. */
     val item: ItemStack,
+    /** The location of the furnace. */
     val furnaceLocation: Location
 ) : PlayerEvent(player), Cancellable {
     private var cancelled = false
@@ -25,9 +28,15 @@ class CustomSmeltEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /** Holds the handler list. */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }
