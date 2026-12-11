@@ -171,6 +171,23 @@ internal fun RecipeCreatorGUI.openOptions(player: Player, state: WizardState) {
             }.onRightClick { _, _ ->
                 state.experience = 0.0
             }.build())
+
+            if (state.typeKey != "campfire") {
+                val requiredFuelSlot = nextFieldSlot()
+                fieldSlots += requiredFuelSlot
+                setSlot(requiredFuelSlot.first, requiredFuelSlot.second, Slot.builder { _: Player, _: Menu ->
+                    buildOptionItem(
+                        Material.COAL, "Required Fuel",
+                        state.requiredFuel.ifBlank { "any fuel" },
+                        state.requiredFuel.isBlank()
+                    )
+                }.onLeftClick { _, _ ->
+                    player.closeInventory()
+                    promptRequiredFuel(player, state)
+                }.onRightClick { _, _ ->
+                    state.requiredFuel = ""
+                }.build())
+            }
         }
 
         if (state.typeKey == "anvil") {
@@ -200,6 +217,36 @@ internal fun RecipeCreatorGUI.openOptions(player: Player, state: WizardState) {
                 promptBrewTime(player, state)
             }.onRightClick { _, _ ->
                 state.brewTime = null
+            }.build())
+
+            val fuelCostSlot = nextFieldSlot()
+            fieldSlots += fuelCostSlot
+            setSlot(fuelCostSlot.first, fuelCostSlot.second, Slot.builder { _: Player, _: Menu ->
+                buildOptionItem(
+                    Material.BLAZE_ROD, "Fuel Cost",
+                    state.fuelCost?.toString() ?: "server default",
+                    state.fuelCost == null
+                )
+            }.onLeftClick { _, _ ->
+                player.closeInventory()
+                promptFuelCost(player, state)
+            }.onRightClick { _, _ ->
+                state.fuelCost = null
+            }.build())
+
+            val requiredFuelSlot = nextFieldSlot()
+            fieldSlots += requiredFuelSlot
+            setSlot(requiredFuelSlot.first, requiredFuelSlot.second, Slot.builder { _: Player, _: Menu ->
+                buildOptionItem(
+                    Material.BLAZE_POWDER, "Required Fuel",
+                    state.requiredFuel.ifBlank { "any fuel" },
+                    state.requiredFuel.isBlank()
+                )
+            }.onLeftClick { _, _ ->
+                player.closeInventory()
+                promptRequiredFuel(player, state)
+            }.onRightClick { _, _ ->
+                state.requiredFuel = ""
             }.build())
         }
 

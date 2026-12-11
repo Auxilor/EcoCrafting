@@ -101,6 +101,36 @@ internal fun RecipeCreatorGUI.promptBrewTime(player: Player, state: WizardState)
     }
 }
 
+internal fun RecipeCreatorGUI.promptFuelCost(player: Player, state: WizardState) {
+    player.sendMessage("&aType the fuel used per brew (e.g. 2), or &enone &afor the default:".formatEco())
+    awaitingInput[player.uniqueId] = handler@{ input ->
+        val trimmed = input.trim()
+        if (trimmed.equals("none", ignoreCase = true) || trimmed.equals("default", ignoreCase = true)) {
+            state.fuelCost = null
+            openOptions(player, state)
+            return@handler
+        }
+        val cost = trimmed.toIntOrNull()
+        if (cost == null || cost < 0) {
+            player.sendMessage("&cInvalid fuel cost, try again.".formatEco())
+            promptFuelCost(player, state)
+            return@handler
+        }
+        state.fuelCost = cost
+        openOptions(player, state)
+    }
+}
+
+internal fun RecipeCreatorGUI.promptRequiredFuel(player: Player, state: WizardState) {
+    player.sendMessage("&aType the only fuel item allowed (e.g. coal), or &enone &afor any fuel:".formatEco())
+    awaitingInput[player.uniqueId] = { input ->
+        val trimmed = input.trim()
+        val isNone = trimmed.equals("none", ignoreCase = true) || trimmed.equals("default", ignoreCase = true)
+        state.requiredFuel = if (isNone) "" else trimmed
+        openOptions(player, state)
+    }
+}
+
 internal fun RecipeCreatorGUI.promptExperience(player: Player, state: WizardState) {
     player.sendMessage("&aType the XP given per craft (e.g. 0.35), or &enone &afor 0:".formatEco())
     awaitingInput[player.uniqueId] = handler@{ input ->
