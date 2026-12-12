@@ -326,6 +326,7 @@ Custom brews need no fuel unless `custom-brewing-uses-fuel` is turned on in eco'
 
 - **`fuel-cost`** is taken from the brewing stand's fuel level, as vanilla brewing does. One blaze powder gives 20; on 26.3 and newer, items with `brewing_fuel` give their `uses` and speed up the brew by their `speed_multiplier`.
 - **`required-fuel`** only brews with that item in the fuel slot, and takes `fuel-cost` of them (1 by default) per brew. Players can click it into the fuel slot even if vanilla does not count it as fuel.
+- **`fuel-cost: 0`** turns fuel off: the recipe brews with any fuel or none, even with `required-fuel` set.
 
 If there is not enough fuel, the brew does not start. Putting fuel into the stand by hand starts it; fuel added by a hopper does not, so the ingredient must be placed again.
 
