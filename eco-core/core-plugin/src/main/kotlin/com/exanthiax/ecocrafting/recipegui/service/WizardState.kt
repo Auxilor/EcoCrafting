@@ -41,6 +41,27 @@ class WizardState(
     var playerCraftLimit: Int = UNLIMITED
     var globalCraftLimit: Int = UNLIMITED
 
+    /**
+     * Copies the options screen values from [other], for a state rebuilt after the output changes.
+     */
+    fun copyOptionsFrom(other: WizardState) {
+        cookTime = other.cookTime
+        experience = other.experience
+        profession = other.profession
+        minLevel = other.minLevel
+        chance = other.chance
+        wanderingTrader = other.wanderingTrader
+        villagerXp = other.villagerXp
+        permission = other.permission
+        category = other.category
+        lockedByDefault = other.lockedByDefault
+        showWhenLocked = other.showWhenLocked
+        repairCost = other.repairCost
+        brewTime = other.brewTime
+        fuelCost = other.fuelCost
+        requiredFuel = other.requiredFuel
+    }
+
     fun toPendingRecipe(id: String) = PendingRecipe(
         typeKey = typeKey,
         parts = parts,
