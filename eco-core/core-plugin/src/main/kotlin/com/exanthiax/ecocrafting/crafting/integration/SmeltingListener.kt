@@ -45,18 +45,13 @@ class SmeltingListener(
         if (player == null) {
             // No player to unlock/price-check against - deny any tracked recipe outright,
             // regardless of give-result-item, rather than letting it complete unchecked.
-            val noItemMatch = WorkstationRecipes.getAll(SmeltingRecipe::class.java)
-                .firstOrNull { recipe ->
-                    recipe.smeltingType != SmeltingType.CAMPFIRE && recipe.input.matches(event.source) &&
-                    recipeService.getMeta(recipe.key) != null
-                }
+            val noItemMatch = WorkstationRecipes.getSmeltingRecipe(event.source, event.block.type)
+                ?.takeIf { recipeService.getMeta(it.key) != null }
             if (noItemMatch != null) event.isCancelled = true
             return
         }
 
-        val recipe = WorkstationRecipes.getAll(SmeltingRecipe::class.java)
-            .firstOrNull { it.smeltingType != SmeltingType.CAMPFIRE && it.input.matches(event.source) }
-            ?: return
+        val recipe = WorkstationRecipes.getSmeltingRecipe(event.source, event.block.type) ?: return
         val meta = recipeService.getMeta(recipe.key) ?: return
 
         if (limitReached(player, recipe.key, meta, location)) { event.isCancelled = true; return }
