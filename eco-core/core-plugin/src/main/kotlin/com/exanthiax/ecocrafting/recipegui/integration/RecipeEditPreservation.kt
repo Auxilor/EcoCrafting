@@ -6,7 +6,7 @@ import org.bukkit.configuration.file.YamlConfiguration
 private val BUILDER_MANAGED_KEYS = setOf(
     "type", "category", "shapeless", "symmetry", "support-crafter", "recipe",
     "input", "cook-time", "experience", "template", "base", "addition", "outputs",
-    "ingredient", "brew-time", "item1", "item2", "input1", "input2", "profession",
+    "ingredient", "brew-time", "fuel-cost", "required-fuel", "item1", "item2", "input1", "input2", "profession",
     "min-level", "chance", "wandering-trader", "villager-xp", "material", "repair-cost",
     "output", "give-result-item", "permission", "locked-by-default", "show-when-locked"
 )

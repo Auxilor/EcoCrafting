@@ -59,21 +59,7 @@ internal fun RecipeCreatorGUI.openOutputSetup(
             val newState = WizardState(
                 typeKey, parts, outputItem, shapeless, symmetry, supportCrafter, editingId, editingPermission
             )
-            initialState?.let {
-                newState.cookTime = it.cookTime
-                newState.experience = it.experience
-                newState.profession = it.profession
-                newState.minLevel = it.minLevel
-                newState.chance = it.chance
-                newState.wanderingTrader = it.wanderingTrader
-                newState.villagerXp = it.villagerXp
-                newState.permission = it.permission
-                newState.category = it.category
-                newState.lockedByDefault = it.lockedByDefault
-                newState.showWhenLocked = it.showWhenLocked
-                newState.repairCost = it.repairCost
-                newState.brewTime = it.brewTime
-            }
+            initialState?.let(newState::copyOptionsFrom)
             openOptions(player, newState)
         }.build())
 

@@ -35,9 +35,32 @@ class WizardState(
     var showWhenLocked: Boolean = false
     var repairCost: Int = 1
     var brewTime: Int? = null
+    var fuelCost: Int? = null
+    var requiredFuel: String = ""
     var giveResultItem: Boolean = true
     var playerCraftLimit: Int = UNLIMITED
     var globalCraftLimit: Int = UNLIMITED
+
+    /**
+     * Copies the options screen values from [other], for a state rebuilt after the output changes.
+     */
+    fun copyOptionsFrom(other: WizardState) {
+        cookTime = other.cookTime
+        experience = other.experience
+        profession = other.profession
+        minLevel = other.minLevel
+        chance = other.chance
+        wanderingTrader = other.wanderingTrader
+        villagerXp = other.villagerXp
+        permission = other.permission
+        category = other.category
+        lockedByDefault = other.lockedByDefault
+        showWhenLocked = other.showWhenLocked
+        repairCost = other.repairCost
+        brewTime = other.brewTime
+        fuelCost = other.fuelCost
+        requiredFuel = other.requiredFuel
+    }
 
     fun toPendingRecipe(id: String) = PendingRecipe(
         typeKey = typeKey,
@@ -60,6 +83,8 @@ class WizardState(
         showWhenLocked = showWhenLocked,
         repairCost = repairCost,
         brewTime = brewTime,
+        fuelCost = fuelCost,
+        requiredFuel = requiredFuel,
         giveResultItem = giveResultItem,
         playerCraftLimit = playerCraftLimit,
         globalCraftLimit = globalCraftLimit
@@ -87,6 +112,8 @@ data class PendingRecipe(
     val showWhenLocked: Boolean,
     val repairCost: Int,
     val brewTime: Int?,
+    val fuelCost: Int? = null,
+    val requiredFuel: String = "",
     val giveResultItem: Boolean = true,
     val playerCraftLimit: Int = UNLIMITED,
     val globalCraftLimit: Int = UNLIMITED

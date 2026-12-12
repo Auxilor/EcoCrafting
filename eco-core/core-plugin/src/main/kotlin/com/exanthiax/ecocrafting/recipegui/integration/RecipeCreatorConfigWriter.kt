@@ -50,6 +50,12 @@ internal fun itemYamlValue(item: ItemStack?): String {
 
 // YAML double-quoted scalar: only backslash and the closing quote need escaping,
 // so free-form chat input (`:`, `#`, leading `*`, etc.) can't break the parse.
+private fun fuelLines(pending: PendingRecipe): List<String> = listOfNotNull(
+    pending.fuelCost?.takeIf { pending.typeKey == "brewing_stand" }?.let { "fuel-cost: $it" },
+    pending.requiredFuel.takeIf { it.isNotBlank() && pending.typeKey != "campfire" }
+        ?.let { "required-fuel: ${yamlQuote(it)}" }
+)
+
 private fun yamlQuote(value: String): String =
     "\"" + value.replace(oldValue = "\\", newValue = "\\\\").replace(oldValue = "\"", newValue = "\\\"") + "\""
 
@@ -152,6 +158,8 @@ class RecipeCreatorConfigWriter(private val plugin: EcoCraftingPlugin) {
         val showWhenLocked = yaml.getBoolean("show-when-locked")
         val repairCost = if (typeKey == "anvil") yaml.getInt("repair-cost", 1) else 1
         val brewTime = if (typeKey == "brewing_stand" && yaml.contains("brew-time")) yaml.getInt("brew-time") else null
+        val fuelCost = if (typeKey == "brewing_stand" && yaml.contains("fuel-cost")) yaml.getInt("fuel-cost") else null
+        val requiredFuel = yaml.getString("required-fuel").orEmpty()
         val cookTime = if (typeKey in setOf("furnace", "blast_furnace", "smoker", "campfire") && yaml.contains("cook-time")) yaml.getInt("cook-time") else null
         val experience = if (typeKey in setOf("furnace", "blast_furnace", "smoker", "campfire")) yaml.getDouble("experience") else 0.0
         val profession = if (typeKey == "villager") yaml.getString("profession")?.lowercase() ?: "" else ""
@@ -173,6 +181,8 @@ class RecipeCreatorConfigWriter(private val plugin: EcoCraftingPlugin) {
         seedState.showWhenLocked = showWhenLocked
         seedState.repairCost = repairCost
         seedState.brewTime = brewTime
+        seedState.fuelCost = fuelCost
+        seedState.requiredFuel = requiredFuel
         seedState.cookTime = cookTime
         seedState.experience = experience
         seedState.profession = profession
@@ -222,6 +232,7 @@ class RecipeCreatorConfigWriter(private val plugin: EcoCraftingPlugin) {
                 yaml.appendLine("input: ${itemYamlValue(pending.parts[0])}")
                 pending.cookTime?.let { yaml.appendLine("cook-time: $it") }
                 yaml.appendLine("experience: ${pending.experience}")
+                fuelLines(pending).forEach { yaml.appendLine(it) }
             }
             "smithing_table" -> {
                 yaml.appendLine("template: ${itemYamlValue(pending.parts[0])}")
@@ -237,6 +248,7 @@ class RecipeCreatorConfigWriter(private val plugin: EcoCraftingPlugin) {
                 yaml.appendLine("base: ${itemYamlValue(pending.parts[0])}")
                 yaml.appendLine("ingredient: ${itemYamlValue(pending.parts[1])}")
                 pending.brewTime?.let { yaml.appendLine("brew-time: $it") }
+                fuelLines(pending).forEach { yaml.appendLine(it) }
             }
             "grindstone" -> {
                 yaml.appendLine("item1: ${itemYamlValue(pending.parts[0])}")

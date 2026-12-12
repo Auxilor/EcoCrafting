@@ -102,12 +102,13 @@ internal fun RecipeLoader.loadCraftingTable(id: String, config: Config) {
 
 internal fun RecipeLoader.loadSmelting(id: String, config: Config, type: WSmeltingType) {
     val ingredient = parseIngredient(config.getString("input"))
-    val recipe = SmeltingRecipe.builder(key(id), parseOutputItem(config), ingredient.matcher.toTestableItem(), type)
+    val builder = SmeltingRecipe.builder(key(id), parseOutputItem(config), ingredient.matcher.toTestableItem(), type)
         .inputDisplay(ingredient.displayItem)
         .cookTime(if (config.has("cook-time")) config.getInt("cook-time") else -1)
         .experience(config.getStringOrNull("experience")?.toFloatOrNull() ?: 0f)
-        .also { builder -> config.permissionOrNull()?.let { builder.permission(it) } }
-        .build()
+    config.requiredFuelOrNull()?.let { builder.requiredFuel(it) }
+    config.permissionOrNull()?.let { builder.permission(it) }
+    val recipe = builder.build()
     val displayType = when (type) {
         WSmeltingType.FURNACE       -> RecipeDisplayType.SMELTING
         WSmeltingType.BLAST_FURNACE -> RecipeDisplayType.BLAST_FURNACE
@@ -168,10 +169,12 @@ internal fun RecipeLoader.loadStonecutter(id: String, config: Config) {
 internal fun RecipeLoader.loadBrewing(id: String, config: Config) {
     val base = parseIngredient(config.getStringOrNull("base") ?: "")
     val ingredient = parseIngredient(config.getString("ingredient"))
-    val recipe = BrewingRecipe.builder(key(id), parseOutputItem(config), base.matcher.toTestableItem(), ingredient.matcher.toTestableItem())
+    val builder = BrewingRecipe.builder(key(id), parseOutputItem(config), base.matcher.toTestableItem(), ingredient.matcher.toTestableItem())
         .brewTime(config.getIntOrNull("brew-time") ?: 400)
-        .also { builder -> config.permissionOrNull()?.let { builder.permission(it) } }
-        .build()
+        .fuelCost(config.getIntOrNull("fuel-cost") ?: BrewingRecipe.DEFAULT_FUEL_COST)
+    config.requiredFuelOrNull()?.let { builder.requiredFuel(it) }
+    config.permissionOrNull()?.let { builder.permission(it) }
+    val recipe = builder.build()
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.BREWING))
 }
 
@@ -229,3 +232,6 @@ internal fun parseVillagerChance(value: String?): Double {
     return (value.toDoubleOrNull()?.takeIf { it.isFinite() } ?: error("chance must be a number between 0 and 100, got '$value'"))
         .coerceIn(0.0, 100.0) / 100.0
 }
+
+private fun Config.requiredFuelOrNull(): TestableItem? =
+    getStringOrNull("required-fuel")?.let { Items.lookup(it) }
