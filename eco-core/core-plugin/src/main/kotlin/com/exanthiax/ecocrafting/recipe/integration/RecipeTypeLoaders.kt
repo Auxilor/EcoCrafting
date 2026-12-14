@@ -7,6 +7,7 @@ import org.bukkit.NamespacedKey
 import org.bukkit.Registry
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.Items
+import wiki.ecohub.game.item.lookup.TestableItem
 import wiki.ecohub.modules.recipe.workstation.AnvilRecipe
 import wiki.ecohub.modules.recipe.workstation.BrewingRecipe
 import wiki.ecohub.modules.recipe.workstation.CrafterRecipe
@@ -75,6 +76,7 @@ internal fun RecipeLoader.loadSmelting(id: String, config: Config, type: WSmelti
         .inputDisplay(ingredient.displayItem)
         .cookTime(if (config.has("cook-time")) config.getInt("cook-time") else -1)
         .experience(config.getStringOrNull("experience")?.toFloatOrNull() ?: 0f)
+        .also { builder -> config.requiredFuelOrNull()?.let { builder.requiredFuel(it) } }
         .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     val displayType = when (type) {
@@ -148,6 +150,8 @@ internal fun RecipeLoader.loadBrewing(id: String, config: Config) {
         ingredient = ingredient.matcher.toTestableItem()
     )
         .brewTime(config.getIntOrNull("brew-time") ?: DEFAULT_BREW_TIME)
+        .fuelCost(config.getIntOrNull("fuel-cost") ?: BrewingRecipe.DEFAULT_FUEL_COST)
+        .also { builder -> config.requiredFuelOrNull()?.let { builder.requiredFuel(it) } }
         .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.BREWING))
@@ -198,3 +202,7 @@ internal fun RecipeLoader.loadVillager(id: String, config: Config) {
         .build()
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.VILLAGER))
 }
+
+/** The only fuel item the recipe accepts, from `required-fuel`, or null for any fuel. */
+private fun Config.requiredFuelOrNull(): TestableItem? =
+    getStringOrNull("required-fuel")?.let { Items.lookup(it) }

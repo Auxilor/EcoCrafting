@@ -123,6 +123,16 @@ private val cookingFields = listOf(
     }
 )
 
+private fun requiredFuelField(icon: Material) =
+    promptField(WizardPrompt.REQUIRED_FUEL, reset = { it.requiredFuel = "" }) { state ->
+        buildOptionItem(
+            icon = icon,
+            label = "Required Fuel",
+            value = state.requiredFuel.ifBlank { "any fuel" },
+            isDefault = state.requiredFuel.isBlank()
+        )
+    }
+
 private val anvilFields = listOf(
     promptField(WizardPrompt.REPAIR_COST, reset = { it.repairCost = 1 }) { state ->
         buildOptionItem(
@@ -142,7 +152,16 @@ private val brewingFields = listOf(
             value = state.brewTime?.let { "$it ticks" } ?: "server default",
             isDefault = state.brewTime == null
         )
-    }
+    },
+    promptField(WizardPrompt.FUEL_COST, reset = { it.fuelCost = null }) { state ->
+        buildOptionItem(
+            icon = Material.BLAZE_ROD,
+            label = "Fuel Cost",
+            value = state.fuelCost?.toString() ?: "server default",
+            isDefault = state.fuelCost == null
+        )
+    },
+    requiredFuelField(Material.BLAZE_POWDER)
 )
 
 private val villagerFields = listOf(
@@ -191,7 +210,8 @@ private val villagerFields = listOf(
 private fun optionFields(typeKey: String): List<OptionField> {
     val typeFields = when (typeKey) {
         "crafting_table" -> craftingFields
-        "furnace", "blast_furnace", "smoker", "campfire" -> cookingFields
+        "furnace", "blast_furnace", "smoker" -> cookingFields + requiredFuelField(Material.COAL)
+        "campfire" -> cookingFields
         "anvil" -> anvilFields
         "brewing_stand" -> brewingFields
         "villager" -> villagerFields

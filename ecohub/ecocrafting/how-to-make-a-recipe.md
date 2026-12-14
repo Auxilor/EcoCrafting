@@ -171,6 +171,23 @@ A player failing the active node never sees the recipe in the GUI and can't craf
 
 ---
 
+## Recipe book
+
+Crafting table, furnace, blast furnace and smoker recipes can be added to the player's vanilla recipe book, so players see them in the workstation without opening an EcoCrafting menu.
+
+- **`discover-recipes`** in `config.yml` (default `false`) turns this on for every recipe.
+- **`discover-recipe`** on one recipe overrides it, for example `discover-recipe: false` keeps one recipe out of the book while the rest are in.
+
+```yaml
+discover-recipe: true # Optional. Omitted means discover-recipes in config.yml.
+```
+
+Recipes are added when a player joins and for online players after `/ecocrafting reload`. Rotated and mirrored copies from `symmetry: true` are not added as extra entries. The recipe book only shows a recipe, it does not change who can craft it: permissions, locks and conditions still apply.
+
+:::tip Troubleshooting
+Recipes stay in a player's recipe book once they are added. Turning `discover-recipes` off later does not remove them.
+:::
+
 ## Workstation Config
 
 Each section below shows only the fields unique to that workstation. All common fields above apply too.
@@ -205,7 +222,10 @@ type: furnace
 input: raw_iron # item placed in the smelting slot
 cook-time: 200 # ticks (200 = 10 seconds, vanilla default)
 experience: 0.7 # XP orbs dropped when result is taken
+required-fuel: coal # optional: the only fuel this recipe smelts with
 ```
+
+`required-fuel` works for furnaces, blast furnaces and smokers. With any other fuel the furnace does not start, and an input added while another fuel is already burning is not smelted until that fuel runs out. The fuel must still be something the furnace accepts: a vanilla fuel, or on 26.3 and newer an item with `cooking_fuel` (for example `ecoitems:star cooking_fuel:3200`).
 
 ### Blast Furnace
 
@@ -298,7 +318,17 @@ type: brewing_stand
 base: glass_bottle # item in the bottle slots (can be an existing potion)
 ingredient: nether_wart # item in the ingredient slot (top)
 brew-time: 20 # ticks to brew (20 = 1 second)
+fuel-cost: 2 # optional: fuel used per brew
+required-fuel: magma_cream # optional: the only fuel this recipe brews with
 ```
+
+Custom brews need no fuel unless `custom-brewing-uses-fuel` is turned on in eco's `config.yml`, or the recipe sets `fuel-cost` or `required-fuel`:
+
+- **`fuel-cost`** is taken from the brewing stand's fuel level, as vanilla brewing does. One blaze powder gives 20; on 26.3 and newer, items with `brewing_fuel` give their `uses` and speed up the brew by their `speed_multiplier`.
+- **`required-fuel`** only brews with that item in the fuel slot, and takes `fuel-cost` of them (1 by default) per brew. Players can click it into the fuel slot even if vanilla does not count it as fuel.
+- **`fuel-cost: 0`** turns fuel off: the recipe brews with any fuel or none, even with `required-fuel` set.
+
+If there is not enough fuel, the brew does not start. Putting fuel into the stand by hand starts it; fuel added by a hopper does not, so the ingredient must be placed again.
 
 :::warning Shift-click into a brewing stand
 Shift-clicking only sends an item into the brewing stand's bottle/ingredient slots if vanilla already considers that item valid there (potions/bottles, or a vanilla brewing ingredient). A custom `base`/`ingredient` item that vanilla doesn't recognize won't be picked up by shift-click - players must click it into the slot manually instead.

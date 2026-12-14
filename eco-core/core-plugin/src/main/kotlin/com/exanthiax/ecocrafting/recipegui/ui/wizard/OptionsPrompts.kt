@@ -76,6 +76,30 @@ internal enum class WizardPrompt(
         }
     ),
 
+    FUEL_COST(
+        "&aType the fuel used per brew (e.g. 2), or &enone &afor the default:",
+        error = "&cInvalid fuel cost, try again.",
+        { _, state, input ->
+            val cost = input.toIntOrNull()?.takeIf { it >= 0 }
+            val isAccepted = isClear(input) || cost != null
+
+            if (isAccepted) {
+                state.fuelCost = cost
+            }
+
+            isAccepted
+        }
+    ),
+
+    REQUIRED_FUEL(
+        "&aType the only fuel item allowed (e.g. coal), or &enone &afor any fuel:",
+        error = "",
+        { _, state, input ->
+            state.requiredFuel = if (isClear(input)) "" else input
+            true
+        }
+    ),
+
     EXPERIENCE(
         "&aType the XP given per craft (e.g. 0.35), or &enone &afor 0:",
         error = "&cInvalid XP value, try again.",

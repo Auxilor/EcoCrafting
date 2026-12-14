@@ -43,6 +43,8 @@ class WizardState(draft: WizardDraft, val output: ItemStack) {
     var showWhenLocked: Boolean = false
     var repairCost: Int = 1
     var brewTime: Int? = null
+    var fuelCost: Int? = null
+    var requiredFuel: String = ""
     var giveResultItem: Boolean = true
     var playerCraftLimit: Int = UNLIMITED
     var globalCraftLimit: Int = UNLIMITED
@@ -78,6 +80,8 @@ class WizardState(draft: WizardDraft, val output: ItemStack) {
         showWhenLocked = other.showWhenLocked
         repairCost = other.repairCost
         brewTime = other.brewTime
+        fuelCost = other.fuelCost
+        requiredFuel = other.requiredFuel
     }
 
     fun toPendingRecipe(id: String) = PendingRecipe(
@@ -101,6 +105,8 @@ class WizardState(draft: WizardDraft, val output: ItemStack) {
         showWhenLocked = showWhenLocked,
         repairCost = repairCost,
         brewTime = brewTime,
+        fuelCost = fuelCost,
+        requiredFuel = requiredFuel,
         giveResultItem = giveResultItem,
         playerCraftLimit = playerCraftLimit,
         globalCraftLimit = globalCraftLimit
@@ -128,6 +134,8 @@ data class PendingRecipe(
     val showWhenLocked: Boolean,
     val repairCost: Int,
     val brewTime: Int?,
+    val fuelCost: Int? = null,
+    val requiredFuel: String = "",
     val giveResultItem: Boolean = true,
     val playerCraftLimit: Int = UNLIMITED,
     val globalCraftLimit: Int = UNLIMITED

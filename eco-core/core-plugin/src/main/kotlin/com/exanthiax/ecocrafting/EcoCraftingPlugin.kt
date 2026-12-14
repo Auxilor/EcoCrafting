@@ -32,6 +32,7 @@ import com.exanthiax.ecocrafting.limit.integration.CraftLimitPlaceholders
 import com.exanthiax.ecocrafting.limit.service.CraftCountStore
 import com.exanthiax.ecocrafting.limit.service.CraftLimitService
 import com.exanthiax.ecocrafting.recipe.integration.RecipeCapEnforcer
+import com.exanthiax.ecocrafting.recipe.integration.RecipeDiscoveryListener
 import com.exanthiax.ecocrafting.recipe.integration.RecipeLoader
 import com.exanthiax.ecocrafting.recipe.integration.VanillaRecipeScanner
 import com.exanthiax.ecocrafting.recipe.service.RecipeResolverService
@@ -84,6 +85,7 @@ class EcoCraftingPlugin : EcoPlugin() {
     private val categoryRefresh = CategoryRefresh(this, resolverService, vanillaRecipeScanner)
 
     private val recipeLoader = RecipeLoader(this, recipeService, recipeCapEnforcer, categoryService, report)
+    private val recipeDiscoveryListener = RecipeDiscoveryListener(this, recipeService)
 
     private val unlockService = RecipeUnlockService(RecipeUnlockStore(dataKeys), recipeService, BukkitEventDispatcher)
     private val craftLimitService = CraftLimitService(CraftCountStore(dataKeys), recipeService)
@@ -159,6 +161,7 @@ class EcoCraftingPlugin : EcoPlugin() {
     override fun handleReload() {
         categoryRefresh.refresh(categoryService.getCategories())
         shopIntegrationService.init()
+        recipeDiscoveryListener.discoverForOnlinePlayers()
         placeholderRegistrar.registerAll(listOf(CraftLimitPlaceholders(recipeService, craftLimitService)))
         unlockHolderProvider.warnIfHeavy()
 
@@ -211,7 +214,8 @@ class EcoCraftingPlugin : EcoPlugin() {
             workbenchListener,
             tradeSessionService,
             recipeCreatorChatListener,
-            recipeCreatorChatListener.chatListener()
+            recipeCreatorChatListener.chatListener(),
+            recipeDiscoveryListener
         )
     }
 

@@ -51,7 +51,7 @@ internal fun itemYamlValue(item: ItemStack?): String {
 
 // YAML double-quoted scalar: only backslash and the closing quote need escaping,
 // so free-form chat input (`:`, `#`, leading `*`, etc.) can't break the parse.
-private fun yamlQuote(value: String): String =
+internal fun yamlQuote(value: String): String =
     "\"" + value.replace(oldValue = "\\", newValue = "\\\\").replace(oldValue = "\"", newValue = "\\\"") + "\""
 
 // The config read/write half of the in-game recipe builder: finding/loading existing

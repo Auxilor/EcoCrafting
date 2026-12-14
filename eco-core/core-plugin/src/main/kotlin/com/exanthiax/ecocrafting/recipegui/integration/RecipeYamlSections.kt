@@ -58,11 +58,14 @@ internal fun WizardState.readOptions(yaml: YamlConfiguration) {
 
         "brewing_stand" -> {
             brewTime = yaml.takeIf { it.contains("brew-time") }?.getInt("brew-time")
+            fuelCost = yaml.takeIf { it.contains("fuel-cost") }?.getInt("fuel-cost")
+            requiredFuel = yaml.getString("required-fuel").orEmpty()
         }
 
         in COOKING_TYPES -> {
             cookTime = yaml.takeIf { it.contains("cook-time") }?.getInt("cook-time")
             experience = yaml.getDouble("experience")
+            requiredFuel = yaml.getString("required-fuel").orEmpty()
         }
 
         "villager" -> {
@@ -115,6 +118,7 @@ internal fun StringBuilder.appendTypeOptions(pending: PendingRecipe, existing: Y
         in COOKING_TYPES -> {
             pending.cookTime?.let { appendLine("cook-time: $it") }
             appendLine("experience: ${pending.experience}")
+            fuelLines(pending).forEach { appendLine(it) }
         }
 
         "stonecutter" -> {
@@ -128,6 +132,7 @@ internal fun StringBuilder.appendTypeOptions(pending: PendingRecipe, existing: Y
 
         "brewing_stand" -> {
             pending.brewTime?.let { appendLine("brew-time: $it") }
+            fuelLines(pending).forEach { appendLine(it) }
         }
 
         "villager" -> {
@@ -165,3 +170,13 @@ internal fun StringBuilder.appendOutput(pending: PendingRecipe) {
         }
     }
 }
+
+/**
+ * The `fuel-cost` and `required-fuel` lines for [pending]: the fuel cost only for a
+ * brewing stand, and a required fuel for anything but a campfire, which burns no fuel.
+ */
+private fun fuelLines(pending: PendingRecipe): List<String> = listOfNotNull(
+    pending.fuelCost?.takeIf { pending.typeKey == "brewing_stand" }?.let { "fuel-cost: $it" },
+    pending.requiredFuel.takeIf { it.isNotBlank() && pending.typeKey != "campfire" }
+        ?.let { "required-fuel: ${yamlQuote(it)}" }
+)

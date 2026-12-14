@@ -25,7 +25,6 @@ import org.bukkit.event.inventory.FurnaceSmeltEvent
 import org.bukkit.inventory.FurnaceInventory
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.modules.recipe.workstation.SmeltingRecipe
-import wiki.ecohub.modules.recipe.workstation.SmeltingType
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
 private const val CAMPFIRE_SLOTS = 4
@@ -37,14 +36,6 @@ private class Cook(
     val meta: EcoCraftingMeta,
     val item: ItemStack
 )
-
-private fun recipesFor(source: ItemStack, isCampfire: Boolean): Sequence<SmeltingRecipe> =
-    WorkstationRecipes.getAll(SmeltingRecipe::class.java)
-        .asSequence()
-        .filter { recipe ->
-            val isCampfireRecipe = recipe.smeltingType == SmeltingType.CAMPFIRE
-            isCampfireRecipe == isCampfire && recipe.input.matches(source)
-        }
 
 private fun moveFurnaceItems(inventory: FurnaceInventory, cook: Cook) {
     if (cook.meta.giveResultItem) {
@@ -113,7 +104,7 @@ class SmeltingListener(
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onSmelt(event: FurnaceSmeltEvent) {
-        val cook = begin(event, isCampfire = false) ?: return
+        val cook = begin(event) ?: return
         event.result = ItemStack(Material.AIR)
         val furnace = event.block.state as? Furnace
 
@@ -125,7 +116,7 @@ class SmeltingListener(
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onCampfire(event: BlockCookEvent) {
-        val cook = begin(event, isCampfire = true) ?: return
+        val cook = begin(event) ?: return
 
         if (!cook.meta.giveResultItem) {
             event.isCancelled = true
@@ -137,13 +128,13 @@ class SmeltingListener(
         finish(event, cook)
     }
 
-    private fun begin(event: BlockCookEvent, isCampfire: Boolean): Cook? {
+    private fun begin(event: BlockCookEvent): Cook? {
         val player = blockOwnerService.getActor(event.block.location)
-        val matches = recipesFor(event.source, isCampfire)
-        val recipe = player?.let { matches.firstOrNull() }
+        val match = WorkstationRecipes.getSmeltingRecipe(event.source, event.block.type)
+        val recipe = player?.let { match }
         val meta = recipe?.let { recipeService.getMeta(it.key) }
 
-        if (player == null && matches.any { recipeService.getMeta(it.key) != null }) {
+        if (player == null && match != null && recipeService.getMeta(match.key) != null) {
             event.isCancelled = true
         }
 
