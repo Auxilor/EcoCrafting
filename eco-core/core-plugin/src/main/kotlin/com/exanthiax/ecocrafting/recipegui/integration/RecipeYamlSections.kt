@@ -171,10 +171,6 @@ internal fun StringBuilder.appendOutput(pending: PendingRecipe) {
     }
 }
 
-/**
- * The `fuel-cost` and `required-fuel` lines for [pending]: the fuel cost only for a
- * brewing stand, and a required fuel for anything but a campfire, which burns no fuel.
- */
 private fun fuelLines(pending: PendingRecipe): List<String> = listOfNotNull(
     pending.fuelCost?.takeIf { pending.typeKey == "brewing_stand" }?.let { "fuel-cost: $it" },
     pending.requiredFuel.takeIf { it.isNotBlank() && pending.typeKey != "campfire" }

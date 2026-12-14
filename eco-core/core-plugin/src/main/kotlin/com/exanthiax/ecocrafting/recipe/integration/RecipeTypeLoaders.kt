@@ -72,11 +72,12 @@ internal fun RecipeLoader.loadCraftingTable(id: String, config: Config) {
 
 internal fun RecipeLoader.loadSmelting(id: String, config: Config, type: WSmeltingType) {
     val ingredient = parseIngredient(config.getString("input"))
+    val requiredFuel = config.requiredFuelOrNull()
     val recipe = SmeltingRecipe.builder(key(id), parseOutputItem(config), ingredient.matcher.toTestableItem(), type)
         .inputDisplay(ingredient.displayItem)
         .cookTime(if (config.has("cook-time")) config.getInt("cook-time") else -1)
         .experience(config.getStringOrNull("experience")?.toFloatOrNull() ?: 0f)
-        .also { builder -> config.requiredFuelOrNull()?.let { builder.requiredFuel(it) } }
+        .also { builder -> if (requiredFuel != null) builder.requiredFuel(requiredFuel) }
         .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     val displayType = when (type) {
@@ -143,6 +144,7 @@ internal fun RecipeLoader.loadStonecutter(id: String, config: Config) {
 internal fun RecipeLoader.loadBrewing(id: String, config: Config) {
     val base = parseIngredient(config.getStringOrNull("base").orEmpty())
     val ingredient = parseIngredient(config.getString("ingredient"))
+    val requiredFuel = config.requiredFuelOrNull()
     val recipe = BrewingRecipe.builder(
         key = key(id),
         output = parseOutputItem(config),
@@ -151,7 +153,7 @@ internal fun RecipeLoader.loadBrewing(id: String, config: Config) {
     )
         .brewTime(config.getIntOrNull("brew-time") ?: DEFAULT_BREW_TIME)
         .fuelCost(config.getIntOrNull("fuel-cost") ?: BrewingRecipe.DEFAULT_FUEL_COST)
-        .also { builder -> config.requiredFuelOrNull()?.let { builder.requiredFuel(it) } }
+        .also { builder -> if (requiredFuel != null) builder.requiredFuel(requiredFuel) }
         .also { builder -> config.withPermission { builder.permission(it) } }
         .build()
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.BREWING))
@@ -203,6 +205,5 @@ internal fun RecipeLoader.loadVillager(id: String, config: Config) {
     registerWithMeta(recipe, parseMeta(id, config, RecipeDisplayType.VILLAGER))
 }
 
-/** The only fuel item the recipe accepts, from `required-fuel`, or null for any fuel. */
 private fun Config.requiredFuelOrNull(): TestableItem? =
     getStringOrNull("required-fuel")?.let { Items.lookup(it) }
