@@ -1,7 +1,7 @@
 folia-supported: true
 name: ${pluginName}
 version: ${version}
-main: com.exanthiax.ecocrafting.EcoCraftingPlugin
+main: wiki.ecohub.ecocrafting.EcoCraftingPlugin
 api-version: "1.21"
 authors: [ Exanthiax, _OfTeN_, joogiebear, Auxilor, Callum ]
 depend:
