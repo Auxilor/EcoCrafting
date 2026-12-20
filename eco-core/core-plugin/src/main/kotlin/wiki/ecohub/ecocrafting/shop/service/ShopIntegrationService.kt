@@ -2,10 +2,10 @@ package wiki.ecohub.ecocrafting.shop.service
 
 import wiki.ecohub.ecocrafting.BuildConfig
 import wiki.ecohub.ecocrafting.EcoCraftingPlugin
-import wiki.ecohub.ecoshop.shop.BuyStatus
-import wiki.ecohub.ecoshop.shop.BuyType
-import wiki.ecohub.ecoshop.shop.ShopItem
-import wiki.ecohub.ecoshop.shop.shopItem
+import wiki.ecohub.ecoshop.api.EcoShopApi
+import wiki.ecohub.ecoshop.api.item.BuyStatus
+import wiki.ecohub.ecoshop.api.item.BuyType
+import wiki.ecohub.ecoshop.api.item.ShopItem
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -61,26 +61,19 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
     fun canAutoBuy(shiftClick: Boolean): Boolean = isAutoBuyEnabled() && (!requireShiftClick || shiftClick)
 
     fun getMaterialShopInfo(player: Player, material: ItemStack, amountNeeded: Int): MaterialShopInfo? {
-        val shopItem = if (isEnabled() && amountNeeded > 0) {
-            material.clone().apply { amount = 1 }.shopItem?.takeIf { it.isBuyable }
-        } else {
-            null
-        }
-        val price = shopItem?.buyPrice
+        val shopItem = if (isEnabled() && amountNeeded > 0) buyableItem(material) else null
 
-        return if (shopItem != null && price != null) {
+        return if (shopItem != null) {
+            val api = EcoShopApi.get()
             val purchaseTimes = shopItem.getPurchaseTimesFor(amountNeeded)
-            val status = shopItem.getBuyStatus(player, purchaseTimes, BuyType.NORMAL)
+            val status = api.buying.getBuyStatus(player, shopItem, purchaseTimes, BuyType.NORMAL)
 
             MaterialShopInfo(
                 amountNeeded = amountNeeded,
                 canAfford = status == BuyStatus.ALLOW,
                 canBuy = status == BuyStatus.ALLOW,
                 status = status.name,
-                priceDisplay = price.getDisplay(
-                    player,
-                    purchaseTimes * shopItem.getEffectiveBuyMultiplier(BuyType.NORMAL, player)
-                )
+                priceDisplay = api.buying.getPriceDisplay(player, shopItem, purchaseTimes, BuyType.NORMAL)
             )
         } else {
             null
@@ -120,9 +113,11 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
 
         for ((material, amount) in materials.filter { (_, amount) -> amount > 0 }) {
             val name = material.type.name
-            val shopItem = material.clone().apply { this.amount = 1 }.shopItem?.takeIf { it.isBuyable }
+            val shopItem = buyableItem(material)
             val purchaseTimes = shopItem?.getPurchaseTimesFor(amount)
-            val status = purchaseTimes?.let { shopItem.getBuyStatus(player, it, BuyType.NORMAL) }
+            val status = purchaseTimes?.let {
+                EcoShopApi.get().buying.getBuyStatus(player, shopItem, it, BuyType.NORMAL)
+            }
 
             when {
                 shopItem == null || purchaseTimes == null || status == null -> unavailable += name
@@ -141,8 +136,11 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
 
         for (purchase in purchases) {
             try {
-                purchase.shopItem.buy(player, purchase.times, BuyType.NORMAL)
-                purchased += purchase.name
+                if (EcoShopApi.get().buying.buy(player, purchase.shopItem, purchase.times, BuyType.NORMAL)) {
+                    purchased += purchase.name
+                } else {
+                    failed += purchase.name
+                }
             } catch (e: Exception) {
                 failed += purchase.name
                 plugin.logger.warning("Failed to buy '${purchase.name}' for ${player.name}: ${e.message ?: e}")
@@ -173,6 +171,9 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
 
     private fun itemsMessage(path: String, items: List<String>): String =
         plugin.langYml.getFormattedString(path).replace(oldValue = "%items%", newValue = items.joinToString(", "))
+
+    private fun buyableItem(material: ItemStack): ShopItem? =
+        EcoShopApi.get().items.getItem(material.asOne())?.takeIf { it.isBuyable }
 
     private fun ShopItem.getPurchaseTimesFor(amountNeeded: Int): Int {
         val buyAmount = this.buyAmount.coerceAtLeast(1)
