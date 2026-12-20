@@ -11,11 +11,8 @@ Every EcoCrafting command and the permission node it requires.
 |-----------------------------------------------------------|---------------------------------------------|-----------------------------------|
 | `/ecocrafting`                                            | Opens the category browser GUI              | `ecocrafting.command.ecocrafting` |
 | `/ecocrafting reload`                                     | Reloads the plugin                          | `ecocrafting.command.reload`      |
-| `/ecocrafting lookup <item>`                              | Look up the recipe for any item             | `ecocrafting.command.lookup`      |
 | `/ecocrafting open <category> [player]`                   | Open a specific category GUI                | `ecocrafting.command.open`        |
 | `/ecocrafting open-trade <ids> [player]`                  | Open a villager trade GUI with no villager  | `ecocrafting.command.opentrade`   |
-| `/ecocrafting debug`                                      | Debug the item held in main hand            | `ecocrafting.command.debug`       |
-| `/ecocrafting validate`                                   | Validate all categories and report warnings | `ecocrafting.command.validate`    |
 | `/ecocrafting list`                                       | List all loaded categories                  | `ecocrafting.command.list`        |
 | `/ecocrafting create`                                     | Open the in-game recipe creator GUI         | `ecocrafting.admin.create`        |
 | `/ecocrafting edit <recipe-id>`                           | Edit a recipe in the recipe creator GUI     | `ecocrafting.admin.edit`          |
@@ -25,7 +22,9 @@ Every EcoCrafting command and the permission node it requires.
 | `/ecocrafting lock <player> <recipe-id>`                  | Lock a recipe for a player                  | `ecocrafting.admin`               |
 | `/ecocrafting resetlimits <player\|global\|all> [recipe]` | Reset craft limits                          | `ecocrafting.admin`               |
 
-**Alias:** `/ecocrafting` can also be run as `/rbook`.
+**Aliases:** `/ecocrafting` can also be run as `/rbook` or `/recipebook`.
+
+`/ecocrafting`, `/ecocrafting open` and `/ecocrafting open-trade` are for everyone by default; the rest are for operators. `ecocrafting.command.*` grants the four `ecocrafting.command` nodes, and `ecocrafting.*` every permission, including `ecocrafting.limit.bypass`. `create`, `edit`, `confirm` and `cancel` need the premium version.
 
 ## Stonecutter recipe IDs
 
@@ -41,7 +40,8 @@ An output's own unlock or lock wins over the whole recipe's. The `unlock_recipe`
 | Permission                 | Description                                                                               |
 |----------------------------|-------------------------------------------------------------------------------------------|
 | `ecocrafting.open.others`  | Required to open a category GUI or trade GUI for another player (the `<player>` argument) |
-| `ecocrafting.limit.bypass` | Ignore craft limits. Crafts made with this are not counted                                |
+| `ecocrafting.limit.bypass` | Ignore craft limits. Crafts made with this are not counted. Not given to anyone by default |
+| `ecocrafting.recipe.<id>`  | Craft one recipe. `ecocrafting.recipe.*` is given to everyone by default                  |
 
 <hr/>
 
