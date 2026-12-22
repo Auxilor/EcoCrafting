@@ -171,7 +171,7 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
         plugin.langYml.getFormattedString(path).replace(oldValue = "%items%", newValue = items.joinToString(", "))
 
     private fun buyableItem(material: ItemStack): ShopItem? =
-        EcoShopApi.get().items.getItem(material.asOne())?.takeIf { it.isBuyable }
+        EcoShopApi.get().items.getItem(material.clone().apply { amount = 1 })?.takeIf { it.isBuyable }
 }
 
 private fun ShopItem.getPurchaseTimesFor(amountNeeded: Int): Int {
