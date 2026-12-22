@@ -107,7 +107,7 @@ class RecipeGUI(
         }
 
         if (recipe.ingredients.any { it.allDisplayItems.size > 1 }) {
-            refreshTask = plugin.scheduler.on(player).runTimer(REFRESH_TICKS, REFRESH_TICKS) {
+            refreshTask = plugin.scheduler.onEntity(player).runTimer(REFRESH_TICKS, REFRESH_TICKS) {
                 builtMenu.refresh(player)
             }
         }

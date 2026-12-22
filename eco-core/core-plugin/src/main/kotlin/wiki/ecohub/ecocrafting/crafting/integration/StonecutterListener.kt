@@ -123,6 +123,6 @@ class StonecutterListener(
     }
 
     private fun refresh(player: Player) {
-        plugin.scheduler.on(player).run { player.updateInventory() }
+        plugin.scheduler.onEntity(player).run { player.updateInventory() }
     }
 }

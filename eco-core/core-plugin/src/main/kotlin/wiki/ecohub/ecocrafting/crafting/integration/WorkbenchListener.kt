@@ -119,7 +119,7 @@ class WorkbenchListener(
         if (recipe != null) {
             event.result = recipe.output?.clone()
             val viewer = event.view.player
-            plugin.scheduler.on(viewer).run {
+            plugin.scheduler.onEntity(viewer).run {
                 (viewer as? Player)?.updateInventory()
             }
         }
@@ -264,7 +264,7 @@ class WorkbenchListener(
         when {
             recipe is VillagerRecipe && !meta.giveResultItem -> {
                 val taken = item.clone()
-                plugin.scheduler.on(player).run {
+                plugin.scheduler.onEntity(player).run {
                     if (player.itemOnCursor.isSimilar(taken)) {
                         player.setItemOnCursor(null)
                     } else {

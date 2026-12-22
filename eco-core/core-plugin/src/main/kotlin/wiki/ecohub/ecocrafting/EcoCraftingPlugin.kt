@@ -93,7 +93,7 @@ class EcoCraftingPlugin : EcoPlugin() {
     private val libreforge = LibreforgeRegistrations(recipeService, unlockService, craftLimitService)
     private val unlockHolderProvider = RecipeUnlockHolderProvider(this, recipeService, unlockService) {
         Effects.compile(
-            listOf(config { "id" to libreforge.unlockCheck.id }),
+            listOf(config { "id" setTo libreforge.unlockCheck.id }),
             ViolationContext(this, "unlock-conditions")
         )
     }

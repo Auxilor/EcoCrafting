@@ -68,7 +68,7 @@ private class QuickCrafter(private val context: RecipeGUIContext, private val re
     }
 
     private fun retryAfterPurchase(target: Player, attempts: Int = 0) {
-        plugin.scheduler.on(target).runLater(1L) {
+        plugin.scheduler.onEntity(target).runLater(1L) {
             val result = services.quickCraft(target, recipe).craft()
             val isWaiting = !result.success && result.failure is CraftFailure.MissingMaterials
 

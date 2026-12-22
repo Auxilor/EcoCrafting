@@ -51,7 +51,7 @@ class RecipeDiscoveryListener(
     fun discoverForOnlinePlayers() {
         val keys = discoveredKeys()
         for (player in plugin.server.onlinePlayers) {
-            plugin.scheduler.on(player).run { discover(player, keys) }
+            plugin.scheduler.onEntity(player).run { discover(player, keys) }
         }
     }
 }

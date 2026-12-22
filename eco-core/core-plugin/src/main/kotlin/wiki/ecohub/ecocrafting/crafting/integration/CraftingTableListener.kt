@@ -185,7 +185,7 @@ class CraftingTableListener(
             }
         }
 
-        plugin.scheduler.on(player).run { player.updateInventory() }
+        plugin.scheduler.onEntity(player).run { player.updateInventory() }
     }
 
     private fun craft(event: CraftItemEvent, recipe: CrafterRecipe, meta: EcoCraftingMeta, needsTakeover: Boolean) {

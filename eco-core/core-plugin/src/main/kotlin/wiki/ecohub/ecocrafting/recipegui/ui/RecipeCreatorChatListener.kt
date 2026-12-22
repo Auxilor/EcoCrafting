@@ -21,7 +21,7 @@ class RecipeCreatorChatListener(
     fun handleInput(player: Player, message: String): Boolean {
         val handler = recipeCreatorGUI.awaitingInput.remove(player.uniqueId) ?: return false
 
-        plugin.scheduler.on(player).run {
+        plugin.scheduler.onEntity(player).run {
             if (message.trim().equals("cancel", ignoreCase = true)) {
                 recipeCreatorGUI.cancelSave(player)
             } else {

@@ -88,6 +88,6 @@ class SmithingListener(
             meta.fireCraftEffects(player, recipe, item, 1, inventory.location?.block)
         }
 
-        plugin.scheduler.on(player).run { player.updateInventory() }
+        plugin.scheduler.onEntity(player).run { player.updateInventory() }
     }
 }
