@@ -136,7 +136,7 @@ class RecipeResolverService(
     }
 
     private fun resolveUncached(clean: ItemStack): ResolvedRecipe? =
-        Items.getCustomItem(clean)?.let { findEcoRecipe(it, air, plugin) }
+        Items.getCustomItem(clean)?.let { findEcoRecipe(it, air) }
             ?: WorkstationRecipes.getAll().firstNotNullOfOrNull { resolvedIfProduces(it, clean) }
             ?: findBukkitRecipe(clean, air, plugin.configYml.getBool("strict-item-matching"))
 
@@ -153,7 +153,7 @@ class RecipeResolverService(
     fun resolveAll(itemStack: ItemStack): List<ResolvedRecipe> {
         val clean = itemStack.clone().apply { amount = 1 }
         val results = Items.getCustomItem(clean)
-            ?.let { findEcoRecipe(it, air, plugin) }
+            ?.let { findEcoRecipe(it, air) }
             .let { listOfNotNull(it).toMutableList() }
 
         workstationRecipesFor(clean).forEach { workstation ->

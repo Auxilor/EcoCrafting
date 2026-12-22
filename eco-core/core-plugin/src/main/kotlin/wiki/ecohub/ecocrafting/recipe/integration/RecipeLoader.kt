@@ -156,20 +156,20 @@ class RecipeLoader(
     }
 
     private fun load(id: String, config: Config, type: String) {
-        try {
+        runCatching {
             val loader = checkNotNull(typeLoaders[type]) { "Unknown recipe type: $type" }
             loader(this, id, config)
             loadedCount.incrementAndGet()
-        } catch (e: Exception) {
+        }.onFailure { error ->
             capEnforcer.release(type, id)
-            plugin.logger.warning("Failed to load recipe $id: ${e.message ?: e}")
+            plugin.logger.warning("Failed to load recipe $id: ${error.message ?: error}")
         }
     }
 
     override fun afterReload(plugin: EcoPlugin) {
         report.recordLoaded("recipes", loadedCount.get())
         if (plugin.configYml.getBool("villager-scan-on-reload")) scanVillagers()
-        recipeService.allKeys().forEach { key -> registerInCategory(key) }
+        recipeService.keys.forEach { key -> registerInCategory(key) }
     }
 
     private fun registerInCategory(key: NamespacedKey) {

@@ -38,13 +38,11 @@ fun recipeMeta(
 class FakeProfiles {
     private val stored = ConcurrentHashMap<Pair<Any, PersistentDataKey<*>>, List<String>>()
 
-    @Suppress("F010")
     fun install(vararg players: OfflinePlayer) {
         mockkStatic(Bukkit::class)
         mockkStatic("wiki.ecohub.game.entity.player.OfflinePlayersKt")
         mockkStatic("wiki.ecohub.core.platform.ServersKt")
-        val server = mockk<Server>()
-        every { Bukkit.isPrimaryThread() } returns true
+        val server = mockk<Server> { every { isPrimaryThread } returns true }
         every { Bukkit.getServer() } returns server
         every { server.profile } returns fake(server)
         players.forEach { every { it.profile } returns fake(it) }

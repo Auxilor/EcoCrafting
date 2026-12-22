@@ -25,7 +25,7 @@ class RecipeUnlockHolderProvider(
         get() = plugin.configYml.getBoolOrNull("unlock-conditions.live") != false
 
     fun warnIfHeavy() {
-        val liveUnlockRecipes = recipeService.autoUnlockKeys().size
+        val liveUnlockRecipes = recipeService.autoUnlockKeys.size
         if (isLive && liveUnlockRecipes > HEAVY_LIVE_RECIPES) {
             plugin.logger.warning(
                 "$liveUnlockRecipes recipes use live unlock checks. " +
@@ -40,7 +40,7 @@ class RecipeUnlockHolderProvider(
         return if (player == null) {
             emptyList()
         } else {
-            recipeService.autoUnlockKeys().mapNotNull { key -> holderFor(player, key) }
+            recipeService.autoUnlockKeys.mapNotNull { key -> holderFor(player, key) }
         }
     }
 

@@ -31,7 +31,7 @@ class RecipeDiscoveryListener(
 ) : Listener {
     private fun discoveredKeys(): List<NamespacedKey> {
         val discoverByDefault = plugin.configYml.getBool("discover-recipes")
-        return recipeService.allKeys().filter { key ->
+        return recipeService.keys.filter { key ->
             recipeService.getMeta(key)?.isDiscovered(discoverByDefault) == true
         }
     }

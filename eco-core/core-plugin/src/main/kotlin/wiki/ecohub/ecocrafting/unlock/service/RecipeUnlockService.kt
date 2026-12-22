@@ -1,5 +1,6 @@
 package wiki.ecohub.ecocrafting.unlock.service
 
+import wiki.ecohub.core.platform.isTickThread
 import wiki.ecohub.ecocrafting.api.event.PlayerRecipeLockEvent
 import wiki.ecohub.ecocrafting.api.event.PlayerRecipeUnlockEvent
 import wiki.ecohub.ecocrafting.api.unlock.UnlocksManager
@@ -7,6 +8,7 @@ import wiki.ecohub.ecocrafting.core.event.EventDispatcher
 import wiki.ecohub.ecocrafting.libreforge.triggers.TriggerRecipeUnlocked
 import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
 import wiki.ecohub.ecocrafting.recipe.service.RecipeService
+import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
@@ -31,7 +33,7 @@ class RecipeUnlockService(
     override fun unlock(player: Player, recipeKey: NamespacedKey): Boolean {
         val outputKeys = recipeService.groupOutputs(recipeKey)
         if (outputKeys == null && recipeService.getMeta(recipeKey) == null ||
-            !events.dispatch(PlayerRecipeUnlockEvent(player, recipeKey))
+            !events.dispatch(PlayerRecipeUnlockEvent(player, recipeKey, isAsync = !Bukkit.getServer().isTickThread()))
         ) {
             return false
         }
@@ -42,7 +44,7 @@ class RecipeUnlockService(
     override fun lock(player: Player, recipeKey: NamespacedKey): Boolean {
         val outputKeys = recipeService.groupOutputs(recipeKey)
         if (outputKeys == null && recipeService.getMeta(recipeKey) == null ||
-            !events.dispatch(PlayerRecipeLockEvent(player, recipeKey))
+            !events.dispatch(PlayerRecipeLockEvent(player, recipeKey, isAsync = !Bukkit.getServer().isTickThread()))
         ) {
             return false
         }
@@ -57,7 +59,7 @@ class RecipeUnlockService(
             isLocked(player, key, meta)
         val unlocked = canAutoUnlock &&
             meta.unlockConditions.areMet(player.toDispatcher(), EmptyProvidedHolder) &&
-            events.dispatch(PlayerRecipeUnlockEvent(player, key))
+            events.dispatch(PlayerRecipeUnlockEvent(player, key, isAsync = !Bukkit.getServer().isTickThread()))
 
         if (unlocked) {
             store.unlock(player, key)
@@ -68,7 +70,7 @@ class RecipeUnlockService(
     }
 
     fun checkAutoUnlocks(player: Player) {
-        for (key in recipeService.autoUnlockKeys()) {
+        for (key in recipeService.autoUnlockKeys) {
             recipeService.getMeta(key)?.let { meta -> checkAutoUnlock(player, key, meta) }
         }
     }

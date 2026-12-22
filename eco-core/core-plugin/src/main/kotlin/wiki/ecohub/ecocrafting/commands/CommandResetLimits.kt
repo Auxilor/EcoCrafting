@@ -37,7 +37,7 @@ internal fun CommandBuilder<CommandSender>.resetLimitsCommand(
     completes {
         when (args.size) {
             1 -> listOf("global", "all") + playerNames()
-            2 -> recipeService.allKeys().filter { recipeService.getMeta(it)?.hasCraftLimit == true }.map { it.key }
+            2 -> recipeService.keys.filter { recipeService.getMeta(it)?.hasCraftLimit == true }.map { it.key }
             else -> emptyList()
         }
     }

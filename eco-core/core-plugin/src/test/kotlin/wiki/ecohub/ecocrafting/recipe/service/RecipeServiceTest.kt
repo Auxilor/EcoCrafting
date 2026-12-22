@@ -42,7 +42,7 @@ class RecipeServiceTest {
         service.register(key, meta())
 
         assertEquals(RecipeDisplayType.CRAFTING, service.getMeta(key)?.displayType)
-        assertEquals(setOf(key), service.allKeys())
+        assertEquals(setOf(key), service.keys)
     }
 
     @Test
@@ -57,10 +57,10 @@ class RecipeServiceTest {
     fun `variants resolve to base`() {
         val base = NamespacedKey("ecocrafting", "example")
         val variant = NamespacedKey("ecocrafting", "example_rot90")
-        service.registerVariant(variantKey = variant, baseKey = base)
+        service.variants.register(variantKey = variant, baseKey = base)
 
-        assertEquals(base, service.baseKeyForVariant(variant))
-        assertEquals(base, service.baseKeyForVariant(base))
+        assertEquals(base, service.variants.baseKeyFor(variant))
+        assertEquals(base, service.variants.baseKeyFor(base))
     }
 
     /**
@@ -76,7 +76,7 @@ class RecipeServiceTest {
     fun `resolveBaseKey strips suffix`() {
         val base = NamespacedKey("ecocrafting", "example")
         val variant = NamespacedKey("ecocrafting", "example_rot90")
-        service.registerVariant(variantKey = variant, baseKey = base)
+        service.variants.register(variantKey = variant, baseKey = base)
 
         assertEquals(base, service.resolveBaseKey(base))
         assertEquals(base, service.resolveBaseKey(NamespacedKey("ecocrafting", "example_displayed")))
@@ -93,12 +93,12 @@ class RecipeServiceTest {
         val base = NamespacedKey("ecocrafting", "example")
         val variant = NamespacedKey("ecocrafting", "example_rot90")
         service.register(base, meta())
-        service.registerVariant(variantKey = variant, baseKey = base)
+        service.variants.register(variantKey = variant, baseKey = base)
 
         service.clear()
 
         assertNull(service.getMeta(base))
-        assertEquals(variant, service.baseKeyForVariant(variant))
+        assertEquals(variant, service.variants.baseKeyFor(variant))
     }
 
     @Test

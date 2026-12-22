@@ -41,7 +41,7 @@ internal fun CommandBuilder<CommandSender>.recipeAccessCommand(
     completes {
         when (args.size) {
             1 -> playerNames()
-            2 -> (recipeService.groupKeys() + recipeService.allKeys()).map { it.key }
+            2 -> (recipeService.groupKeys() + recipeService.keys).map { it.key }
             else -> emptyList()
         }
     }

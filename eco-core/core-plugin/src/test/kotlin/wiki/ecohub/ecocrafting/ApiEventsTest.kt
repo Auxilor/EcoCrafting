@@ -101,7 +101,7 @@ class ApiEventsTest {
 
     @Test
     fun `unlock event is cancellable`() {
-        val event = PlayerRecipeUnlockEvent(player, key)
+        val event = PlayerRecipeUnlockEvent(player, key, isAsync = false)
 
         assertEquals(key, event.recipeKey)
         assertFalse(event.isAsynchronous)
@@ -110,7 +110,7 @@ class ApiEventsTest {
 
     @Test
     fun `lock event is cancellable`() {
-        val event = PlayerRecipeLockEvent(player, key)
+        val event = PlayerRecipeLockEvent(player, key, isAsync = false)
 
         assertEquals(key, event.recipeKey)
         assertFalse(event.isAsynchronous)

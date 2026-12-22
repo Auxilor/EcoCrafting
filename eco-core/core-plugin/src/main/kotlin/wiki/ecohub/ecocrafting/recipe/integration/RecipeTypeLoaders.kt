@@ -57,7 +57,7 @@ internal fun RecipeLoader.loadCraftingTable(id: String, config: Config) {
         generateSymmetryVariants(ingredients).forEach { (suffix, variantParts) ->
             val variantKey = NamespacedKey("ecocrafting", "${baseKey.key}$suffix")
             registerEcoVariant(variantKey, variantParts)
-            recipeService.registerVariant(variantKey, baseKey)
+            recipeService.variants.register(variantKey, baseKey)
         }
     }
 

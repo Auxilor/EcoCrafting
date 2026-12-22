@@ -70,13 +70,12 @@ class RecipeUnlockServiceTest {
     )
 
     @BeforeEach
-    @Suppress("F010")
     fun setUp() {
         val plugin = mockk<EcoCraftingPlugin>(relaxed = true)
         every { plugin.logger } returns Logger.getLogger("RecipeUnlockServiceTest")
         recipeService = RecipeService(plugin)
         mockkStatic(Bukkit::class)
-        every { Bukkit.isPrimaryThread() } returns true
+        every { Bukkit.getServer() } returns mockk { every { isPrimaryThread } returns true }
         store = spyk(RecipeUnlockStore(mockk<PlayerDataKeys>(relaxed = true)))
         unlockService = spyk(RecipeUnlockService(store, recipeService) { allowEvents })
         every { unlockService.isLocked(player, any(), any()) } answers { secondArg<NamespacedKey>() !in unlocked }
@@ -170,9 +169,9 @@ class RecipeUnlockServiceTest {
             meta(lockedByDefault = false, unlockConditions = conditions(true))
         )
 
-        assertEquals(setOf(candidate), recipeService.autoUnlockKeys())
+        assertEquals(setOf(candidate), recipeService.autoUnlockKeys)
 
         recipeService.clear()
-        assertTrue(recipeService.autoUnlockKeys().isEmpty())
+        assertTrue(recipeService.autoUnlockKeys.isEmpty())
     }
 }

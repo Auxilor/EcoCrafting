@@ -133,15 +133,16 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
         val failed = mutableListOf<String>()
 
         for (purchase in purchases) {
-            try {
-                if (EcoShopApi.get().buying.buy(player, purchase.shopItem, purchase.times, BuyType.NORMAL)) {
-                    purchased += purchase.name
-                } else {
-                    failed += purchase.name
-                }
-            } catch (e: Exception) {
+            val isBought = runCatching {
+                EcoShopApi.get().buying.buy(player, purchase.shopItem, purchase.times, BuyType.NORMAL)
+            }.onFailure { error ->
+                plugin.logger.warning("Failed to buy '${purchase.name}' for ${player.name}: ${error.message ?: error}")
+            }.getOrDefault(false)
+
+            if (isBought) {
+                purchased += purchase.name
+            } else {
                 failed += purchase.name
-                plugin.logger.warning("Failed to buy '${purchase.name}' for ${player.name}: ${e.message ?: e}")
             }
         }
 

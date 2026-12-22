@@ -11,26 +11,29 @@ import java.util.concurrent.ConcurrentHashMap
 
 class RecipeService(private val plugin: EcoCraftingPlugin) : RecipesManager {
     private val meta: MutableMap<NamespacedKey, EcoCraftingMeta> = Collections.synchronizedMap(linkedMapOf())
-    private val variantToBase = ConcurrentHashMap<NamespacedKey, NamespacedKey>()
     private val groups = ConcurrentHashMap<NamespacedKey, List<NamespacedKey>>()
-    private val autoUnlockKeys: MutableSet<NamespacedKey> = Collections.synchronizedSet(linkedSetOf())
+    private val autoUnlocks: MutableSet<NamespacedKey> = Collections.synchronizedSet(linkedSetOf())
     private val warnedInvalidRecipeIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    // Bukkit-key suffixes eco appends to its registered crafting recipes.
-    private val ecoKeySuffixes = listOf("_displayed", "_crafter")
+    /** The rotated and mirrored copies of each recipe. */
+    val variants = RecipeVariants()
+
+    val keys: Set<NamespacedKey>
+        get() = synchronized(meta) { meta.keys.toSet() }
+
+    val allMeta: Collection<EcoCraftingMeta>
+        get() = synchronized(meta) { meta.values.toList() }
+
+    /** The recipes that unlock on their own once their conditions are met. */
+    val autoUnlockKeys: Set<NamespacedKey>
+        get() = synchronized(autoUnlocks) { autoUnlocks.toSet() }
 
     fun register(key: NamespacedKey, meta: EcoCraftingMeta) {
         this.meta[key] = meta
-        if (meta.lockedByDefault && meta.unlockConditions.isNotEmpty()) autoUnlockKeys += key else autoUnlockKeys -= key
+        if (meta.lockedByDefault && meta.unlockConditions.isNotEmpty()) autoUnlocks += key else autoUnlocks -= key
     }
 
     fun getMeta(key: NamespacedKey): EcoCraftingMeta? = meta[key]
-
-    fun allKeys(): Set<NamespacedKey> = synchronized(meta) { meta.keys.toSet() }
-
-    fun allMeta(): Collection<EcoCraftingMeta> = synchronized(meta) { meta.values.toList() }
-
-    fun autoUnlockKeys(): Set<NamespacedKey> = synchronized(autoUnlockKeys) { autoUnlockKeys.toSet() }
 
     override fun getRecipes(): List<CustomRecipe> = synchronized(meta) { meta.map { RecipeEntry(it.key, it.value) } }
 
@@ -46,30 +49,13 @@ class RecipeService(private val plugin: EcoCraftingPlugin) : RecipesManager {
 
     override fun groupKeys(): Set<NamespacedKey> = groups.keys.toSet()
 
-    fun registerVariant(variantKey: NamespacedKey, baseKey: NamespacedKey) {
-        variantToBase[variantKey] = baseKey
-    }
-
-    fun baseKeyForVariant(key: NamespacedKey): NamespacedKey = variantToBase[key] ?: key
-
-    // Normalizes ANY eco-generated crafting-recipe key to its base recipe key: strips the
-    // `_displayed`/`_crafter` Bukkit suffixes eco appends when registering, then maps a
-    // symmetry-variant key (`<id>_rot90`, `<id>_rot90_displayed`, ...) back to the base
-    // recipe it was generated from. This is the single point every craft/resolve path uses
-    // so rotated placements inherit the base recipe's lock/price/conditions and collapse to
-    // one entry in the recipe book.
-    override fun resolveBaseKey(key: NamespacedKey): NamespacedKey {
-        val stripped = ecoKeySuffixes.firstOrNull { key.key.endsWith(it) }
-            ?.let { NamespacedKey(key.namespace, key.key.removeSuffix(it)) }
-            ?: key
-        return baseKeyForVariant(stripped)
-    }
+    override fun resolveBaseKey(key: NamespacedKey): NamespacedKey = variants.resolveBaseKey(key)
 
     fun clear() {
         meta.clear()
-        variantToBase.clear()
+        variants.clear()
         groups.clear()
-        autoUnlockKeys.clear()
+        autoUnlocks.clear()
     }
 
     // Builds an "ecocrafting"-namespaced NamespacedKey from a config-supplied recipe id,

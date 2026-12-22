@@ -64,7 +64,7 @@ class RecipesApiTest {
     @Test
     fun `base keys and groups resolve`() {
         val variant = NamespacedKey("ecocrafting", "example_rot90")
-        service.registerVariant(variantKey = variant, baseKey = key)
+        service.variants.register(variantKey = variant, baseKey = key)
         service.registerGroup(group, listOf(key))
 
         assertEquals(key, service.resolveBaseKey(NamespacedKey("ecocrafting", "example_rot90_displayed")))

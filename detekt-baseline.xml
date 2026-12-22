@@ -1,10 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>TooGenericExceptionCaught:EcoRecipeMapping.kt:e: Exception</ID>
-    <ID>TooGenericExceptionCaught:RecipeLoader.kt:RecipeLoader$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ShopIntegrationService.kt:ShopIntegrationService$e: Exception</ID>
-    <ID>TooManyFunctions:RecipeService.kt:RecipeService : RecipesManager</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

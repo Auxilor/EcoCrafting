@@ -182,7 +182,7 @@ class EcoCraftingPlugin : EcoPlugin() {
             ecoCraftingCommand(categoryService, guiServices) {
                 reloadSubcommand(
                     "ecocrafting.command.reload",
-                    "count" to { recipeService.allKeys().size }
+                    "count" to { recipeService.keys.size }
                 )
                 openCommand(categoryService, guiServices)
                 openTradeCommand(recipeService, tradeMerchantFactory)
@@ -230,16 +230,16 @@ class EcoCraftingPlugin : EcoPlugin() {
             if (BuildConfig.FREE_VERSION) "Free" else "Premium"
         },
         EcoMetricsChart.AdvancedPie("recipes_per_workstation") {
-            recipeService.allMeta()
+            recipeService.allMeta
                 .groupingBy { it.displayType.name }
                 .eachCount()
                 .ifEmpty { null }
         },
         EcoMetricsChart.SingleLine("total_recipes") {
-            recipeService.allMeta().size
+            recipeService.allMeta.size
         },
         EcoMetricsChart.AdvancedPie("recipes_give_result_item") {
-            recipeService.allMeta()
+            recipeService.allMeta
                 .groupingBy { it.giveResultItem.toString() }
                 .eachCount()
                 .ifEmpty { null }

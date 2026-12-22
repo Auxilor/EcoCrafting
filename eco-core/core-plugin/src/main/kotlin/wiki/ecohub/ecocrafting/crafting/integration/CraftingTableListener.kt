@@ -156,7 +156,7 @@ class CraftingTableListener(
     private fun handleCraft(event: CraftItemEvent, player: Player, recipeKey: NamespacedKey) {
         val matrixMatch = findCraftingTableRecipe(event.inventory.matrix)
         val directMatch = trustedEventRecipe(
-            fromEvent = WorkstationRecipes.getByKey(recipeService.baseKeyForVariant(recipeKey)) as? CrafterRecipe,
+            fromEvent = WorkstationRecipes.getByKey(recipeService.variants.baseKeyFor(recipeKey)) as? CrafterRecipe,
             fromGrid = matrixMatch
         )
         val recipe = directMatch
