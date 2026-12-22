@@ -63,7 +63,7 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
     fun getMaterialShopInfo(player: Player, material: ItemStack, amountNeeded: Int): MaterialShopInfo? {
         val shopItem = if (isEnabled() && amountNeeded > 0) buyableItem(material) else null
 
-        return if (shopItem != null) {
+        return shopItem?.let {
             val api = EcoShopApi.get()
             val purchaseTimes = shopItem.getPurchaseTimesFor(amountNeeded)
             val status = api.buying.getBuyStatus(player, shopItem, purchaseTimes, BuyType.NORMAL)
@@ -75,8 +75,6 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
                 status = status.name,
                 priceDisplay = api.buying.getPriceDisplay(player, shopItem, purchaseTimes, BuyType.NORMAL)
             )
-        } else {
-            null
         }
     }
 
@@ -174,11 +172,11 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
 
     private fun buyableItem(material: ItemStack): ShopItem? =
         EcoShopApi.get().items.getItem(material.asOne())?.takeIf { it.isBuyable }
+}
 
-    private fun ShopItem.getPurchaseTimesFor(amountNeeded: Int): Int {
-        val buyAmount = this.buyAmount.coerceAtLeast(1)
-        return ((amountNeeded + buyAmount - 1) / buyAmount).coerceAtLeast(1)
-    }
+private fun ShopItem.getPurchaseTimesFor(amountNeeded: Int): Int {
+    val buyAmount = this.buyAmount.coerceAtLeast(1)
+    return ((amountNeeded + buyAmount - 1) / buyAmount).coerceAtLeast(1)
 }
 
 private class Purchase(val shopItem: ShopItem, val times: Int, val name: String)
