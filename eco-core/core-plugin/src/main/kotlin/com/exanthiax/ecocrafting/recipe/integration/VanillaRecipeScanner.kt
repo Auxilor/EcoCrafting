@@ -1,5 +1,6 @@
 package com.exanthiax.ecocrafting.recipe.integration
 
+import com.willfp.eco.core.recipe.Recipes
 import com.exanthiax.ecocrafting.category.model.RecipeCategory
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.Bukkit
@@ -41,10 +42,10 @@ class VanillaRecipeScanner {
         }
 
         // recipeIterator may omit furnace/stonecutter/smoker in some Paper builds;
-        // supplement by checking getRecipesFor every item material
+        // supplement by looking up recipes for every item material
         for (material in Material.values()) {
             if (material.isAir || !material.isItem || material in seen) continue
-            val hasVanilla = Bukkit.getRecipesFor(ItemStack(material)).any { recipe ->
+            val hasVanilla = Recipes.getBukkitRecipesFor(ItemStack(material)).any { recipe ->
                 (recipe as? Keyed)?.key?.namespace == "minecraft"
             }
             if (hasVanilla && seen.add(material)) results.add(ItemStack(material))

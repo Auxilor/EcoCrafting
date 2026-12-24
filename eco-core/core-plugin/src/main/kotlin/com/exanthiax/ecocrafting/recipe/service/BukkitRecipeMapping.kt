@@ -1,12 +1,12 @@
 package com.exanthiax.ecocrafting.recipe.service
 
+import com.willfp.eco.core.recipe.Recipes
 import com.exanthiax.ecocrafting.recipe.model.IngredientMatcher
 import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
 import com.exanthiax.ecocrafting.recipe.model.RecipeIngredient
 import com.exanthiax.ecocrafting.recipe.model.RecipeSource
 import com.exanthiax.ecocrafting.recipe.model.ResolvedRecipe
 import com.exanthiax.ecocrafting.recipe.model.asDisplayAlternatives
-import org.bukkit.Bukkit
 import org.bukkit.inventory.BlastingRecipe
 import org.bukkit.inventory.CampfireRecipe
 import org.bukkit.inventory.CookingRecipe
@@ -23,14 +23,14 @@ import org.bukkit.inventory.StonecuttingRecipe as BukkitStonecuttingRecipe
 // eco or EcoCrafting) into ResolvedRecipe - the last-resort fallback in resolution order.
 
 internal fun findBukkitRecipe(stack: ItemStack, air: ItemStack, strict: Boolean): ResolvedRecipe? {
-    return Bukkit.getRecipesFor(stack).firstNotNullOfOrNull { recipe ->
+    return Recipes.getBukkitRecipesFor(stack).firstNotNullOfOrNull { recipe ->
         val resolved = recipe.toResolvedRecipeOrNull(air) ?: return@firstNotNullOfOrNull null
         if (strict && !resolved.output.isSimilar(stack)) null else resolved
     }
 }
 
 internal fun findAllBukkitRecipes(stack: ItemStack, air: ItemStack, strict: Boolean): List<ResolvedRecipe> {
-    return Bukkit.getRecipesFor(stack).mapNotNull { recipe ->
+    return Recipes.getBukkitRecipesFor(stack).mapNotNull { recipe ->
         val resolved = recipe.toResolvedRecipeOrNull(air) ?: return@mapNotNull null
         if (strict && !resolved.output.isSimilar(stack)) null else resolved
     }
