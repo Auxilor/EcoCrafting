@@ -1,6 +1,7 @@
 package com.exanthiax.ecocrafting.recipe.service
 
 import com.willfp.eco.core.items.Items
+import com.willfp.eco.core.recipe.Recipes
 import com.willfp.eco.core.recipe.workstation.WorkstationRecipes
 import com.exanthiax.ecocrafting.EcoCraftingPlugin
 import com.exanthiax.ecocrafting.recipe.model.RecipeDisplayType
@@ -62,6 +63,8 @@ class RecipeResolverService(
     }
 
     fun clearCache() {
+        // Other plugins can change recipes without eco knowing, so a reload always reads them again.
+        Recipes.invalidateBukkitRecipes()
         synchronized(resolveCache) { resolveCache.clear() }
     }
 
