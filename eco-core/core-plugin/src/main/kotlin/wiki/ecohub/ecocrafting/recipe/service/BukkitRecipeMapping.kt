@@ -6,7 +6,6 @@ import wiki.ecohub.ecocrafting.recipe.model.RecipeIngredient
 import wiki.ecohub.ecocrafting.recipe.model.RecipeSource
 import wiki.ecohub.ecocrafting.recipe.model.ResolvedRecipe
 import wiki.ecohub.ecocrafting.recipe.model.asDisplayAlternatives
-import org.bukkit.Bukkit
 import org.bukkit.inventory.BlastingRecipe
 import org.bukkit.inventory.CampfireRecipe
 import org.bukkit.inventory.CookingRecipe
@@ -18,6 +17,7 @@ import org.bukkit.inventory.ShapedRecipe
 import org.bukkit.inventory.ShapelessRecipe
 import org.bukkit.inventory.SmithingTransformRecipe
 import org.bukkit.inventory.SmokingRecipe
+import wiki.ecohub.modules.recipe.crafting.Recipes
 import org.bukkit.inventory.StonecuttingRecipe as BukkitStonecuttingRecipe
 
 // Maps plain vanilla/other-plugin Bukkit recipes (i.e. anything not registered through
@@ -26,13 +26,13 @@ import org.bukkit.inventory.StonecuttingRecipe as BukkitStonecuttingRecipe
 private const val GRID_WIDTH = 3
 
 internal fun findBukkitRecipe(stack: ItemStack, air: ItemStack, strict: Boolean): ResolvedRecipe? {
-    return Bukkit.getRecipesFor(stack).firstNotNullOfOrNull { recipe ->
+    return Recipes.getBukkitRecipesFor(stack).firstNotNullOfOrNull { recipe ->
         recipe.toResolvedRecipeOrNull(air)?.takeIf { !strict || it.output.isSimilar(stack) }
     }
 }
 
 internal fun findAllBukkitRecipes(stack: ItemStack, air: ItemStack, strict: Boolean): List<ResolvedRecipe> {
-    return Bukkit.getRecipesFor(stack).mapNotNull { recipe ->
+    return Recipes.getBukkitRecipesFor(stack).mapNotNull { recipe ->
         recipe.toResolvedRecipeOrNull(air)?.takeIf { !strict || it.output.isSimilar(stack) }
     }
 }

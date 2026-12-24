@@ -5,10 +5,11 @@ import org.bukkit.Bukkit
 import org.bukkit.Keyed
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.modules.recipe.crafting.Recipes
 
 /**
  * In `collectVanillaOutputs`: recipeIterator may omit furnace/stonecutter/smoker in some Paper builds;
- * supplement by checking getRecipesFor every item material
+ * supplement by looking up recipes for every item material
  */
 class VanillaRecipeScanner {
 
@@ -47,7 +48,7 @@ class VanillaRecipeScanner {
         val unseen = Material.entries.filter { it.isItem && !it.isAir && it !in seen }
 
         for (material in unseen) {
-            val hasVanilla = Bukkit.getRecipesFor(ItemStack(material)).any { recipe ->
+            val hasVanilla = Recipes.getBukkitRecipesFor(ItemStack(material)).any { recipe ->
                 (recipe as? Keyed)?.run { key.namespace } == "minecraft"
             }
 

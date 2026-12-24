@@ -11,6 +11,7 @@ import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.Items
+import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
@@ -73,6 +74,8 @@ private fun List<ResolvedRecipe>.withoutSymmetricalDuplicates(): List<ResolvedRe
  * `withoutSymmetricalDuplicates`: Keeps the first of each set of recipes that are the same grid under
  * rotation or mirroring.
  *
+ * `clearCache`: Other plugins can change recipes without eco knowing, so a reload always reads them again.
+ *
  * `resolveCache`: Bounded LRU so the cache can't grow unbounded over a long-running server.
  */
 class RecipeResolverService(
@@ -87,6 +90,7 @@ class RecipeResolverService(
     }
 
     fun clearCache() {
+        Recipes.invalidateBukkitRecipes()
         synchronized(resolveCache) { resolveCache.clear() }
     }
 
