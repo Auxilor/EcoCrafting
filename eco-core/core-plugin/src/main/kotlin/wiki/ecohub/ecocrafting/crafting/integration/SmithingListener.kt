@@ -61,7 +61,8 @@ class SmithingListener(
             event.isCancelled = true
 
             if (checks.allows(player, recipe, meta)) {
-                recipe.output?.let { output -> craft(player, inventory, recipe, meta, output.clone()) }
+                val shown = event.currentItem?.takeIf { !it.type.isAir } ?: recipe.output
+                shown?.let { item -> craft(player, inventory, recipe, meta, item.clone()) }
             }
         }
     }
