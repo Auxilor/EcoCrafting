@@ -73,7 +73,7 @@ internal fun WizardState.readOptions(yaml: YamlConfiguration) {
         }
     }
 
-    val resultSection = if (typeKey == "stonecutter") yaml.getConfigurationSection("outputs.0") else yaml
+    val resultSection = if (typeKey == "stonecutter") firstStonecutterOutput(yaml) else yaml
     giveResultItem = resultSection?.takeIf { it.contains("give-result-item") }?.getBoolean("give-result-item") != false
 
     val (playerLimit, globalLimit) = readCraftLimits(resultSection)
@@ -122,12 +122,17 @@ internal fun StringBuilder.appendTypeOptions(pending: PendingRecipe, existing: Y
         }
 
         "stonecutter" -> {
-            craftLimitLines(
-                playerCraftLimit = pending.playerCraftLimit,
-                globalCraftLimit = pending.globalCraftLimit,
-                indent = "    "
-            ).forEach { appendLine(it) }
-            append(stonecutterOutputsYaml(existing, itemLookupString(pending.output), pending.giveResultItem))
+            append(
+                stonecutterOutputsYaml(
+                    existing,
+                    itemLookupString(pending.output),
+                    pending.giveResultItem,
+                    craftLimitValues(
+                        playerCraftLimit = pending.playerCraftLimit,
+                        globalCraftLimit = pending.globalCraftLimit
+                    )
+                )
+            )
         }
 
         "brewing_stand" -> {
@@ -164,8 +169,7 @@ internal fun StringBuilder.appendOutput(pending: PendingRecipe) {
         if (pending.typeKey != "brewing_stand") {
             craftLimitLines(
                 playerCraftLimit = pending.playerCraftLimit,
-                globalCraftLimit = pending.globalCraftLimit,
-                indent = ""
+                globalCraftLimit = pending.globalCraftLimit
             ).forEach { appendLine(it) }
         }
     }

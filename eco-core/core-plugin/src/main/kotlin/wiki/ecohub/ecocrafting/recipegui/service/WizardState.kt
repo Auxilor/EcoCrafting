@@ -64,7 +64,7 @@ class WizardState(draft: WizardDraft, val output: ItemStack) {
 
     /**
      * Takes the options chosen in [other], once the output screen has rebuilt the state.
-     * The shape flags, craft limits and give-result-item are not carried over.
+     * The shape flags are not carried over.
      */
     fun copyOptionsFrom(other: WizardState) {
         cookTime = other.cookTime
@@ -82,6 +82,9 @@ class WizardState(draft: WizardDraft, val output: ItemStack) {
         brewTime = other.brewTime
         fuelCost = other.fuelCost
         requiredFuel = other.requiredFuel
+        giveResultItem = other.giveResultItem
+        playerCraftLimit = other.playerCraftLimit
+        globalCraftLimit = other.globalCraftLimit
     }
 
     fun toPendingRecipe(id: String) = PendingRecipe(

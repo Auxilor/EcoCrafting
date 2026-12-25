@@ -20,13 +20,14 @@ import java.io.File
 // (`texture:...`, `name:"..."`), and those become exact-match predicates at load time that
 // the item stops satisfying as soon as its texture or display name is edited.
 // SNBT from eco has to be quoted, or YAML reads it as a flow mapping.
-internal fun craftLimitLines(playerCraftLimit: Int, globalCraftLimit: Int, indent: String): List<String> {
-    if (playerCraftLimit < 0 && globalCraftLimit < 0) return emptyList()
-    return listOfNotNull(
-        "${indent}craft-limits:",
-        playerCraftLimit.takeIf { it >= 0 }?.let { "$indent  player: $it" },
-        globalCraftLimit.takeIf { it >= 0 }?.let { "$indent  global: $it" }
-    )
+internal fun craftLimitLines(playerCraftLimit: Int, globalCraftLimit: Int): List<String> {
+    val limits = craftLimitValues(playerCraftLimit = playerCraftLimit, globalCraftLimit = globalCraftLimit)
+
+    return if (limits.isEmpty()) {
+        emptyList()
+    } else {
+        listOf("craft-limits:") + limits.map { (name, limit) -> "  $name: $limit" }
+    }
 }
 
 internal fun readCraftLimits(section: ConfigurationSection?): Pair<Int, Int> =
@@ -91,7 +92,7 @@ class RecipeCreatorConfigWriter(private val plugin: EcoCraftingPlugin) {
         val typeKey = yaml.getString("type")?.lowercase() ?: return null
         val parts = readParts(yaml, typeKey)
         val outputRaw = if (typeKey == "stonecutter") {
-            yaml.getConfigurationSection("outputs.0")?.getString("item")
+            firstStonecutterOutput(yaml)?.getString("item")
         } else {
             yaml.getString("output")
         }

@@ -10,18 +10,18 @@ class BuilderCraftLimitsTest {
 
     @Test
     fun `unlimited writes no block`() {
-        assertEquals(emptyList<String>(), craftLimitLines(UNLIMITED, UNLIMITED, ""))
+        assertEquals(emptyList<String>(), craftLimitLines(UNLIMITED, UNLIMITED))
     }
 
     @Test
     fun `only set limits written`() {
         assertEquals(
             listOf("craft-limits:", "  player: 5"),
-            craftLimitLines(playerCraftLimit = 5, globalCraftLimit = UNLIMITED, indent = "")
+            craftLimitLines(playerCraftLimit = 5, globalCraftLimit = UNLIMITED)
         )
         assertEquals(
-            listOf("    craft-limits:", "      player: 0", "      global: 100"),
-            craftLimitLines(playerCraftLimit = 0, globalCraftLimit = 100, indent = "    ")
+            listOf("craft-limits:", "  player: 0", "  global: 100"),
+            craftLimitLines(playerCraftLimit = 0, globalCraftLimit = 100)
         )
     }
 
@@ -38,6 +38,27 @@ class BuilderCraftLimitsTest {
         assertEquals(
             UNLIMITED to 7,
             readCraftLimits(YamlConfiguration().apply { loadFromString("craft-limits:\n  player: -4\n  global: 7\n") })
+        )
+    }
+
+    @Test
+    fun `stonecutter limits read back`() {
+        val saved = stonecutterOutputsYaml(null, "stone_slab", giveResultItem = false, mapOf("player" to 3))
+        val output = firstStonecutterOutput(YamlConfiguration().apply { loadFromString(saved) })
+
+        assertEquals(3 to UNLIMITED, readCraftLimits(output))
+        assertEquals("stone_slab", output?.getString("item"))
+        assertEquals(false, output?.getBoolean("give-result-item"))
+    }
+
+    @Test
+    fun `limits are not written twice`() {
+        val limits = "craft-limits:\n  player: 2\n"
+
+        assertEquals("", carriedOverYaml(YamlConfiguration().apply { loadFromString("type: crafting_table\n$limits") }))
+        assertEquals(
+            limits,
+            carriedOverYaml(YamlConfiguration().apply { loadFromString("type: stonecutter\n$limits") })
         )
     }
 
