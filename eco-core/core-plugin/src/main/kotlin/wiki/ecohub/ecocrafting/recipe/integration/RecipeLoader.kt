@@ -1,22 +1,7 @@
 package wiki.ecohub.ecocrafting.recipe.integration
 
-import wiki.ecohub.ecocrafting.BuildConfig
-import wiki.ecohub.ecocrafting.EcoCraftingPlugin
-import wiki.ecohub.ecocrafting.category.service.CategoryService
-import wiki.ecohub.ecocrafting.core.error.LoadReport
-import wiki.ecohub.ecocrafting.limit.model.UNLIMITED
-import wiki.ecohub.ecocrafting.limit.model.normaliseLimit
-import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
-import wiki.ecohub.ecocrafting.recipe.model.IngredientMatcher
-import wiki.ecohub.ecocrafting.api.recipe.RecipeDisplayType
-import wiki.ecohub.ecocrafting.recipe.model.RecipeIngredient
-import wiki.ecohub.ecocrafting.recipe.model.RecipeSymmetry
-import wiki.ecohub.ecocrafting.recipe.model.asDisplayAlternatives
-import wiki.ecohub.ecocrafting.recipe.service.allDisplayItems
-import wiki.ecohub.ecocrafting.recipe.model.supportsCraftLimits
-import wiki.ecohub.ecocrafting.recipe.service.RecipeService
+import java.util.concurrent.atomic.AtomicInteger
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
-import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.AbstractVillager
@@ -25,18 +10,32 @@ import wiki.ecohub.config.Config
 import wiki.ecohub.config.ViolationContext
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.core.plugin.startup.FoliaSupport
 import wiki.ecohub.core.plugin.startup.Prerequisite
 import wiki.ecohub.core.price.ConfiguredPrice
+import wiki.ecohub.ecocrafting.BuildConfig
+import wiki.ecohub.ecocrafting.EcoCraftingPlugin
+import wiki.ecohub.ecocrafting.api.recipe.RecipeDisplayType
+import wiki.ecohub.ecocrafting.category.service.CategoryService
+import wiki.ecohub.ecocrafting.core.error.LoadReport
+import wiki.ecohub.ecocrafting.limit.model.UNLIMITED
+import wiki.ecohub.ecocrafting.limit.model.normaliseLimit
+import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
+import wiki.ecohub.ecocrafting.recipe.model.IngredientMatcher
+import wiki.ecohub.ecocrafting.recipe.model.RecipeIngredient
+import wiki.ecohub.ecocrafting.recipe.model.RecipeSymmetry
+import wiki.ecohub.ecocrafting.recipe.model.asDisplayAlternatives
+import wiki.ecohub.ecocrafting.recipe.model.supportsCraftLimits
+import wiki.ecohub.ecocrafting.recipe.service.RecipeService
+import wiki.ecohub.ecocrafting.recipe.service.allDisplayItems
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.lookup.EmptyTestableItem
+import wiki.ecohub.game.world.forEachLoadedChunk
+import wiki.ecohub.modules.recipe.workstation.SmeltingType as WSmeltingType
 import wiki.ecohub.modules.recipe.workstation.VillagerRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
-import java.util.concurrent.atomic.AtomicInteger
-import wiki.ecohub.modules.recipe.workstation.SmeltingType as WSmeltingType
 
 private val symmetrySuffixes = listOf(
     "_rot90" to RecipeSymmetry.ROT_90_CW,
@@ -185,19 +184,24 @@ class RecipeLoader(
     }
 
     private fun scanVillagers() {
-        if (FoliaSupport.isUnsupported("Villager scan on reload")) return
         val validKeyNames = WorkstationRecipes.getAll(VillagerRecipe::class.java)
             .map { "vr_${it.key.key}" }
             .toSet()
-        Bukkit.getWorlds().flatMap { it.entities }
-            .filterIsInstance<AbstractVillager>()
-            .forEach { villager ->
-                val persistentDataContainer = villager.persistentDataContainer
-                persistentDataContainer.keys
-                    .filter { it.namespace == "ecocrafting" || it.namespace == "recipebook" }
-                    .filter { it.key.startsWith("vr_") && it.key !in validKeyNames }
-                    .forEach { persistentDataContainer.remove(it) }
-            }
+
+        forEachLoadedChunk(plugin) { chunk ->
+            chunk.entities
+                .filterIsInstance<AbstractVillager>()
+                .forEach { removeOldRolls(it, validKeyNames) }
+        }
+    }
+
+    private fun removeOldRolls(villager: AbstractVillager, validKeyNames: Set<String>) {
+        val container = villager.persistentDataContainer
+
+        container.keys
+            .filter { it.namespace == "ecocrafting" || it.namespace == "recipebook" }
+            .filter { it.key.startsWith("vr_") && it.key !in validKeyNames }
+            .forEach { container.remove(it) }
     }
 
     /**
