@@ -37,6 +37,7 @@ import wiki.ecohub.ecocrafting.recipe.integration.RecipeLoader
 import wiki.ecohub.ecocrafting.recipe.integration.VanillaRecipeScanner
 import wiki.ecohub.ecocrafting.recipe.service.RecipeResolverService
 import wiki.ecohub.ecocrafting.recipe.service.RecipeService
+import wiki.ecohub.ecocrafting.recipe.service.RecipeVisibility
 import wiki.ecohub.ecocrafting.recipegui.service.RecipeGuiServices
 import wiki.ecohub.ecocrafting.recipegui.ui.RecipeCreatorChatListener
 import wiki.ecohub.ecocrafting.recipegui.ui.RecipeCreatorGUI
@@ -81,13 +82,14 @@ class EcoCraftingPlugin : EcoPlugin() {
             resolverService.clearCache()
         }
     )
-    private val categoryService = CategoryService(this, categoryRegistry, resolverService)
+    private val unlockService = RecipeUnlockService(RecipeUnlockStore(dataKeys), recipeService, BukkitEventDispatcher)
+    private val recipeVisibility = RecipeVisibility(recipeService, unlockService, resolverService)
+    private val categoryService = CategoryService(this, categoryRegistry, resolverService, recipeVisibility)
     private val categoryRefresh = CategoryRefresh(this, resolverService, vanillaRecipeScanner)
 
     private val recipeLoader = RecipeLoader(this, recipeService, recipeCapEnforcer, categoryService, report)
     private val recipeDiscoveryListener = RecipeDiscoveryListener(this, recipeService)
 
-    private val unlockService = RecipeUnlockService(RecipeUnlockStore(dataKeys), recipeService, BukkitEventDispatcher)
     private val craftLimitService = CraftLimitService(CraftCountStore(dataKeys), recipeService)
     private val unlockListener = RecipeUnlockListener(unlockService)
     private val libreforge = LibreforgeRegistrations(recipeService, unlockService, craftLimitService)

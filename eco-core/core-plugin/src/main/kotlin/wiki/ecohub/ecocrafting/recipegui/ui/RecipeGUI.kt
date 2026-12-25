@@ -58,9 +58,12 @@ class RecipeGUI(
 
     fun open(player: Player, parent: Menu?) {
         services.unlockService.checkAutoUnlocks(player)
-        val effectiveAlternatives = alternatives.ifEmpty { services.resolverService.resolveAll(stack) }
+        val effectiveAlternatives = alternatives.ifEmpty {
+            services.resolverService.resolveAll(stack).filter { services.visibility.isVisible(player, it) }
+        }
         val recipe = effectiveAlternatives.getOrNull(altIndex)
             ?: services.resolverService.resolveForPlayer(stack, player, services.unlockService)
+                ?.takeIf { services.visibility.isVisible(player, it) }
 
         if (recipe == null) {
             player.sendMessage(plugin.langYml.getFormattedString("messages.no-recipe"))
@@ -241,7 +244,7 @@ class RecipeGUI(
     }
 
     private fun MenuBuilder.addIndicators(context: RecipeGUIContext, recipe: ResolvedRecipe) {
-        val supportsCrafter = context.effectiveAlternatives.any { it.displayType == RecipeDisplayType.CRAFTER }
+        val supportsCrafter = context.effectiveAlternatives.any { it.supportsCrafter }
 
         addIndicator(context, "buttons.crafter-indicator", supportsCrafter)
         addIndicator(context, "buttons.shapeless-indicator", recipe.shapeless)

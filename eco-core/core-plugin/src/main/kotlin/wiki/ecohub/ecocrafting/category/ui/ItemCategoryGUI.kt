@@ -112,8 +112,7 @@ class ItemCategoryGUI(
                 .build()
         )
             .onLeftClick { event, _, menu ->
-                val alternatives = guiServices.resolverService.resolveAll(item)
-                RecipeGUI(guiServices, item, alternatives, 0)
+                RecipeGUI(guiServices, item)
                     .open(event.whoClicked as Player, menu)
                 sound?.playTo(event.player)
             }

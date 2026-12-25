@@ -5,6 +5,7 @@ import wiki.ecohub.ecocrafting.api.category.CategoryPosition
 import wiki.ecohub.ecocrafting.category.model.RecipeCategory
 import wiki.ecohub.ecocrafting.core.registry.ConfigDrivenRegistry
 import wiki.ecohub.ecocrafting.recipe.service.RecipeResolverService
+import wiki.ecohub.ecocrafting.recipe.service.RecipeVisibility
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.entity.Player
@@ -46,7 +47,10 @@ class CategoriesApiTest {
         every { canCraft(player, craftable) } returns true
         every { canCraft(player, blocked) } returns false
     }
-    private val service = CategoryService(mockk<EcoCraftingPlugin>(relaxed = true), registry, resolver)
+    private val visibility = mockk<RecipeVisibility> {
+        every { isVisible(player, any<ItemStack>()) } returns true
+    }
+    private val service = CategoryService(mockk<EcoCraftingPlugin>(relaxed = true), registry, resolver, visibility)
 
     @Test
     fun `categories show their settings`() {
@@ -71,5 +75,12 @@ class CategoriesApiTest {
         assertEquals(listOf(craftable), service.getVisibleItems(player, category))
         assertTrue(service.canCraft(player, craftable))
         assertFalse(service.canCraft(player, blocked))
+    }
+
+    @Test
+    fun `hidden recipes are left out`() {
+        every { visibility.isVisible(player, craftable) } returns false
+
+        assertEquals(emptyList<ItemStack>(), service.getVisibleItems(player, category))
     }
 }

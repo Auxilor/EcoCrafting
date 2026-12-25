@@ -7,6 +7,7 @@ import wiki.ecohub.ecocrafting.quickcraft.service.QuickCraftService
 import wiki.ecohub.ecocrafting.recipe.model.ResolvedRecipe
 import wiki.ecohub.ecocrafting.recipe.service.RecipeResolverService
 import wiki.ecohub.ecocrafting.recipe.service.RecipeService
+import wiki.ecohub.ecocrafting.recipe.service.RecipeVisibility
 import wiki.ecohub.ecocrafting.shop.service.ShopIntegrationService
 import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.entity.Player
@@ -22,6 +23,8 @@ class RecipeGuiServices(
     val limitService: CraftLimitService,
     val shopService: ShopIntegrationService
 ) {
+    val visibility = RecipeVisibility(recipeService, unlockService, resolverService)
+
     private val checks = CraftingChecks(plugin, unlockService, limitService)
 
     fun quickCraft(player: Player, recipe: ResolvedRecipe) =

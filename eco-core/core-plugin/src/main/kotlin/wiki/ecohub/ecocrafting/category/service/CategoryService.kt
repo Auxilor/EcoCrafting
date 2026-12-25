@@ -7,6 +7,7 @@ import wiki.ecohub.ecocrafting.category.model.CategoryStack
 import wiki.ecohub.ecocrafting.category.model.RecipeCategory
 import wiki.ecohub.ecocrafting.core.registry.ConfigDrivenRegistry
 import wiki.ecohub.ecocrafting.recipe.service.RecipeResolverService
+import wiki.ecohub.ecocrafting.recipe.service.RecipeVisibility
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
@@ -15,7 +16,8 @@ import org.bukkit.inventory.ItemStack
 class CategoryService(
     private val plugin: EcoCraftingPlugin,
     private val categories: ConfigDrivenRegistry<RecipeCategory>,
-    private val resolverService: RecipeResolverService
+    private val resolverService: RecipeResolverService,
+    private val visibility: RecipeVisibility
 ) : CategoriesManager {
     override fun getCategory(id: String): RecipeCategory? = categories.find(id)
 
@@ -30,14 +32,19 @@ class CategoryService(
         val filterNoRecipe = !plugin.configYml.getBool("show-items-without-recipes")
         val configured = category.items.mapNotNull { filterConfiguredItem(player, it, filterNoRecipe) }
         val extra = category.extraItemStacks().filter { itemStack ->
-            (!filterNoRecipe || resolverService.hasAnyRecipe(itemStack)) && canCraft(player, itemStack)
+            (!filterNoRecipe || resolverService.hasAnyRecipe(itemStack)) &&
+                visibility.isVisible(player, itemStack) &&
+                canCraft(player, itemStack)
         }
         return configured + extra
     }
 
     private fun filterConfiguredItem(player: Player, stack: CategoryStack, filterNoRecipe: Boolean): ItemStack? {
         val itemStack = stack.item.getItem()
-        if (filterNoRecipe && !resolverService.hasAnyRecipe(itemStack)) return null
+        if (filterNoRecipe && !resolverService.hasAnyRecipe(itemStack) || !visibility.isVisible(player, itemStack)) {
+            return null
+        }
+
         return if (canCraft(player, itemStack)) {
             itemStack
         } else if (stack.displayNoPerm) {
