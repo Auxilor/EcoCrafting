@@ -1,17 +1,7 @@
 package wiki.ecohub.ecocrafting.crafting.integration
 
-import wiki.ecohub.ecocrafting.EcoCraftingPlugin
-import wiki.ecohub.ecocrafting.api.event.CustomWorkbenchCraftEvent
-import wiki.ecohub.ecocrafting.crafting.service.CraftingChecks
-import wiki.ecohub.ecocrafting.crafting.service.fireCraftEffects
-import wiki.ecohub.ecocrafting.crafting.service.priceAffordableAmount
-import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
-import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
-import wiki.ecohub.ecocrafting.recipe.model.requiredAmount
-import wiki.ecohub.ecocrafting.recipe.service.RecipeService
-import wiki.ecohub.ecocrafting.trade.service.TradeSessionService
-import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.Bukkit
+import org.bukkit.GameMode
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -24,6 +14,17 @@ import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.MerchantInventory
 import org.bukkit.inventory.MerchantRecipe
+import wiki.ecohub.ecocrafting.EcoCraftingPlugin
+import wiki.ecohub.ecocrafting.api.event.CustomWorkbenchCraftEvent
+import wiki.ecohub.ecocrafting.crafting.service.CraftingChecks
+import wiki.ecohub.ecocrafting.crafting.service.fireCraftEffects
+import wiki.ecohub.ecocrafting.crafting.service.priceAffordableAmount
+import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
+import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
+import wiki.ecohub.ecocrafting.recipe.model.requiredAmount
+import wiki.ecohub.ecocrafting.recipe.service.RecipeService
+import wiki.ecohub.ecocrafting.trade.service.TradeSessionService
+import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import wiki.ecohub.modules.recipe.workstation.AnvilRecipe
 import wiki.ecohub.modules.recipe.workstation.GrindstoneRecipe
 import wiki.ecohub.modules.recipe.workstation.VillagerRecipe
@@ -53,6 +54,22 @@ private fun grindstoneRecipeFor(inventory: Inventory): GrindstoneRecipe? =
 private fun anvilRecipeFor(inventory: Inventory): AnvilRecipe? =
     WorkstationRecipes.getAll(AnvilRecipe::class.java)
         .firstOrNull { it.base.matches(inventory.getItem(0)) && it.material?.matches(inventory.getItem(1)) != false }
+
+private fun WorkstationRecipe.namedOutput(): ItemStack? {
+    val result = output?.clone()
+    val name = (this as? AnvilRecipe)?.resultName
+
+    if (result != null && name != null) {
+        val meta = result.itemMeta
+        meta?.setDisplayName(name.formatEco())
+        result.itemMeta = meta
+    }
+
+    return result
+}
+
+private fun anvilCostFor(player: Player, recipe: WorkstationRecipe): Int =
+    if (recipe is AnvilRecipe && player.gameMode != GameMode.CREATIVE) recipe.repairCost else 0
 
 private fun VillagerRecipe.matchesMerchantRecipe(merchantRecipe: MerchantRecipe): Boolean {
     val ingredients = merchantRecipe.ingredients
@@ -128,14 +145,9 @@ class WorkbenchListener(
     @EventHandler(priority = EventPriority.HIGHEST)
     fun onPrepareAnvil(event: PrepareAnvilEvent) {
         val recipe = anvilRecipeFor(event.inventory)?.takeIf { recipeService.getMeta(it.key) != null }
-        val result = recipe?.output?.clone()
+        val result = recipe?.namedOutput()
 
         if (recipe != null && result != null) {
-            recipe.resultName?.let { name ->
-                val meta = result.itemMeta
-                meta?.setDisplayName(name.formatEco())
-                result.itemMeta = meta
-            }
             event.result = result
             event.inventory.repairCost = recipe.repairCost
             event.inventory.repairCostAmount = recipe.material?.requiredAmount() ?: 1
@@ -149,7 +161,7 @@ class WorkbenchListener(
         val meta = recipe?.let { recipeService.getMeta(it.key) }
 
         if (recipe != null && meta != null && allowsClick(event, recipe, meta)) {
-            recipe.output?.let { output -> craft(event, recipe, meta, output) }
+            recipe.namedOutput()?.let { output -> craft(event, recipe, meta, output) }
         }
     }
 
@@ -185,7 +197,8 @@ class WorkbenchListener(
         }
 
         val isAllowed = click == MerchantClick.PROCEED &&
-            checks.allows(player, recipe, meta)
+            checks.allows(player, recipe, meta) &&
+            player.level >= anvilCostFor(player, recipe)
 
         if (click == MerchantClick.PROCEED && !isAllowed) {
             event.isCancelled = true
@@ -260,6 +273,7 @@ class WorkbenchListener(
         }
 
         meta.price.pay(player, amount.toDouble())
+        player.giveExpLevels(-anvilCostFor(player, recipe))
 
         when {
             recipe is VillagerRecipe && !meta.giveResultItem -> {
