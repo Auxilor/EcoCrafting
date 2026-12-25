@@ -15,6 +15,7 @@ import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
+import wiki.ecohub.game.item.locationOrNull
 import wiki.ecohub.modules.recipe.workstation.SmithingRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
@@ -86,7 +87,7 @@ class SmithingListener(
             }
 
             limitService.record(player, recipe.key, meta, 1)
-            meta.fireCraftEffects(player, recipe, item, 1, inventory.location?.block)
+            meta.fireCraftEffects(player, recipe, item, 1, inventory.locationOrNull?.block)
         }
 
         plugin.scheduler.onEntity(player).run { player.updateInventory() }

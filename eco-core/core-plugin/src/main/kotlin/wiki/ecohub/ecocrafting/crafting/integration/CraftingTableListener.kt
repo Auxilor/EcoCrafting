@@ -23,6 +23,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.SmithingInventory
 import org.bukkit.inventory.StonecutterInventory
 import wiki.ecohub.game.entity.player.giveOrDrop
+import wiki.ecohub.game.item.locationOrNull
 import wiki.ecohub.modules.recipe.workstation.CrafterRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 
@@ -223,7 +224,7 @@ class CraftingTableListener(
 
         limitService.record(player, recipe.key, meta, amount)
         TriggerCraft.markDispatched(event)
-        meta.fireCraftEffects(player, recipe, item, amount, event.view.topInventory.location?.block)
+        meta.fireCraftEffects(player, recipe, item, amount, event.view.topInventory.locationOrNull?.block)
     }
 
     private fun giveCraftedItem(event: CraftItemEvent, player: Player, item: ItemStack) {

@@ -17,6 +17,7 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryType
+import wiki.ecohub.game.item.locationOrNull
 import wiki.ecohub.modules.recipe.workstation.StonecuttingRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
 import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
@@ -116,7 +117,7 @@ class StonecutterListener(
             }
 
             limitService.record(player, recipe.key, meta, amount)
-            meta.fireCraftEffects(player, recipe, craftItem, amount, event.inventory.location?.block)
+            meta.fireCraftEffects(player, recipe, craftItem, amount, event.inventory.locationOrNull?.block)
         }
 
         refresh(player)

@@ -18,6 +18,7 @@ import org.bukkit.event.inventory.InventoryType
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.persistence.PersistentDataType
 import wiki.ecohub.game.entity.isReachable
+import wiki.ecohub.game.item.locationOrNull
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -111,7 +112,7 @@ class BlockOwnerService(private val plugin: EcoCraftingPlugin) : Listener {
     @EventHandler
     fun onFeedDrag(event: InventoryDragEvent) {
         val isInput = event.inventory.type in trackedInventoryTypes && 0 in event.rawSlots
-        val location = if (isInput) event.inventory.location else null
+        val location = if (isInput) event.inventory.locationOrNull else null
         val player = event.whoClicked as? Player
 
         if (location != null && player != null) {

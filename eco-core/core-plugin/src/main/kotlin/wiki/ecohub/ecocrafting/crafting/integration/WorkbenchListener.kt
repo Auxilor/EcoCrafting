@@ -25,6 +25,7 @@ import wiki.ecohub.ecocrafting.recipe.model.requiredAmount
 import wiki.ecohub.ecocrafting.recipe.service.RecipeService
 import wiki.ecohub.ecocrafting.trade.service.TradeSessionService
 import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
+import wiki.ecohub.game.item.locationOrNull
 import wiki.ecohub.modules.recipe.workstation.AnvilRecipe
 import wiki.ecohub.modules.recipe.workstation.GrindstoneRecipe
 import wiki.ecohub.modules.recipe.workstation.VillagerRecipe
@@ -220,7 +221,7 @@ class WorkbenchListener(
         } else {
             deliver(event, recipe, meta, item, amount)
             limitService.record(player, recipe.key, meta, amount)
-            meta.fireCraftEffects(player, recipe, item, amount, event.inventory.location?.block)
+            meta.fireCraftEffects(player, recipe, item, amount, event.inventory.locationOrNull?.block)
             WorkstationRecipes.clearPendingRecipe(player.uniqueId)
 
             if (event.isCancelled) {

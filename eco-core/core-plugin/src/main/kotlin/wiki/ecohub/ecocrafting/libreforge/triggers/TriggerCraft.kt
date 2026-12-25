@@ -12,6 +12,7 @@ import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.PlayerInventory
 import wiki.ecohub.game.entity.toDispatcher
+import wiki.ecohub.game.item.locationOrNull
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.rules.trigger.TriggerParameter
@@ -109,7 +110,7 @@ object TriggerCraft : Trigger("craft") {
                     item = item,
                     value = (item.amount * recipeRepetitions).toDouble(),
                     text = (event.recipe as? Keyed)?.run { key.toString() },
-                    block = event.view.topInventory.location?.block
+                    block = event.view.topInventory.locationOrNull?.block
                 )
             )
         }
