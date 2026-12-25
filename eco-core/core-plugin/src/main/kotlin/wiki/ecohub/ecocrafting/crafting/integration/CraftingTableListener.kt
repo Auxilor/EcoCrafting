@@ -116,7 +116,8 @@ private fun consumeCraftingGrid(event: CraftItemEvent, amount: Int) {
  * repeat loop at a normal crafting table, so those recipes always take over
  * the craft manually instead of trusting the vanilla native path.
  *
- * `craft`: Claim the event before dispatching, so the trigger's own vanilla CraftItemEvent
+ * `craft`: Vanilla would craft all that is possible, so making fewer takes over too.
+ * Claim the event before dispatching, so the trigger's own vanilla CraftItemEvent
  * handler doesn't fire `craft` a second time for this same craft.
  */
 class CraftingTableListener(
@@ -191,13 +192,11 @@ class CraftingTableListener(
     private fun craft(event: CraftItemEvent, recipe: CrafterRecipe, meta: EcoCraftingMeta, needsTakeover: Boolean) {
         val player = event.whoClicked as Player
         val output = recipe.output ?: return
+        val possible = calculateCraftAmount(plugin, event, maxCraftsFromGrid(event.inventory.matrix))
         val amount = priceAffordableAmount(
             player,
             meta.price,
-            minOf(
-                a = calculateCraftAmount(plugin, event, maxCraftsFromGrid(event.inventory.matrix)),
-                b = limitService.craftsAllowed(player, recipe.key, meta)
-            )
+            minOf(a = possible, b = limitService.craftsAllowed(player, recipe.key, meta))
         ).coerceAtLeast(1)
         val item = output.clone()
         item.amount = craftedItemAmount(outputAmount = item.amount, crafts = amount)
@@ -210,7 +209,7 @@ class CraftingTableListener(
             return
         }
 
-        val tookOver = takesOverCraft(needsTakeover, meta)
+        val tookOver = takesOverCraft(needsTakeover || amount < possible, meta)
         meta.price.pay(player, amount.toDouble())
 
         if (tookOver || !meta.giveResultItem) {
