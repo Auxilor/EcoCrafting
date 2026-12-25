@@ -86,7 +86,9 @@ private fun consumeCampfireInput(campfire: Campfire, source: ItemStack, required
  * No player to unlock/price-check against - deny any tracked recipe outright,
  * regardless of give-result-item, rather than letting it complete unchecked.
  *
- * `onSmelt`: Vanilla always consumes exactly 1 source item per smelt and ignores recipe.input's
+ * `onCook`: FurnaceSmeltEvent shares BlockCookEvent's handler list, so one handler takes both.
+ *
+ * `smelt`: Vanilla always consumes exactly 1 source item per smelt and ignores recipe.input's
  * configured amount. Rather than cancelling the event (which would also skip vanilla's
  * burn-time/cook-time bookkeeping), bypass its output via AIR and write the input/output
  * slots ourselves - cook time itself stays vanilla-driven via the registered recipe.
@@ -103,7 +105,11 @@ class SmeltingListener(
     private val limitNotices = NoticeThrottle<Location>()
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    fun onSmelt(event: FurnaceSmeltEvent) {
+    fun onCook(event: BlockCookEvent) {
+        if (event is FurnaceSmeltEvent) smelt(event) else cookOnCampfire(event)
+    }
+
+    private fun smelt(event: FurnaceSmeltEvent) {
         val cook = begin(event) ?: return
         event.result = ItemStack(Material.AIR)
         val furnace = event.block.state as? Furnace
@@ -114,8 +120,7 @@ class SmeltingListener(
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    fun onCampfire(event: BlockCookEvent) {
+    private fun cookOnCampfire(event: BlockCookEvent) {
         val cook = begin(event) ?: return
 
         if (!cook.meta.giveResultItem) {
