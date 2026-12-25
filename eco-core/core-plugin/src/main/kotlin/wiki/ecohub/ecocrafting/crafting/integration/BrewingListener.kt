@@ -17,19 +17,6 @@ import org.bukkit.event.Listener
 import org.bukkit.event.inventory.BrewEvent
 import wiki.ecohub.modules.recipe.workstation.BrewingRecipe
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipes
-import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
-import org.bukkit.inventory.ItemStack
-import org.bukkit.inventory.BrewerInventory
-import org.bukkit.entity.Player
-
-/** A finished brew that passed its checks. */
-private data class Brew(
-    val player: Player,
-    val recipe: BrewingRecipe,
-    val meta: EcoCraftingMeta,
-    val location: Location,
-    val matchedSlots: List<Int>
-)
 
 class BrewingListener(
     private val plugin: EcoCraftingPlugin,
@@ -42,6 +29,9 @@ class BrewingListener(
 
 
     fun registerBrewHook() {
+        WorkstationRecipes.registerBrewCheckHook { location, recipe, matchedSlots ->
+            mayOwnerBrew(location, recipe, matchedSlots)
+        }
         WorkstationRecipes.registerBrewCompletedHook { location, recipe, matchedSlots ->
             handleBrewCompleted(location, recipe, matchedSlots)
         }
@@ -73,43 +63,48 @@ class BrewingListener(
         }
     }
 
+    private fun mayOwnerBrew(location: Location, recipe: BrewingRecipe, matchedSlots: List<Int>): Boolean {
+        val meta = recipeService.getMeta(recipe.key)
+        val player = blockOwnerService.getOwner(location)
+        val item = recipe.output?.clone()
+
+        if (meta == null || player == null || item == null) {
+            return true
+        }
+
+        val event = CustomBrewEvent(player, recipe.key, item, location, matchedSlots.size)
+
+        if (checks.allows(player, recipe, meta)) {
+            Bukkit.getPluginManager().callEvent(event)
+        } else {
+            event.isCancelled = true
+        }
+
+        return !event.isCancelled
+    }
+
     private fun handleBrewCompleted(location: Location, recipe: BrewingRecipe, matchedSlots: List<Int>) {
         val meta = recipeService.getMeta(recipe.key) ?: return
         val brewer = (location.block.state as? BrewingStand)?.inventory
         val player = brewer?.let { blockOwnerService.getOwner(location) }
+        val item = recipe.output?.clone()
 
-        if (brewer != null && player != null &&
-            checks.allows(player, recipe, meta)
-        ) {
-            recipe.output?.let { output ->
-                completeBrew(Brew(player, recipe, meta, location, matchedSlots), brewer, output.clone())
-            }
+        if (brewer == null || player == null || item == null) {
+            return
         }
-    }
 
-    private fun completeBrew(brew: Brew, brewer: BrewerInventory, item: ItemStack) {
-        val player = brew.player
-        val recipe = brew.recipe
-        val meta = brew.meta
-        val location = brew.location
-        val matchedSlots = brew.matchedSlots
-        val customEvent = CustomBrewEvent(player, recipe.key, item, location, matchedSlots.size)
-        Bukkit.getPluginManager().callEvent(customEvent)
+        if (!meta.giveResultItem) {
+            matchedSlots.forEach { brewer.setItem(it, null) }
+        }
 
-        if (!customEvent.isCancelled) {
-            if (!meta.giveResultItem) {
-                matchedSlots.forEach { brewer.setItem(it, null) }
-            }
+        meta.price.pay(player, matchedSlots.size.toDouble())
 
-            meta.price.pay(player, matchedSlots.size.toDouble())
+        val effectRecipePerSlot = plugin.configYml.getBool("brewing-stand.effect-recipes-per-slot")
 
-            val effectRecipePerSlot = plugin.configYml.getBool("brewing-stand.effect-recipes-per-slot")
-
-            if (!meta.giveResultItem && effectRecipePerSlot) {
-                repeat(matchedSlots.size) { meta.fireCraftEffects(player, recipe, item.clone(), 1, location.block) }
-            } else {
-                meta.fireCraftEffects(player, recipe, item, matchedSlots.size, location.block)
-            }
+        if (!meta.giveResultItem && effectRecipePerSlot) {
+            repeat(matchedSlots.size) { meta.fireCraftEffects(player, recipe, item.clone(), 1, location.block) }
+        } else {
+            meta.fireCraftEffects(player, recipe, item, matchedSlots.size, location.block)
         }
     }
 }
