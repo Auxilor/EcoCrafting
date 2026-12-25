@@ -3,20 +3,21 @@ package wiki.ecohub.ecocrafting.api.event
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
 import org.bukkit.event.Cancellable
+import org.bukkit.event.Event
 import org.bukkit.event.HandlerList
-import org.bukkit.event.player.PlayerEvent
 
 /**
  * Fired before a recipe or stonecutter group is unlocked for a player: by command, effect, API or
  * its unlock conditions being met. Asynchronous when fired off a server thread.
  */
 class PlayerRecipeUnlockEvent(
-    player: Player,
+    /** The player. */
+    val player: Player,
     /** The key of the recipe or stonecutter group. */
     val recipeKey: NamespacedKey,
     /** Whether the event is fired off a server thread. */
     isAsync: Boolean
-) : PlayerEvent(player, isAsync), Cancellable {
+) : Event(isAsync), Cancellable {
     private var cancelled = false
 
     override fun isCancelled(): Boolean = cancelled

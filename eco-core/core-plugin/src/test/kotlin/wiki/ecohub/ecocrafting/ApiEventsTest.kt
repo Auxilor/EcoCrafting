@@ -13,8 +13,8 @@ import org.bukkit.Location
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
 import org.bukkit.event.Cancellable
+import org.bukkit.event.Event
 import org.bukkit.event.HandlerList
-import org.bukkit.event.player.PlayerEvent
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -41,8 +41,7 @@ class ApiEventsTest {
         profiles.uninstall()
     }
 
-    private fun <T> assertCancellable(event: T, handlers: HandlerList) where T : PlayerEvent, T : Cancellable {
-        assertSame(player, event.player)
+    private fun <T> assertCancellable(event: T, handlers: HandlerList) where T : Event, T : Cancellable {
         assertSame(handlers, event.handlers)
         assertFalse(event.isCancelled)
         event.isCancelled = true
@@ -56,6 +55,7 @@ class ApiEventsTest {
         assertEquals(key, event.recipeKey)
         assertSame(item, event.item)
         assertEquals(3, event.amount)
+        assertSame(player, event.player)
         assertCancellable(event, CustomCraftEvent.getHandlerList())
     }
 
@@ -67,6 +67,7 @@ class ApiEventsTest {
         assertSame(item, event.item)
         assertSame(location, event.brewingLocation)
         assertEquals(2, event.bottlesAffected)
+        assertSame(player, event.player)
         assertCancellable(event, CustomBrewEvent.getHandlerList())
     }
 
@@ -77,6 +78,7 @@ class ApiEventsTest {
         assertEquals(key, event.recipeKey)
         assertSame(item, event.item)
         assertSame(location, event.furnaceLocation)
+        assertSame(player, event.player)
         assertCancellable(event, CustomSmeltEvent.getHandlerList())
     }
 
@@ -86,6 +88,7 @@ class ApiEventsTest {
 
         assertEquals(key, event.recipeKey)
         assertSame(item, event.item)
+        assertSame(player, event.player)
         assertCancellable(event, CustomSmithEvent.getHandlerList())
     }
 
@@ -96,6 +99,7 @@ class ApiEventsTest {
         assertEquals(key, event.recipeKey)
         assertSame(item, event.item)
         assertEquals(RecipeDisplayType.ANVIL, event.stationType)
+        assertSame(player, event.player)
         assertCancellable(event, CustomWorkbenchCraftEvent.getHandlerList())
     }
 
@@ -105,6 +109,7 @@ class ApiEventsTest {
 
         assertEquals(key, event.recipeKey)
         assertFalse(event.isAsynchronous)
+        assertSame(player, event.player)
         assertCancellable(event, PlayerRecipeUnlockEvent.getHandlerList())
     }
 
@@ -114,6 +119,7 @@ class ApiEventsTest {
 
         assertEquals(key, event.recipeKey)
         assertFalse(event.isAsynchronous)
+        assertSame(player, event.player)
         assertCancellable(event, PlayerRecipeLockEvent.getHandlerList())
     }
 }
