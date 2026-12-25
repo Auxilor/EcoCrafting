@@ -65,15 +65,14 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
 
         return shopItem?.let {
             val api = EcoShopApi.get()
-            val purchaseTimes = shopItem.getPurchaseTimesFor(amountNeeded)
-            val status = api.buying.getBuyStatus(player, shopItem, purchaseTimes, BuyType.NORMAL)
+            val status = api.buying.getBuyStatus(player, shopItem, amountNeeded, BuyType.NORMAL)
 
             MaterialShopInfo(
                 amountNeeded = amountNeeded,
                 canAfford = status == BuyStatus.ALLOW,
                 canBuy = status == BuyStatus.ALLOW,
                 status = status.name,
-                priceDisplay = api.buying.getPriceDisplay(player, shopItem, purchaseTimes, BuyType.NORMAL)
+                priceDisplay = api.buying.getPriceDisplay(player, shopItem, amountNeeded, BuyType.NORMAL)
             )
         }
     }
@@ -112,14 +111,13 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
         for ((material, amount) in materials.filter { (_, amount) -> amount > 0 }) {
             val name = material.type.name
             val shopItem = buyableItem(material)
-            val purchaseTimes = shopItem?.getPurchaseTimesFor(amount)
-            val status = purchaseTimes?.let {
-                EcoShopApi.get().buying.getBuyStatus(player, shopItem, it, BuyType.NORMAL)
+            val status = shopItem?.let {
+                EcoShopApi.get().buying.getBuyStatus(player, it, amount, BuyType.NORMAL)
             }
 
             when {
-                shopItem == null || purchaseTimes == null || status == null -> unavailable += name
-                status == BuyStatus.ALLOW -> purchases += Purchase(shopItem, purchaseTimes, name)
+                shopItem == null || status == null -> unavailable += name
+                status == BuyStatus.ALLOW -> purchases += Purchase(shopItem, amount, name)
                 status == BuyStatus.CANNOT_AFFORD -> unaffordable += "$name x$amount"
                 else -> unavailable += "$name (${status.name})"
             }
@@ -134,7 +132,7 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
 
         for (purchase in purchases) {
             val isBought = runCatching {
-                EcoShopApi.get().buying.buy(player, purchase.shopItem, purchase.times, BuyType.NORMAL)
+                EcoShopApi.get().buying.buy(player, purchase.shopItem, purchase.amount, BuyType.NORMAL)
             }.onFailure { error ->
                 plugin.logger.warning("Failed to buy '${purchase.name}' for ${player.name}: ${error.message ?: error}")
             }.getOrDefault(false)
@@ -175,12 +173,7 @@ class ShopIntegrationService(private val plugin: EcoCraftingPlugin) {
         EcoShopApi.get().items.getItem(material.clone().apply { amount = 1 })?.takeIf { it.isBuyable }
 }
 
-private fun ShopItem.getPurchaseTimesFor(amountNeeded: Int): Int {
-    val buyAmount = this.buyAmount.coerceAtLeast(1)
-    return ((amountNeeded + buyAmount - 1) / buyAmount).coerceAtLeast(1)
-}
-
-private class Purchase(val shopItem: ShopItem, val times: Int, val name: String)
+private class Purchase(val shopItem: ShopItem, val amount: Int, val name: String)
 
 private class PurchasePlan(
     val purchases: List<Purchase>,
