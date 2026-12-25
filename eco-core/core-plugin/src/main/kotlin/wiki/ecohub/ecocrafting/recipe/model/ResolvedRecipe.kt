@@ -12,6 +12,7 @@ data class ResolvedRecipe(
     val permission: String? = null,
     val source: RecipeSource = RecipeSource.UNKNOWN,
     val shapeless: Boolean = false,
+    val supportsCrafter: Boolean = false,
     val displayType: RecipeDisplayType = RecipeDisplayType.CRAFTING,
     val locked: Boolean = false,
     val cookTime: Int? = null,

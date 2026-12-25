@@ -80,6 +80,8 @@ internal fun WorkstationRecipe.toResolvedRecipe(air: ItemStack, meta: EcoCraftin
         ingredients = ingredientsOf(air).normalizeToNine(air),
         permission = permission,
         source = RecipeSource.CUSTOM,
+        shapeless = (this as? CrafterRecipe)?.isShapeless == true,
+        supportsCrafter = meta?.supportCrafter == true,
         displayType = meta?.displayType ?: RecipeDisplayType.CRAFTING,
         cookTime = (this as? SmeltingRecipe)?.run { cookTime.takeIf { it > 0 } },
         brewTime = (this as? BrewingRecipe)?.run { brewTime.takeIf { it > 0 } },
