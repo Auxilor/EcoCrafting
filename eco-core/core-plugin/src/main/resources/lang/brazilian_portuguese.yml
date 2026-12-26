@@ -1,0 +1,422 @@
+# Brazilian Portuguese text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&a&lEcoCrafting&r &8» &r"
+  no-permission: "&cVocê não tem permissão para fazer isso!"
+  not-player: "&cEste comando só pode ser usado por um jogador"
+  invalid-command: "&cSubcomando desconhecido!"
+  no-recipe: "&cNenhuma receita encontrada para o item informado!"
+  reloaded: "Recarregado em %time%ms! %count% receitas carregadas."
+  craft-success: "&aVocê fabricou &f%item%&a!"
+  craft-purchased: "&aVocê comprou os materiais que faltavam e fabricou &f%item%&a!"
+  must-specify-category: "&cVocê precisa informar uma categoria!"
+  invalid-category: "&cCategoria inválida!"
+  must-specify-trade: "&cVocê precisa informar pelo menos uma receita de troca!"
+  invalid-trade: "&cReceita de troca de aldeão desconhecida: &f%recipe%"
+  no-trades-available: "&cNão há trocas disponíveis para esse jogador."
+  invalid-target: "&cJogador alvo inválido!"
+  recipe-locked: "&cEsta receita está bloqueada."
+  craft-conditions-not-met: "&cVocê não cumpre os requisitos para fabricar isso."
+  limits-usage: "&cUso: /ecocrafting resetlimits <player|global|all> [recipe]"
+  limits-unknown-recipe: "&cReceita desconhecida: &f%recipe%"
+  limits-reset-player: "&aLimites de fabricação de &f%player%&a redefinidos (%recipe%)."
+  limits-reset-global: "&aLimites de fabricação globais redefinidos (%recipe%)."
+  limits-reset-all: "&aLimites de fabricação de todos os jogadores redefinidos (%recipe%)."
+  limits-all-recipes: "todas as receitas"
+  material-sufficient: "&a  %has%/%needs% &7%item%"
+  material-missing: "&c  %has%/%needs% &7%item%"
+  shop-price-affordable: " &e(%price%)"
+  shop-price-unaffordable: " &c(%price%)"
+  price-affordable: "&7Preço: &a%price%"
+  price-unaffordable: "&7Preço: &c%price%"
+  player-limit: "&7Fabricações restantes: &f%remaining%&7/&f%limit%"
+  global-limit: "&7Estoque do servidor: &f%remaining%&7/&f%limit%"
+  limit-unlimited: "&7Ilimitado"
+  failed-reason:
+    no-permission: "&cVocê não tem permissão para fabricar esta receita!"
+    missing-materials: "&cVocê não tem materiais suficientes para fabricar este item!"
+    no-space: "&cVocê não tem espaço suficiente no inventário para fabricar este item!"
+    cannot-afford: "&cVocê não pode pagar o preço desta receita: %price%"
+    player-limit-reached: "&cVocê atingiu seu limite de fabricação para esta receita."
+    global-limit-reached: "&cEsta receita atingiu o limite de fabricação do servidor."
+    limit-single-trade: "&cEsta troca tem um limite de fabricação, então faça uma de cada vez."
+    shop-auto-buy-disabled: "&cA compra automática está desativada."
+    shop-unavailable: "&cA loja não vende: %items%"
+    shop-cannot-afford: "&cVocê não pode pagar: %items%"
+    shop-purchase-failed: "&cFalha ao comprar: %items%"
+    shop-purchase-partial: "&eSó foi possível comprar %purchased%; falha ao comprar %failed%"
+
+workstation-names:
+  crafting_table: "Bancada de trabalho"
+  furnace: "Fornalha"
+  blast_furnace: "Alto-forno"
+  smoker: "Defumador"
+  campfire: "Fogueira"
+  smithing_table: "Mesa de ferraria"
+  stonecutter: "Cortador de pedras"
+  brewing_stand: "Suporte de poções"
+  grindstone: "Rebolo"
+  anvil: "Bigorna"
+  villager: "Aldeão"
+
+configs:
+  config:
+    fuel-slot:
+      name: "&7Combustível"
+    workstation-markers:
+      crafting_table:
+        name:
+          active: "&aBancada de trabalho"
+          inactive: "&7Bancada de trabalho"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      furnace:
+        name:
+          active: "&aFornalha"
+          inactive: "&7Fornalha"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      blast_furnace:
+        name:
+          active: "&aAlto-forno"
+          inactive: "&7Alto-forno"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      smoker:
+        name:
+          active: "&aDefumador"
+          inactive: "&7Defumador"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      campfire:
+        name:
+          active: "&aFogueira"
+          inactive: "&7Fogueira"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      smithing_table:
+        name:
+          active: "&aMesa de ferraria"
+          inactive: "&7Mesa de ferraria"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      stonecutter:
+        name:
+          active: "&aCortador de pedras"
+          inactive: "&7Cortador de pedras"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      brewing_stand:
+        name:
+          active: "&aSuporte de poções"
+          inactive: "&7Suporte de poções"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      grindstone:
+        name:
+          active: "&aRebolo"
+          inactive: "&7Rebolo"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      anvil:
+        name:
+          active: "&aBigorna"
+          inactive: "&7Bigorna"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+      villager:
+        name:
+          active: "&aAldeão"
+          inactive: "&7Aldeão"
+        lore:
+          inactive:
+            - "&bClique para ver a receita (%workstation%)"
+          not-applicable:
+            - "&7Nenhuma receita disponível (%workstation%)"
+    trade-gui:
+      title: "&8Trocas"
+    category-browser-gui:
+      title: "&8EcoCrafting | Página &6%page%&8/&6%max_page%"
+      buttons:
+        next-page:
+          name:
+            active: "&aPróxima página"
+        prev-page:
+          name:
+            active: "&aPágina anterior"
+        close:
+          name: "&cFechar"
+    craft-gui:
+      title: "&8Receita de fabricação"
+      buttons:
+        recipe-parts-lore:
+          - ""
+          - "&bClique esquerdo&f para ver a receita"
+          - ""
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+        crafter-indicator:
+          name:
+            active: "&aDisponível no fabricador"
+            inactive: "&7Indisponível no fabricador"
+        shapeless-indicator:
+          name:
+            active: "&aReceita sem formato"
+            inactive: "&7Receita com formato"
+    furnace-gui:
+      title: "&8Receita de fundição &7[%cook_time%]"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+    blast-furnace-gui:
+      title: "&8Receita do alto-forno &7[%cook_time%]"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+    smoker-gui:
+      title: "&8Receita do defumador &7[%cook_time%]"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+    campfire-gui:
+      title: "&8Receita da fogueira &7[%cook_time%]"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+    smithing-gui:
+      title: "&8Receita de ferraria"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+    stonecutter-gui:
+      title: "&8Receita do cortador de pedras"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+    brewing-gui:
+      title: "&8Receita de poção &7[%brew_time%]"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+    grindstone-gui:
+      title: "&8Receita do rebolo"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+    anvil-gui:
+      title: "&8Receita da bigorna"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"
+    villager-gui:
+      title: "&8Troca com aldeão &7[&6%xp% XP&7]"
+      buttons:
+        back:
+          name: "&cVoltar"
+        quick-craft:
+          name: "&aFabricação rápida"
+          lore:
+            - ""
+            - "&7Materiais:"
+            - "%materials%"
+            - ""
+            - "&bClique esquerdo&f para fabricar"
+            - ""
+        prev-variant:
+          name:
+            active: "&aMétodo anterior"
+        next-variant:
+          name:
+            active: "&aPróximo método"

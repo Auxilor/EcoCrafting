@@ -1,0 +1,38 @@
+package wiki.ecohub.ecocrafting.recipe.model
+
+import wiki.ecohub.ecocrafting.api.recipe.RecipeDisplayType
+import wiki.ecohub.ecocrafting.limit.model.UNLIMITED
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import wiki.ecohub.rules.condition.ConditionList
+
+class EcoCraftingMetaLimitTest {
+
+    private fun meta(playerCraftLimit: Int = UNLIMITED, globalCraftLimit: Int = UNLIMITED) = EcoCraftingMeta(
+        effectsChain = null,
+        visibilityConditions = ConditionList(emptyList()),
+        craftingConditions = ConditionList(emptyList()),
+        lockedByDefault = false,
+        showWhenLocked = false,
+        lockedLore = emptyList(),
+        unlockConditions = ConditionList(emptyList()),
+        displayType = RecipeDisplayType.CRAFTING,
+        playerCraftLimit = playerCraftLimit,
+        globalCraftLimit = globalCraftLimit
+    )
+
+    @Test
+    fun `limits default to unlimited`() {
+        assertEquals(UNLIMITED, meta().playerCraftLimit)
+        assertEquals(UNLIMITED, meta().globalCraftLimit)
+        assertFalse(meta().hasCraftLimit)
+    }
+
+    @Test
+    fun `non-negative is a limit`() {
+        assertTrue(meta(playerCraftLimit = 0).hasCraftLimit)
+        assertTrue(meta(globalCraftLimit = 100).hasCraftLimit)
+    }
+}

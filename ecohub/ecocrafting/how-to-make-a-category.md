@@ -45,7 +45,8 @@ type: "items"
 
 # === Icon: shown in the category browser ===
 icon:
-  item: diamond_sword name:"&cCombat"
+  item: diamond_sword
+  name: "&cCombat"
   lore:
     - ""
     - "&7Weapons, armor, arrows, and combat utilities."
@@ -87,12 +88,16 @@ gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: []
     next-page:
       item:
-        active: orange_stained_glass_pane name:"&aNext page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext page"
+        inactive: ""
       lore:
         active: []
         inactive: []
@@ -101,8 +106,11 @@ gui:
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
     prev-page:
       item:
-        active: orange_stained_glass_pane name:"&aPrevious page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious page"
+        inactive: ""
       lore:
         active: []
         inactive: []
@@ -136,12 +144,13 @@ categories: # The IDs of the categories shown in this browser.
 
 ```yaml
 icon:
-  item: diamond_sword name:"&cCombat" # Icon shown in the category browser GUI.
+  item: diamond_sword # Icon shown in the category browser GUI.
+  name: "&cCombat" # Display name of the icon.
   lore:
     - "&7Description shown to players"
 ```
 
-Uses [eco item lookup format](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system).
+Uses [eco item lookup format](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system). The older form with the name inline in the item (`item: diamond_sword name:"&cCombat"`) still works.
 
 ### Position
 
@@ -194,19 +203,26 @@ gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: []
     next-page:
       item:
-        active: orange_stained_glass_pane name:"&aNext page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext page"
+        inactive: ""
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
     prev-page:
       item:
-        active: orange_stained_glass_pane name:"&aPrevious page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious page"
+        inactive: ""
       row: 6
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
@@ -218,6 +234,8 @@ gui:
   custom-slots: []
 ```
 
+Buttons set the item with `item` and its display name with `name` (per state for the page buttons). Older files that put the name inline in the item (`name:"..."`) still work; a `name` key wins over it.
+
 The pattern uses `i` for item slots (auto-filled left-to-right, top-to-bottom) and numbers for glass/decorative panes.
 
 A `categories` type browser has no item slots or page buttons. Its `gui` takes `title`, `mask`, `custom-slots` and two buttons:
@@ -228,11 +246,13 @@ gui:
     back: # Shown when the browser was opened from another menu.
       row: 6
       column: 4
-      item: arrow name:"&fBack"
+      item: arrow
+      name: "&fBack"
     close:
       row: 6
       column: 5
-      item: barrier name:"&cClose"
+      item: barrier
+      name: "&cClose"
 ```
 
 ## Internal placeholders
