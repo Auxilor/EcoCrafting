@@ -162,13 +162,13 @@ internal enum class WizardPrompt(
 /**
  * Asks [player] for [field] in chat, then reopens the options screen. Registers a one-shot
  * handler in RecipeCreatorGUI.awaitingInput, consumed by RecipeCreatorChatListener.
+ * The handler is registered before the question is sent, so a quick answer does not reach public chat.
  */
 internal fun RecipeCreatorGUI.prompt(player: Player, state: WizardState, field: WizardPrompt) {
     val request = field.request.replace(
         oldValue = "%professions%",
         newValue = villagerProfessionKeys.joinToString(", ")
     )
-    player.sendMessage(request.formatEco())
 
     awaitingInput[player.uniqueId] = { input ->
         if (field.accept(this, state, input.trim())) {
@@ -178,6 +178,8 @@ internal fun RecipeCreatorGUI.prompt(player: Player, state: WizardState, field: 
             prompt(player, state, field)
         }
     }
+
+    player.sendMessage(request.formatEco())
 }
 
 internal fun RecipeCreatorGUI.promptId(player: Player, state: WizardState) {
@@ -186,8 +188,6 @@ internal fun RecipeCreatorGUI.promptId(player: Player, state: WizardState) {
     if (existingId != null) {
         openPreview(player, state.toPendingRecipe(existingId))
     } else {
-        player.sendMessage("&aType the recipe ID (lowercase, no spaces) in chat, or &ccancel &ato abort.".formatEco())
-
         awaitingInput[player.uniqueId] = { id ->
             val cleanId = id.lowercase().replace(oldValue = " ", newValue = "_").replace(invalidIdChars, "")
             val error = when {
@@ -211,5 +211,7 @@ internal fun RecipeCreatorGUI.promptId(player: Player, state: WizardState) {
                 promptId(player, state)
             }
         }
+
+        player.sendMessage("&aType the recipe ID (lowercase, no spaces) in chat, or &ccancel &ato abort.".formatEco())
     }
 }
