@@ -14,6 +14,7 @@ plugins {
 group = "wiki.ecohub"
 version = findProperty("version")!!
 val ecoApiVersion = findProperty("eco-api-version")
+val ecoHubId = if (hasProperty("free")) "ecocrafting-free" else "ecocrafting"
 
 base {
     archivesName.set(if (project.hasProperty("free")) "${project.name}-Free" else project.name)
@@ -142,6 +143,7 @@ allprojects {
                 expand(
                     "version" to project.version,
                     "ecoApiVersion" to ecoApiVersion!!,
+                    "ecoHubId" to ecoHubId,
                     "pluginName" to rootProject.name
                 )
             }
