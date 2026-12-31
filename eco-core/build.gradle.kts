@@ -1,2 +1,2 @@
-group = "com.exanthiax"
+group = "wiki.ecohub"
 version = rootProject.version

@@ -1,5 +1,13 @@
-group = "com.exanthiax"
+group = "wiki.ecohub"
 version = rootProject.version
+
+base {
+    archivesName.set("ecocrafting-api")
+}
+
+dependencies {
+    compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
+}
 
 // The root build's `allprojects` block wires compileJava -> dependsOn(clean) (meant for
 // projects with real Java sources). This module is Kotlin-only (compileJava is NO-SOURCE),
@@ -7,24 +15,4 @@ version = rootProject.version
 // as a project dependency - clear it rather than risk wiping just-compiled classes.
 tasks.named("compileJava") {
     dependsOn.clear()
-}
-
-publishing {
-    publications {
-        create<MavenPublication>("shadow") {
-            from(components["java"])
-            artifactId = "ecocrafting-api"
-        }
-    }
-
-    repositories {
-        maven {
-            name = "Auxilor"
-            url = uri("https://repo.auxilor.io/repository/maven-releases/")
-            credentials {
-                username = System.getenv("MAVEN_USERNAME")
-                password = System.getenv("MAVEN_PASSWORD")
-            }
-        }
-    }
 }

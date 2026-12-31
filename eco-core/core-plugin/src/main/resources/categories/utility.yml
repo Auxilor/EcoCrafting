@@ -1,7 +1,8 @@
 type: "items"
 
 icon:
-  item: crafting_table name:"&eUtility"
+  item: crafting_table
+  name: "&eUtility"
   lore:
     - ""
     - "&7Workstations, storage, and movement."
@@ -67,12 +68,16 @@ gui:
     back:
       row: 6
       column: 5
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     next-page:
       item:
-        active: orange_stained_glass_pane name:"&aNext page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext page"
+        inactive: ""
       lore:
         active: [ ]
         inactive: [ ]
@@ -80,8 +85,11 @@ gui:
       column: 6
     prev-page:
       item:
-        active: orange_stained_glass_pane name:"&aPrevious page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious page"
+        inactive: ""
       lore:
         active: [ ]
         inactive: [ ]

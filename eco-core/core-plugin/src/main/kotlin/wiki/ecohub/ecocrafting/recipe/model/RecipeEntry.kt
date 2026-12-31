@@ -1,0 +1,26 @@
+package wiki.ecohub.ecocrafting.recipe.model
+
+import wiki.ecohub.ecocrafting.api.recipe.CraftLimits
+import wiki.ecohub.ecocrafting.api.recipe.CustomRecipe
+import wiki.ecohub.ecocrafting.api.recipe.RecipeDisplayType
+import wiki.ecohub.ecocrafting.api.recipe.RecipeLock
+import org.bukkit.NamespacedKey
+
+/** A loaded recipe, as the API shows it. */
+class RecipeEntry(override val key: NamespacedKey, meta: EcoCraftingMeta) : CustomRecipe {
+    override val type: RecipeDisplayType = meta.displayType
+    override val givesResultItem: Boolean = meta.giveResultItem
+    override val lock = RecipeLock(
+        lockedByDefault = meta.lockedByDefault,
+        showsWhenLocked = meta.showWhenLocked,
+        lockedLore = meta.lockedLore
+    )
+    override val supportsCrafter: Boolean = meta.supportCrafter
+    override val categoryId: String? = meta.categoryId
+    override val maxUses: Int = meta.maxUses
+    override val craftLimits = CraftLimits(
+        player = meta.playerCraftLimit.takeIf { it >= 0 },
+        global = meta.globalCraftLimit.takeIf { it >= 0 }
+    )
+    override val groupKey: NamespacedKey? = meta.groupKey
+}

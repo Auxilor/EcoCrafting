@@ -1,4 +1,8 @@
-group = "com.exanthiax"
+import wiki.ecohub.gradle.modules.EcoModulesExtension
+
+apply(plugin = "wiki.ecohub.eco-modules")
+
+group = "wiki.ecohub"
 version = rootProject.version
 
 val freeVersion = rootProject.hasProperty("free")
@@ -14,11 +18,11 @@ val generateBuildConfig by tasks.registering {
     inputs.property("freeVersion", freeVersion)
     outputs.dir(buildConfigDir)
     doFirst {
-        val file = buildConfigDir.get().file("com/exanthiax/ecocrafting/BuildConfig.kt").asFile
+        val file = buildConfigDir.get().file("wiki/ecohub/ecocrafting/BuildConfig.kt").asFile
         file.parentFile.mkdirs()
         file.writeText(
             """
-            package com.exanthiax.ecocrafting
+            package wiki.ecohub.ecocrafting
 
             object BuildConfig {
                 const val FREE_VERSION = $freeVersion
@@ -29,26 +33,28 @@ val generateBuildConfig by tasks.registering {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
     api(project(":eco-core:core-api"))
 
-    testImplementation(platform("org.junit:junit-bom:5.11.3"))
+    compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
+    compileOnly("wiki.ecohub:EcoShop:2027.01")
+
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
-    testImplementation("io.mockk:mockk:1.13.13")
+    testImplementation("io.mockk:mockk:1.14.12")
+    testRuntimeOnly("com.github.ben-manes.caffeine:caffeine:3.2.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    // Model/service tests construct real eco/libreforge value types (ConditionList, Chain,
+    // Model/service tests construct real eco value types (ConditionList, Chain,
     // ConfiguredPrice) rather than mocking them - those are compileOnly in production (the
     // server provides them at runtime) but need to be present on the test runtime classpath.
     testImplementation("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
-    testImplementation("com.willfp:eco:${rootProject.findProperty("eco-version")}")
-    testImplementation("com.willfp:libreforge-loader:${rootProject.findProperty("libreforge-version")}")
-    testImplementation("com.willfp:libreforge:${rootProject.findProperty("libreforge-version")}:shadow") {
-        // The shadow jar already bundles its own dependencies; the published module
-        // metadata's transitive deps point at bad coordinates that don't resolve.
-        isTransitive = false
-    }
 }
+
+configure<EcoModulesExtension> {
+    use("menus", "recipe", "effects-system")
+}
+
+configurations.testImplementation.get().extendsFrom(configurations.compileOnly.get())
 
 tasks {
     compileKotlin {
@@ -59,31 +65,7 @@ tasks {
         dependsOn(generateBuildConfig)
     }
 
-    build {
-        dependsOn(publishToMavenLocal)
-    }
-
     test {
         useJUnitPlatform()
-    }
-}
-
-publishing {
-    publications {
-        create<MavenPublication>("shadow") {
-            from(components["java"])
-            artifactId = if (freeVersion) "${rootProject.name}-Free" else rootProject.name
-        }
-    }
-
-    repositories {
-        maven {
-            name = "Auxilor"
-            url = uri("https://repo.auxilor.io/repository/maven-releases/")
-            credentials {
-                username = System.getenv("MAVEN_USERNAME")
-                password = System.getenv("MAVEN_PASSWORD")
-            }
-        }
     }
 }

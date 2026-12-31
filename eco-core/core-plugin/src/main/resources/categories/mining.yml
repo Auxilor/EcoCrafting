@@ -1,7 +1,8 @@
 type: "items"
 
 icon:
-  item: iron_pickaxe name:"&bMining"
+  item: iron_pickaxe
+  name: "&bMining"
   lore:
     - ""
     - "&7Ore blocks, tools, and resource compression."
@@ -101,12 +102,16 @@ gui:
     back:
       row: 6
       column: 5
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     next-page:
       item:
-        active: orange_stained_glass_pane name:"&aNext page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext page"
+        inactive: ""
       lore:
         active: [ ]
         inactive: [ ]
@@ -114,8 +119,11 @@ gui:
       column: 6
     prev-page:
       item:
-        active: orange_stained_glass_pane name:"&aPrevious page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious page"
+        inactive: ""
       lore:
         active: [ ]
         inactive: [ ]

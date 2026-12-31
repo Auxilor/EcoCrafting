@@ -44,7 +44,8 @@ strict-item-matching: true
 item-flags: [ ]
 
 fuel-slot: # The item shown in the fuel slot of furnace/smoker/blast furnace GUIs. Only for display, no interaction.
-  item: charcoal name:"&7Fuel"
+  item: charcoal
+  name: "&7Fuel"
   lore: [ ]
 
 # Workstation Markers
@@ -60,19 +61,29 @@ fuel-slot: # The item shown in the fuel slot of furnace/smoker/blast furnace GUI
 
 workstation-markers:
   crafting_table: # The workstation type.
-    active: crafting_table name:"&aCrafting Table" glint # The item shown when viewing this workstation's recipe(s).
-    inactive: crafting_table name:"&7Crafting Table" # The item shown when this workstation is available but not currently being viewed.
-    not-applicable: gray_dye name:"&8%workstation%" # The item shown when this workstation has no recipe for the current item.
-    lore: # The lore for the items above. %workstation% is replaced with the workstation name (Crafting Table, Furnace, etc), from lang.yml.
+    item:
+      active: crafting_table glint # The item shown when viewing this workstation's recipe(s).
+      inactive: crafting_table # The item shown when this workstation is available but not currently being viewed.
+      not-applicable: gray_dye # The item shown when this workstation has no recipe for the current item.
+    name: # The names for the items above. %workstation% is replaced with the workstation name (Crafting Table, Furnace, etc), from the language file.
+      active: "&aCrafting Table"
+      inactive: "&7Crafting Table"
+      not-applicable: "&8%workstation%"
+    lore: # The lore for the items above. %workstation% is replaced with the workstation name (Crafting Table, Furnace, etc), from the language file.
       active: [ ] # Lore shown when this workstation is active.
       inactive: # Lore shown when this workstation is available but not active.
         - "&bClick to view %workstation% recipe"
       not-applicable: # Lore shown when this workstation is not applicable for the current recipe.
         - "&7No %workstation% recipe available"
   furnace:
-    active: furnace name:"&aFurnace" glint
-    inactive: furnace name:"&7Furnace"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: furnace glint
+      inactive: furnace
+      not-applicable: gray_dye
+    name:
+      active: "&aFurnace"
+      inactive: "&7Furnace"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -80,9 +91,14 @@ workstation-markers:
       not-applicable:
         - "&7No %workstation% recipe available"
   blast_furnace:
-    active: blast_furnace name:"&aBlast Furnace" glint
-    inactive: blast_furnace name:"&7Blast Furnace"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: blast_furnace glint
+      inactive: blast_furnace
+      not-applicable: gray_dye
+    name:
+      active: "&aBlast Furnace"
+      inactive: "&7Blast Furnace"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -90,9 +106,14 @@ workstation-markers:
       not-applicable:
         - "&7No %workstation% recipe available"
   smoker:
-    active: smoker name:"&aSmoker" glint
-    inactive: smoker name:"&7Smoker"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: smoker glint
+      inactive: smoker
+      not-applicable: gray_dye
+    name:
+      active: "&aSmoker"
+      inactive: "&7Smoker"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -100,9 +121,14 @@ workstation-markers:
       not-applicable:
         - "&7No %workstation% recipe available"
   campfire:
-    active: campfire name:"&aCampfire" glint
-    inactive: campfire name:"&7Campfire"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: campfire glint
+      inactive: campfire
+      not-applicable: gray_dye
+    name:
+      active: "&aCampfire"
+      inactive: "&7Campfire"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -110,9 +136,14 @@ workstation-markers:
       not-applicable:
         - "&7No %workstation% recipe available"
   smithing_table:
-    active: smithing_table name:"&aSmithing Table" glint
-    inactive: smithing_table name:"&7Smithing Table"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: smithing_table glint
+      inactive: smithing_table
+      not-applicable: gray_dye
+    name:
+      active: "&aSmithing Table"
+      inactive: "&7Smithing Table"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -120,9 +151,14 @@ workstation-markers:
       not-applicable:
         - "&7No %workstation% recipe available"
   stonecutter:
-    active: stonecutter name:"&aStonecutter" glint
-    inactive: stonecutter name:"&7Stonecutter"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: stonecutter glint
+      inactive: stonecutter
+      not-applicable: gray_dye
+    name:
+      active: "&aStonecutter"
+      inactive: "&7Stonecutter"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -130,9 +166,14 @@ workstation-markers:
       not-applicable:
         - "&7No %workstation% recipe available"
   brewing_stand:
-    active: brewing_stand name:"&aBrewing Stand" glint
-    inactive: brewing_stand name:"&7Brewing Stand"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: brewing_stand glint
+      inactive: brewing_stand
+      not-applicable: gray_dye
+    name:
+      active: "&aBrewing Stand"
+      inactive: "&7Brewing Stand"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -140,9 +181,14 @@ workstation-markers:
       not-applicable:
         - "&7No %workstation% recipe available"
   grindstone:
-    active: grindstone name:"&aGrindstone" glint
-    inactive: grindstone name:"&7Grindstone"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: grindstone glint
+      inactive: grindstone
+      not-applicable: gray_dye
+    name:
+      active: "&aGrindstone"
+      inactive: "&7Grindstone"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -150,9 +196,14 @@ workstation-markers:
       not-applicable:
         - "&7No %workstation% recipe available"
   anvil:
-    active: anvil name:"&aAnvil" glint
-    inactive: anvil name:"&7Anvil"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: anvil glint
+      inactive: anvil
+      not-applicable: gray_dye
+    name:
+      active: "&aAnvil"
+      inactive: "&7Anvil"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -160,9 +211,14 @@ workstation-markers:
       not-applicable:
         - "&7No %workstation% recipe available"
   villager:
-    active: villager_spawn_egg name:"&aVillager" glint
-    inactive: villager_spawn_egg name:"&7Villager"
-    not-applicable: gray_dye name:"&8%workstation%"
+    item:
+      active: villager_spawn_egg glint
+      inactive: villager_spawn_egg
+      not-applicable: gray_dye
+    name:
+      active: "&aVillager"
+      inactive: "&7Villager"
+      not-applicable: "&8%workstation%"
     lore:
       active: [ ]
       inactive:
@@ -203,8 +259,11 @@ category-browser-gui:
   buttons:
     next-page:
       item:
-        active: orange_stained_glass_pane name:"&aNext page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext page"
+        inactive: ""
       lore:
         active: [ ]
         inactive: [ ]
@@ -213,8 +272,11 @@ category-browser-gui:
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
     prev-page:
       item:
-        active: orange_stained_glass_pane name:"&aPrevious page"
-        inactive: black_stained_glass_pane name:""
+        active: orange_stained_glass_pane
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious page"
+        inactive: ""
       lore:
         active: [ ]
         inactive: [ ]
@@ -222,7 +284,8 @@ category-browser-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
     close:
-      item: barrier name:"&cClose"
+      item: barrier
+      name: "&cClose"
       lore: [ ]
       row: 4
       column: 5
@@ -260,13 +323,15 @@ craft-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -279,16 +344,22 @@ craft-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
     crafter-indicator:
       enabled: false
@@ -296,8 +367,11 @@ craft-gui:
       column: 7
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: crafter name:"&aAvailable in Crafter"
-        inactive: gray_dye name:"&7Not available in Crafter"
+        active: crafter
+        inactive: gray_dye
+      name:
+        active: "&aAvailable in Crafter"
+        inactive: "&7Not available in Crafter"
       lore:
         active: [ ]
         inactive: [ ]
@@ -307,8 +381,11 @@ craft-gui:
       column: 7
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: slime_ball name:"&aShapeless Recipe"
-        inactive: gray_dye name:"&7Shaped Recipe"
+        active: slime_ball
+        inactive: gray_dye
+      name:
+        active: "&aShapeless Recipe"
+        inactive: "&7Shaped Recipe"
       lore:
         active: [ ]
         inactive: [ ]
@@ -333,13 +410,15 @@ furnace-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -352,16 +431,22 @@ furnace-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 blast-furnace-gui:
@@ -383,13 +468,15 @@ blast-furnace-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -402,16 +489,22 @@ blast-furnace-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 smoker-gui:
@@ -433,13 +526,15 @@ smoker-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -452,16 +547,22 @@ smoker-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 campfire-gui:
@@ -483,13 +584,15 @@ campfire-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -502,16 +605,22 @@ campfire-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 smithing-gui:
@@ -533,13 +642,15 @@ smithing-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -552,16 +663,22 @@ smithing-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 stonecutter-gui:
@@ -583,13 +700,15 @@ stonecutter-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -602,16 +721,22 @@ stonecutter-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 brewing-gui:
@@ -633,13 +758,15 @@ brewing-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -652,16 +779,22 @@ brewing-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 grindstone-gui:
@@ -683,13 +816,15 @@ grindstone-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -702,16 +837,22 @@ grindstone-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 anvil-gui:
@@ -733,13 +874,15 @@ anvil-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -752,16 +895,22 @@ anvil-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 villager-gui:
@@ -783,13 +932,15 @@ villager-gui:
       row: 6
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: barrier name:"&cBack"
+      item: barrier
+      name: "&cBack"
       lore: [ ]
     quick-craft:
       row: 6
       column: 1
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: crafting_table name:"&aQuick Craft"
+      item: crafting_table
+      name: "&aQuick Craft"
       lore:
         - ""
         - "&7Materials:"
@@ -802,16 +953,22 @@ villager-gui:
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aPrevious Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aPrevious Method"
+        inactive: ""
       lore: [ ]
     next-variant:
       row: 6
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
       item:
-        active: arrow name:"&aNext Method"
-        inactive: black_stained_glass_pane name:""
+        active: arrow
+        inactive: black_stained_glass_pane
+      name:
+        active: "&aNext Method"
+        inactive: ""
       lore: [ ]
 
 # Sound Configuration.
