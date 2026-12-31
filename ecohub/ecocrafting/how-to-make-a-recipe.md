@@ -89,7 +89,7 @@ shapeless: false
 ```
 
 :::info Recipe formats are shared across eco plugins
-The ingredient keys below - `recipe`, `input`, `template`/`base`/`addition`, and the rest - are the same ones every eco plugin uses, and are documented in full on the [Recipes](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-recipes) page.
+The ingredient keys below - `recipe`, `input`, `template`/`base`/`addition`, and the rest - are the same ones every eco plugin uses, and are documented in full on the [Recipes](https://ecohub.wiki/wiki/eco/the-item-lookup-system-recipes) page.
 
 EcoCrafting is the most complete implementation of them. **Villager trading and grindstone recipes are EcoCrafting only**, as are categories, the recipe book GUI, quick-crafting, `effects`, `conditions`, `price`, recipe locking, `give-result-item`, `symmetry`, and Crafter support. Other plugins support the crafting table; EcoItems also supports the remaining workstations.
 :::
@@ -144,7 +144,7 @@ crafting-conditions: [] # libreforge - block crafting if not met.
 unlock-conditions: [] # libreforge - unlock automatically when met. Empty means unlock only by effect or command.
 ```
 
-Items use [eco item lookup format](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system).
+Items use [eco item lookup format](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system).
 
 :::info Prices
 A player who can't afford `price` is blocked from crafting the same way a failed `crafting-conditions` check is. Cost scales with the craft amount, so shift-clicking a batch charges proportionally. Omitting `price` (or leaving it incomplete) means the recipe is always free. For `stonecutter` recipes, a top-level `price` applies to every output, and an output can set its own - see the Stonecutter section below.
@@ -161,8 +161,8 @@ A recipe locked with `/ecocrafting lock` or the `lock_recipe` effect stays locke
 :::danger Effects are their own system
 Effects, conditions, filters, and mutators (`effects`, `crafting-conditions`, `visibility-conditions`, `unlock-conditions`) are a shared libreforge system, documented in full elsewhere.
 
-- [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect) covers single effects, conditions, and filters.
-- [Configuring an Effect Chain](https://hub.auxilor.io/wiki/libreforge/configuring-a-chain) covers stringing multiple effects together under one trigger.
+- [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect) covers single effects, conditions, and filters.
+- [Configuring an Effect Chain](https://ecohub.wiki/wiki/eco/configuring-a-chain) covers stringing multiple effects together under one trigger.
 :::
 
 
@@ -470,7 +470,7 @@ This is a client-side display quirk only. Minecraft predicts the XP bar as soon 
 
 ## Where to go next
 
-- **Recipe formats:** [Recipes](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-recipes) for the shared reference on ingredient keys and which plugins support what.
+- **Recipe formats:** [Recipes](https://ecohub.wiki/wiki/eco/the-item-lookup-system-recipes) for the shared reference on ingredient keys and which plugins support what.
 - **Build a category:** [How to Make a Category](how-to-make-a-category) to group recipes in the browser GUI.
 - **Plugin config:** [Plugin Config](plugin-config) for the GUI and sound settings.
 - **Commands:** [Commands and Permissions](commands-and-permissions) for locking/unlocking recipes.

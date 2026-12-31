@@ -150,7 +150,7 @@ icon:
     - "&7Description shown to players"
 ```
 
-Uses [eco item lookup format](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system). The older form with the name inline in the item (`item: diamond_sword name:"&cCombat"`) still works.
+Uses [eco item lookup format](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system). The older form with the name inline in the item (`item: diamond_sword name:"&cCombat"`) still works.
 
 ### Position
 
@@ -181,7 +181,7 @@ items:
 pull-vanilla-recipes: false # Optional, top-level - true = auto-add any vanilla-recipe items not already listed above.
 ```
 
-Items use [eco item lookup format](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system). Tags prefixed with `#` are expanded automatically.
+Items use [eco item lookup format](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system). Tags prefixed with `#` are expanded automatically.
 
 ### GUI
 
