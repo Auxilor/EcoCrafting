@@ -1,5 +1,13 @@
 package wiki.ecohub.ecocrafting
 
+import org.bukkit.event.Listener
+import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.config.ViolationContext
+import wiki.ecohub.config.category.NativeConfigCategory
+import wiki.ecohub.config.config
+import wiki.ecohub.core.command.EcoCommand
+import wiki.ecohub.core.command.reloadSubcommand
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecocrafting.api.EcoCraftingApi
 import wiki.ecohub.ecocrafting.category.integration.CategoryLoader
 import wiki.ecohub.ecocrafting.category.integration.CategoryRefresh
@@ -27,7 +35,7 @@ import wiki.ecohub.ecocrafting.crafting.integration.SmithingListener
 import wiki.ecohub.ecocrafting.crafting.integration.StonecutterListener
 import wiki.ecohub.ecocrafting.crafting.integration.WorkbenchListener
 import wiki.ecohub.ecocrafting.crafting.service.BlockOwnerService
-import wiki.ecohub.ecocrafting.libreforge.LibreforgeRegistrations
+import wiki.ecohub.ecocrafting.effectssystem.EffectsSystemRegistrations
 import wiki.ecohub.ecocrafting.limit.integration.CraftLimitPlaceholders
 import wiki.ecohub.ecocrafting.limit.service.CraftCountStore
 import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
@@ -48,14 +56,6 @@ import wiki.ecohub.ecocrafting.unlock.integration.RecipeUnlockHolderProvider
 import wiki.ecohub.ecocrafting.unlock.integration.RecipeUnlockListener
 import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockStore
-import org.bukkit.event.Listener
-import org.bukkit.plugin.ServicePriority
-import wiki.ecohub.config.ViolationContext
-import wiki.ecohub.config.category.NativeConfigCategory
-import wiki.ecohub.config.config
-import wiki.ecohub.core.command.EcoCommand
-import wiki.ecohub.core.command.reloadSubcommand
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.provider.metrics.EcoMetricsChart
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.holder.registerHolderProvider
@@ -92,10 +92,10 @@ class EcoCraftingPlugin : EcoPlugin() {
 
     private val craftLimitService = CraftLimitService(CraftCountStore(dataKeys), recipeService)
     private val unlockListener = RecipeUnlockListener(unlockService)
-    private val libreforge = LibreforgeRegistrations(recipeService, unlockService, craftLimitService)
+    private val effectsSystem = EffectsSystemRegistrations(recipeService, unlockService, craftLimitService)
     private val unlockHolderProvider = RecipeUnlockHolderProvider(this, recipeService, unlockService) {
         Effects.compile(
-            listOf(config { "id" setTo libreforge.unlockCheck.id }),
+            listOf(config { "id" setTo effectsSystem.unlockCheck.id }),
             ViolationContext(this, "unlock-conditions")
         )
     }
@@ -152,7 +152,7 @@ class EcoCraftingPlugin : EcoPlugin() {
     private val api = EcoCraftingServices(categoryService, recipeService, unlockService, craftLimitService)
 
     override fun handleEnable() {
-        libreforge.register()
+        effectsSystem.register()
         brewingListener.registerBrewHook()
         shopIntegrationService.init()
         registerHolderProvider(unlockHolderProvider)

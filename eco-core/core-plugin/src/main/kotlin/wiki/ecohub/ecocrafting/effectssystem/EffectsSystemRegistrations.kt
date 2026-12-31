@@ -1,15 +1,15 @@
-package wiki.ecohub.ecocrafting.libreforge
+package wiki.ecohub.ecocrafting.effectssystem
 
-import wiki.ecohub.ecocrafting.libreforge.conditions.ConditionHasCraftsRemaining
-import wiki.ecohub.ecocrafting.libreforge.conditions.ConditionHasUnlockedRecipe
-import wiki.ecohub.ecocrafting.libreforge.effects.EffectLockRecipe
-import wiki.ecohub.ecocrafting.libreforge.effects.EffectRecipeUnlockCheck
-import wiki.ecohub.ecocrafting.libreforge.effects.EffectUnlockRecipe
-import wiki.ecohub.ecocrafting.libreforge.filters.FilterRecipe
-import wiki.ecohub.ecocrafting.libreforge.filters.FilterWorkstation
-import wiki.ecohub.ecocrafting.libreforge.triggers.TriggerCraft
-import wiki.ecohub.ecocrafting.libreforge.triggers.TriggerRecipeLocked
-import wiki.ecohub.ecocrafting.libreforge.triggers.TriggerRecipeUnlocked
+import wiki.ecohub.ecocrafting.effectssystem.conditions.ConditionHasCraftsRemaining
+import wiki.ecohub.ecocrafting.effectssystem.conditions.ConditionHasUnlockedRecipe
+import wiki.ecohub.ecocrafting.effectssystem.effects.EffectLockRecipe
+import wiki.ecohub.ecocrafting.effectssystem.effects.EffectRecipeUnlockCheck
+import wiki.ecohub.ecocrafting.effectssystem.effects.EffectUnlockRecipe
+import wiki.ecohub.ecocrafting.effectssystem.filters.FilterRecipe
+import wiki.ecohub.ecocrafting.effectssystem.filters.FilterWorkstation
+import wiki.ecohub.ecocrafting.effectssystem.triggers.TriggerCraft
+import wiki.ecohub.ecocrafting.effectssystem.triggers.TriggerRecipeLocked
+import wiki.ecohub.ecocrafting.effectssystem.triggers.TriggerRecipeUnlocked
 import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
 import wiki.ecohub.ecocrafting.recipe.service.RecipeService
 import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
@@ -18,8 +18,8 @@ import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.filter.Filters
 import wiki.ecohub.rules.trigger.Triggers
 
-/** Every libreforge node EcoCrafting adds. */
-class LibreforgeRegistrations(
+/** Every effects system node EcoCrafting adds. */
+class EffectsSystemRegistrations(
     private val recipeService: RecipeService,
     private val unlockService: RecipeUnlockService,
     private val limitService: CraftLimitService

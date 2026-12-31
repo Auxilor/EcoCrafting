@@ -1,15 +1,15 @@
 package wiki.ecohub.ecocrafting.crafting.service
 
-import wiki.ecohub.ecocrafting.EcoCraftingPlugin
-import wiki.ecohub.ecocrafting.libreforge.triggers.TriggerCraft
-import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
-import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
-import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.NamespacedKey
 import org.bukkit.block.Block
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.price.ConfiguredPrice
+import wiki.ecohub.ecocrafting.EcoCraftingPlugin
+import wiki.ecohub.ecocrafting.effectssystem.triggers.TriggerCraft
+import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
+import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
+import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.modules.recipe.workstation.WorkstationRecipe
 import wiki.ecohub.rules.holder.EmptyProvidedHolder

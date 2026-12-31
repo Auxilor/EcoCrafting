@@ -1,4 +1,4 @@
-package wiki.ecohub.ecocrafting.libreforge.triggers
+package wiki.ecohub.ecocrafting.effectssystem.triggers
 
 import org.bukkit.Keyed
 import org.bukkit.Material
@@ -19,10 +19,10 @@ import wiki.ecohub.rules.trigger.TriggerParameter
 import java.util.Collections
 import java.util.WeakHashMap
 
-// Registering under libreforge's own `craft` ID replaces its built-in trigger, which takes
-// libreforge's CraftItemEvent listener with it - so this one carries that listener too, and
+// Registering under eco's own `craft` ID replaces its built-in trigger, which takes
+// eco's CraftItemEvent listener with it - so this one carries that listener too, and
 // vanilla crafts keep firing `craft` exactly as they did before EcoCrafting was installed.
-// The vanilla-path logic below is libreforge's TriggerCraft verbatim, kept in sync with it.
+// The vanilla-path logic below is eco's TriggerCraft verbatim, kept in sync with it.
 //
 // EcoCrafting's own recipes are dispatched by fireCraftEffects instead (that's the only way
 // to cover the workstations vanilla has no CraftItemEvent for, and to carry the recipe key
@@ -74,7 +74,7 @@ object TriggerCraft : Trigger("craft") {
         alreadyDispatched += event
     }
 
-    // MONITOR, not HIGH like libreforge's: CraftingTableListener runs at HIGHEST, so anything
+    // MONITOR, not HIGH like eco's: CraftingTableListener runs at HIGHEST, so anything
     // earlier would fire before an EcoCrafting recipe has had the chance to mark the event.
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     fun handle(event: CraftItemEvent) {

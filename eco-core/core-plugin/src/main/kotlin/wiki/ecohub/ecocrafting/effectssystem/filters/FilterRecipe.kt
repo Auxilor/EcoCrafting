@@ -1,10 +1,10 @@
-package wiki.ecohub.ecocrafting.libreforge.filters
+package wiki.ecohub.ecocrafting.effectssystem.filters
 
-import wiki.ecohub.ecocrafting.recipe.service.RecipeService
 import org.bukkit.NamespacedKey
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecocrafting.recipe.service.RecipeService
 import wiki.ecohub.rules.filter.Filter
 import wiki.ecohub.rules.trigger.TriggerData
 
