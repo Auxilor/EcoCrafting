@@ -1,12 +1,12 @@
-package wiki.ecohub.ecocrafting.libreforge.conditions
+package wiki.ecohub.ecocrafting.effectssystem.conditions
 
-import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
-import wiki.ecohub.ecocrafting.recipe.service.RecipeService
 import org.bukkit.entity.Player
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
+import wiki.ecohub.ecocrafting.recipe.service.RecipeService
 import wiki.ecohub.rules.condition.Condition
 import wiki.ecohub.rules.holder.Dispatcher
 import wiki.ecohub.rules.holder.ProvidedHolder

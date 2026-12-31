@@ -1,4 +1,4 @@
-package wiki.ecohub.ecocrafting.libreforge.filters
+package wiki.ecohub.ecocrafting.effectssystem.filters
 
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config

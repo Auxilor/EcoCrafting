@@ -1,17 +1,17 @@
 package wiki.ecohub.ecocrafting.unlock.service
 
+import org.bukkit.Bukkit
+import org.bukkit.NamespacedKey
+import org.bukkit.OfflinePlayer
+import org.bukkit.entity.Player
 import wiki.ecohub.core.platform.isTickThread
 import wiki.ecohub.ecocrafting.api.event.PlayerRecipeLockEvent
 import wiki.ecohub.ecocrafting.api.event.PlayerRecipeUnlockEvent
 import wiki.ecohub.ecocrafting.api.unlock.UnlocksManager
 import wiki.ecohub.ecocrafting.core.event.EventDispatcher
-import wiki.ecohub.ecocrafting.libreforge.triggers.TriggerRecipeUnlocked
+import wiki.ecohub.ecocrafting.effectssystem.triggers.TriggerRecipeUnlocked
 import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
 import wiki.ecohub.ecocrafting.recipe.service.RecipeService
-import org.bukkit.Bukkit
-import org.bukkit.NamespacedKey
-import org.bukkit.OfflinePlayer
-import org.bukkit.entity.Player
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.holder.EmptyProvidedHolder
 import wiki.ecohub.rules.trigger.TriggerData

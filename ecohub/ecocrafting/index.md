@@ -17,7 +17,7 @@ stonecutter, brewing stand, grindstone, anvil, and villager trades.
 - **Recipe locking** - hide recipes until unlocked per-player via command or unlock conditions
 - **In-game recipe creator** - create custom recipes without editing files using the admin GUI (premium only)
 - **EcoShop integration** - buy missing materials and craft in one click (premium only)
-- **libreforge conditions** - restrict recipe visibility and crafting with conditions
+- **conditions** - restrict recipe visibility and crafting
 
 ## How does it work?
 

@@ -1,11 +1,5 @@
 package wiki.ecohub.ecocrafting.unlock.service
 
-import wiki.ecohub.ecocrafting.EcoCraftingPlugin
-import wiki.ecohub.ecocrafting.api.recipe.RecipeDisplayType
-import wiki.ecohub.ecocrafting.core.persistence.PlayerDataKeys
-import wiki.ecohub.ecocrafting.libreforge.triggers.TriggerRecipeUnlocked
-import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
-import wiki.ecohub.ecocrafting.recipe.service.RecipeService
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -26,11 +20,17 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecocrafting.EcoCraftingPlugin
+import wiki.ecohub.ecocrafting.api.recipe.RecipeDisplayType
+import wiki.ecohub.ecocrafting.core.persistence.PlayerDataKeys
+import wiki.ecohub.ecocrafting.effectssystem.triggers.TriggerRecipeUnlocked
+import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
+import wiki.ecohub.ecocrafting.recipe.service.RecipeService
 import wiki.ecohub.rules.condition.ConditionBlock
 import wiki.ecohub.rules.condition.ConditionList
+import java.util.concurrent.ConcurrentHashMap
 import java.util.logging.Logger
 import wiki.ecohub.core.plugin as ecoPlugin
-import java.util.concurrent.ConcurrentHashMap
 
 class RecipeUnlockServiceTest {
 

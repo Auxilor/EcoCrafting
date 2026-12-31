@@ -139,9 +139,9 @@ show-when-locked: false # If true, show recipe in GUI even when locked.
 locked-lore:
   - "&cUnlock this recipe to craft it."
 
-visibility-conditions: [] # libreforge - hide from GUI if not met.
-crafting-conditions: [] # libreforge - block crafting if not met.
-unlock-conditions: [] # libreforge - unlock automatically when met. Empty means unlock only by effect or command.
+visibility-conditions: [] # Conditions - hide from GUI if not met.
+crafting-conditions: [] # Conditions - block crafting if not met.
+unlock-conditions: [] # Conditions - unlock automatically when met. Empty means unlock only by effect or command.
 ```
 
 Items use [eco item lookup format](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system).
@@ -159,7 +159,7 @@ A recipe locked with `/ecocrafting lock` or the `lock_recipe` effect stays locke
 :::
 
 :::danger Effects are their own system
-Effects, conditions, filters, and mutators (`effects`, `crafting-conditions`, `visibility-conditions`, `unlock-conditions`) are a shared libreforge system, documented in full elsewhere.
+Effects, conditions, filters, and mutators (`effects`, `crafting-conditions`, `visibility-conditions`, `unlock-conditions`) are part of the shared effects system, documented in full elsewhere.
 
 - [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect) covers single effects, conditions, and filters.
 - [Configuring an Effect Chain](https://ecohub.wiki/wiki/eco/configuring-a-chain) covers stringing multiple effects together under one trigger.

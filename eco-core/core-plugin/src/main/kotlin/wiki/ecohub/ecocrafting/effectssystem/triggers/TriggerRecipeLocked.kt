@@ -1,10 +1,10 @@
-package wiki.ecohub.ecocrafting.libreforge.triggers
+package wiki.ecohub.ecocrafting.effectssystem.triggers
 
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerParameter
 
-object TriggerRecipeUnlocked : Trigger("recipe_unlocked") {
-    override val description = "Fires when a custom recipe is unlocked for the player."
+object TriggerRecipeLocked : Trigger("recipe_locked") {
+    override val description = "Fires when a custom recipe is locked for the player."
 
     override val categories = setOf("crafting")
 

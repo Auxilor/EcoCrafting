@@ -1,10 +1,10 @@
-package wiki.ecohub.ecocrafting.libreforge.effects
+package wiki.ecohub.ecocrafting.effectssystem.effects
 
-import wiki.ecohub.ecocrafting.unlock.integration.RecipeUnlockHolder
-import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.entity.Player
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecocrafting.unlock.integration.RecipeUnlockHolder
+import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import wiki.ecohub.rules.effect.Effect
 import wiki.ecohub.rules.effect.Identifiers
 import wiki.ecohub.rules.holder.Dispatcher

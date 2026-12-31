@@ -1,15 +1,5 @@
 package wiki.ecohub.ecocrafting.crafting.integration
 
-import wiki.ecohub.ecocrafting.EcoCraftingPlugin
-import wiki.ecohub.ecocrafting.api.event.CustomCraftEvent
-import wiki.ecohub.ecocrafting.crafting.service.CraftingChecks
-import wiki.ecohub.ecocrafting.crafting.service.fireCraftEffects
-import wiki.ecohub.ecocrafting.crafting.service.priceAffordableAmount
-import wiki.ecohub.ecocrafting.libreforge.triggers.TriggerCraft
-import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
-import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
-import wiki.ecohub.ecocrafting.recipe.service.RecipeService
-import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import org.bukkit.Bukkit
 import org.bukkit.Keyed
 import org.bukkit.NamespacedKey
@@ -22,6 +12,16 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.SmithingInventory
 import org.bukkit.inventory.StonecutterInventory
+import wiki.ecohub.ecocrafting.EcoCraftingPlugin
+import wiki.ecohub.ecocrafting.api.event.CustomCraftEvent
+import wiki.ecohub.ecocrafting.crafting.service.CraftingChecks
+import wiki.ecohub.ecocrafting.crafting.service.fireCraftEffects
+import wiki.ecohub.ecocrafting.crafting.service.priceAffordableAmount
+import wiki.ecohub.ecocrafting.effectssystem.triggers.TriggerCraft
+import wiki.ecohub.ecocrafting.limit.service.CraftLimitService
+import wiki.ecohub.ecocrafting.recipe.model.EcoCraftingMeta
+import wiki.ecohub.ecocrafting.recipe.service.RecipeService
+import wiki.ecohub.ecocrafting.unlock.service.RecipeUnlockService
 import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.item.locationOrNull
 import wiki.ecohub.modules.recipe.workstation.CrafterRecipe
